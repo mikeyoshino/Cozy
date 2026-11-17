@@ -26,6 +26,9 @@ public sealed class Venue : AggregateRoot<VenueId>
 
   public string AddressLine { get; private set; }
 
+  /// <summary>Optional neighbourhood label (e.g. "ทองหล่อ") shown next to the venue name.</summary>
+  public string? Area { get; private set; }
+
   public double Latitude { get; private set; }
 
   public double Longitude { get; private set; }
@@ -45,7 +48,8 @@ public sealed class Venue : AggregateRoot<VenueId>
     double latitude,
     double longitude,
     Guid ownerUserId,
-    IEnumerable<Guid>? genreIds = null)
+    IEnumerable<Guid>? genreIds = null,
+    string? area = null)
   {
     var venue = new Venue(
       new VenueId(Guid.NewGuid()),
@@ -56,6 +60,7 @@ public sealed class Venue : AggregateRoot<VenueId>
       Guard.NotEmpty(ownerUserId, nameof(ownerUserId)));
 
     venue.ChangeGenres(genreIds);
+    venue.Area = TrimToNull(area);
     return venue;
   }
 
@@ -80,4 +85,6 @@ public sealed class Venue : AggregateRoot<VenueId>
   public void Deactivate() => IsActive = false;
 
   public bool IsOwnedBy(Guid userId) => OwnerUserId == userId;
+
+  private static string? TrimToNull(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 }

@@ -19,17 +19,26 @@ public sealed class Artist : AggregateRoot<ArtistId>
 
   public string? Bio { get; private set; }
 
+  /// <summary>Optional profile image shown on radar pins and artist lists.</summary>
+  public string? ImageUrl { get; private set; }
+
   public bool IsBand { get; private set; }
 
   public List<Guid> GenreIds { get; private set; } = [];
 
   public DateTimeOffset CreatedAt { get; private set; } = DateTimeOffset.UtcNow;
 
-  public static Artist Create(string name, bool isBand, IEnumerable<Guid>? genreIds = null, string? bio = null)
+  public static Artist Create(
+    string name,
+    bool isBand,
+    IEnumerable<Guid>? genreIds = null,
+    string? bio = null,
+    string? imageUrl = null)
   {
     var artist = new Artist(new ArtistId(Guid.NewGuid()), Guard.NotEmpty(name, nameof(name)).Trim(), isBand);
     artist.ChangeGenres(genreIds);
     artist.Bio = bio?.Trim();
+    artist.ImageUrl = TrimToNull(imageUrl);
     return artist;
   }
 
@@ -44,4 +53,6 @@ public sealed class Artist : AggregateRoot<ArtistId>
   }
 
   public void UpdateBio(string? bio) => Bio = bio?.Trim();
+
+  private static string? TrimToNull(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 }
