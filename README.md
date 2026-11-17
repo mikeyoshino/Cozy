@@ -44,7 +44,13 @@ src/server/Cozy.Application/Abstractions/            IRepository<T> · IUnitOfWo
 src/server/Cozy.Domain/Features/<Slice>/             entities and invariants (no dependencies)
 src/server/Cozy.Infrastructure/Features/<Slice>/     EF configuration
 src/server/Cozy.Infrastructure/Persistence/          CozyDbContext, snake_case convention, EfRepository<T>
+
+src/mobile/Cozy.Mobile.Shared/                      MAUI class library (API client, auth, design tokens)
+src/mobile/Cozy.User.App/Features/<Slice>/          user app tabs: Feed · Radar · Community · Marketplace · Profile
+src/mobile/Cozy.Store.App/Features/<Slice>/         store app tabs: Dashboard · Schedule · Scan · Posts · Venue
 ```
+
+Mobile is scaffold only — see [`docs/04-mobile-setup.md`](docs/04-mobile-setup.md).
 
 Every slice lives under `Features/<Slice>/` in each project, so one feature is always at the same
 path — see [`docs/03-feature-map.md`](docs/03-feature-map.md).
