@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="Cozy.User.App.Features.Radar.RadarPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:contracts="clr-namespace:Cozy.Contracts.Features.Radar.SearchRadar;assembly=Cozy.Contracts"
+    xmlns:vm="clr-namespace:Cozy.User.App.Features.Radar"
+    x:DataType="vm:RadarViewModel"
+    Title="Radar">
+
+    <Grid RowDefinitions="Auto,*">
+
+        <Label
+            Grid.Row="0"
+            Padding="16,8"
+            Text="{Binding Error}"
+            TextColor="#B00020"
+            IsVisible="{Binding HasError}" />
+
+        <RefreshView
+            Grid.Row="1"
+            Command="{Binding SearchCommand}"
+            IsRefreshing="{Binding IsBusy}">
+
+            <CollectionView ItemsSource="{Binding Venues}">
+                <CollectionView.EmptyView>
+                    <Label Padding="16" Text="ไม่พบร้านในรัศมีนี้" TextColor="Gray" />
+                </CollectionView.EmptyView>
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="contracts:RadarVenue">
+                        <VerticalStackLayout Padding="16,10" Spacing="2">
+                            <Label Text="{Binding Name}" FontSize="15" FontAttributes="Bold" />
+                            <Label Text="{Binding AddressLine}" FontSize="12" TextColor="Gray" />
+                        </VerticalStackLayout>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </RefreshView>
+    </Grid>
+
+</ContentPage>

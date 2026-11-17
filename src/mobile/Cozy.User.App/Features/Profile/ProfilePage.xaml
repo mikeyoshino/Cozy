@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="Cozy.User.App.Features.Profile.ProfilePage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:Cozy.User.App.Features.Profile"
+    x:DataType="vm:ProfileViewModel"
+    Title="Profile">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="12">
+
+            <Label
+                Text="{Binding Error}"
+                TextColor="#B00020"
+                IsVisible="{Binding HasError}" />
+
+            <VerticalStackLayout Spacing="4" IsVisible="{Binding IsSignedIn}">
+                <Label Text="{Binding DisplayName}" FontSize="20" FontAttributes="Bold" />
+                <Label Text="เข้าสู่ระบบแล้ว" FontSize="12" TextColor="Gray" />
+            </VerticalStackLayout>
+
+            <VerticalStackLayout Spacing="8" IsVisible="{Binding IsSignedOut}">
+                <Label Text="เบอร์โทร" FontSize="12" TextColor="Gray" />
+                <Entry Text="{Binding PhoneNumber}" Keyboard="Telephone" Placeholder="+66812345678" />
+                <Button Text="เข้าสู่ระบบ" Command="{Binding SignInCommand}" />
+            </VerticalStackLayout>
+
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>

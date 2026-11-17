@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Shell
+    x:Class="Cozy.Store.App.AppShell"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+       xmlns:dashboard="clr-namespace:Cozy.Store.App.Features.Dashboard"
+       xmlns:schedule="clr-namespace:Cozy.Store.App.Features.Schedule"
+       xmlns:scan="clr-namespace:Cozy.Store.App.Features.Scan"
+       xmlns:posts="clr-namespace:Cozy.Store.App.Features.Posts"
+       xmlns:venue="clr-namespace:Cozy.Store.App.Features.Venue"
+    Shell.FlyoutBehavior="Disabled">
+
+    <TabBar>
+    <ShellContent Title="Dashboard" ContentTemplate="{DataTemplate dashboard:DashboardPage}" Route="dashboard" />
+    <ShellContent Title="Schedule" ContentTemplate="{DataTemplate schedule:SchedulePage}" Route="schedule" />
+    <ShellContent Title="Scan" ContentTemplate="{DataTemplate scan:ScanPage}" Route="scan" />
+    <ShellContent Title="Posts" ContentTemplate="{DataTemplate posts:PostsPage}" Route="posts" />
+    <ShellContent Title="Venue" ContentTemplate="{DataTemplate venue:VenuePage}" Route="venue" />
+    </TabBar>
+
+</Shell>

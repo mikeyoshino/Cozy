@@ -33,7 +33,6 @@ node_modules/
 *.apk
 *.aab
 *.ipa
-*.app
 
 # Secrets
 *.pfx

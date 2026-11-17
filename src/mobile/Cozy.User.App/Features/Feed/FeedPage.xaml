@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="Cozy.User.App.Features.Feed.FeedPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:contracts="clr-namespace:Cozy.Contracts.Features.Feed.GetFeed;assembly=Cozy.Contracts"
+    xmlns:vm="clr-namespace:Cozy.User.App.Features.Feed"
+    x:DataType="vm:FeedViewModel"
+    Title="Feed">
+
+    <Grid RowDefinitions="Auto,*">
+
+        <Label
+            Grid.Row="0"
+            Padding="16,8"
+            Text="{Binding Error}"
+            TextColor="#B00020"
+            IsVisible="{Binding HasError}" />
+
+        <RefreshView
+            Grid.Row="1"
+            Command="{Binding RefreshCommand}"
+            IsRefreshing="{Binding IsBusy}">
+
+            <CollectionView ItemsSource="{Binding Posts}">
+                <CollectionView.EmptyView>
+                    <Label Padding="16" Text="ยังไม่มีโพสต์" TextColor="Gray" />
+                </CollectionView.EmptyView>
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="contracts:FeedPost">
+                        <VerticalStackLayout Padding="16,10" Spacing="4">
+                            <Label Text="{Binding Text}" FontSize="14" />
+                            <Label
+                                Text="{Binding CreatedAt, StringFormat='{0:dd MMM yyyy HH:mm}'}"
+                                FontSize="11"
+                                TextColor="Gray" />
+                        </VerticalStackLayout>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </RefreshView>
+    </Grid>
+
+</ContentPage>
