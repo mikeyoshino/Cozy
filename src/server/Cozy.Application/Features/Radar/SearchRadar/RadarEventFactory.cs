@@ -97,6 +97,8 @@ public static class RadarEventFactory
         venue.Id.Value,
         venue.Name,
         venue.Area,
+        venue.Latitude,
+        venue.Longitude,
         startsAt,
         priceFrom,
         Currency,

@@ -3,6 +3,7 @@ namespace Cozy.Mobile.Core.Api;
 using Cozy.Contracts.Common;
 using Cozy.Contracts.Features.Feed.CreatePost;
 using Cozy.Contracts.Features.Feed.GetFeed;
+using Cozy.Contracts.Features.Genres.GetGenres;
 using Cozy.Contracts.Features.Gigs.CreateGig;
 using Cozy.Contracts.Features.Gigs.GetVenueSchedule;
 using Cozy.Contracts.Features.Identity.GetMe;
@@ -25,6 +26,8 @@ public interface ICozyApi
   Task<ApiResult<GetFeedResponse>> GetFeedAsync(GetFeedQuery query, CancellationToken cancellationToken = default);
 
   Task<ApiResult<CreatePostResponse>> CreatePostAsync(CreatePostCommand command, CancellationToken cancellationToken = default);
+
+  Task<ApiResult<GetGenresResponse>> GetGenresAsync(CancellationToken cancellationToken = default);
 
   Task<ApiResult<SearchRadarResponse>> SearchRadarAsync(SearchRadarQuery query, CancellationToken cancellationToken = default);
 

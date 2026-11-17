@@ -46,6 +46,8 @@ public sealed record RadarEvent(
   Guid VenueId,
   string VenueName,
   string? VenueArea,
+  double Latitude,
+  double Longitude,
   DateTime StartsAt,
   decimal? PriceFrom,
   string Currency,

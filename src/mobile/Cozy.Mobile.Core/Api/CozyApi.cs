@@ -5,6 +5,7 @@ using System.Text.Json;
 using Cozy.Contracts.Common;
 using Cozy.Contracts.Features.Feed.CreatePost;
 using Cozy.Contracts.Features.Feed.GetFeed;
+using Cozy.Contracts.Features.Genres.GetGenres;
 using Cozy.Contracts.Features.Gigs.CreateGig;
 using Cozy.Contracts.Features.Gigs.GetVenueSchedule;
 using Cozy.Contracts.Features.Identity.GetMe;
@@ -36,6 +37,9 @@ public sealed class CozyApi(HttpClient httpClient) : ICozyApi
 
   public Task<ApiResult<CreatePostResponse>> CreatePostAsync(CreatePostCommand command, CancellationToken cancellationToken = default) =>
     PostAsync<CreatePostResponse>(command.Path, command, cancellationToken);
+
+  public Task<ApiResult<GetGenresResponse>> GetGenresAsync(CancellationToken cancellationToken = default) =>
+    GetAsync<GetGenresResponse>(new GetGenresQuery().Path, cancellationToken);
 
   public Task<ApiResult<SearchRadarResponse>> SearchRadarAsync(SearchRadarQuery query, CancellationToken cancellationToken = default) =>
     GetAsync<SearchRadarResponse>(query.Path, cancellationToken);

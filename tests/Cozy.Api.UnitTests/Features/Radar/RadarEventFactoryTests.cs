@@ -47,6 +47,8 @@ public sealed class RadarEventFactoryTests
     var withinRadiusEvent = Assert.Single(withinRadius);
     Assert.Equal(nearVenue.Id.Value, withinRadiusEvent.VenueId);
     Assert.Equal(0.1, withinRadiusEvent.DistanceKm);
+    Assert.Equal(nearVenue.Latitude, withinRadiusEvent.Latitude);
+    Assert.Equal(nearVenue.Longitude, withinRadiusEvent.Longitude);
 
     var wideRadius = Build([nearVenue, farVenue], gigs, [artist], radiusKm: 50);
     var expectedVenueIds = new[] { nearVenue.Id.Value, farVenue.Id.Value };
