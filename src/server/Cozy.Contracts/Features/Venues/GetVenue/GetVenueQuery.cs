@@ -1,4 +1,4 @@
-namespace Cozy.Contracts.Venues.GetVenue;
+namespace Cozy.Contracts.Features.Venues.GetVenue;
 
 public sealed record GetVenueQuery(Guid VenueId) : IRequest<Result<GetVenueResponse>>
 {

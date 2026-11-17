@@ -1,8 +1,8 @@
 namespace Cozy.Server.UnitTests;
 
-using Cozy.Domain.Gigs;
-using Cozy.Domain.Marketplace;
-using Cozy.Domain.Ticketing;
+using Cozy.Domain.Features.Gigs;
+using Cozy.Domain.Features.Marketplace;
+using Cozy.Domain.Features.Ticketing;
 using Cozy.Domain.Common;
 using Xunit;
 

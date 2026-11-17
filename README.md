@@ -36,13 +36,18 @@ dotnet test Cozy.sln
 ## Layout
 
 ```
-src/server/Cozy.Api/Controllers/                     HTTP layer (thin controllers -> ISender)
-src/server/Cozy.Contracts/Features/                       request/response/validator/route/error code (shared with mobile)
-src/server/Cozy.Application/<Slice>/<UseCase>/       handler (command/query + validator live in Contracts)
-src/server/Cozy.Application/Abstractions/            IAppDbContext + ports (repository only for complex queries)
-src/server/Cozy.Domain/<Slice>/                      entities and invariants (no dependencies)
-src/server/Cozy.Infrastructure/Persistence/          DbContext, configurations, repositories
+src/server/Cozy.Api/Controllers/                     ApiControllerBase (thin controllers -> ISender)
+src/server/Cozy.Api/Features/<Slice>/                <Slice>Controller.cs
+src/server/Cozy.Contracts/Features/<Slice>/<UseCase>/  Command/Query + response + validator + route + error code
+src/server/Cozy.Application/Features/<Slice>/<UseCase>/  handler
+src/server/Cozy.Application/Abstractions/            IRepository<T> · IUnitOfWork · ports
+src/server/Cozy.Domain/Features/<Slice>/             entities and invariants (no dependencies)
+src/server/Cozy.Infrastructure/Features/<Slice>/     EF configuration
+src/server/Cozy.Infrastructure/Persistence/          CozyDbContext, snake_case convention, EfRepository<T>
 ```
+
+Every slice lives under `Features/<Slice>/` in each project, so one feature is always at the same
+path — see [`docs/03-feature-map.md`](docs/03-feature-map.md).
 
 Every endpoint answers with the same envelope:
 

@@ -1,4 +1,4 @@
-namespace Cozy.Contracts.Identity.GetMe;
+namespace Cozy.Contracts.Features.Identity.GetMe;
 
 public sealed record GetMeQuery : IRequest<Result<GetMeResponse>>
 {

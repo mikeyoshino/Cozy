@@ -1,4 +1,4 @@
-namespace Cozy.Contracts.Gigs.GetVenueSchedule;
+namespace Cozy.Contracts.Features.Gigs.GetVenueSchedule;
 
 public sealed record GetVenueScheduleQuery(Guid VenueId, DateOnly? From, DateOnly? To)
   : IRequest<Result<GetVenueScheduleResponse>>

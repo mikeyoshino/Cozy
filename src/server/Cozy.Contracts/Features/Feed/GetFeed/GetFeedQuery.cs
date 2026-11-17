@@ -1,4 +1,4 @@
-namespace Cozy.Contracts.Feed.GetFeed;
+namespace Cozy.Contracts.Features.Feed.GetFeed;
 
 public sealed record GetFeedQuery(int Page = 1, int PageSize = 20) : IRequest<Result<GetFeedResponse>>
 {

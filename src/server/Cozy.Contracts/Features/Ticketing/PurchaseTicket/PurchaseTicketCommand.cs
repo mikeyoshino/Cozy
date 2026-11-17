@@ -1,4 +1,4 @@
-namespace Cozy.Contracts.Ticketing.PurchaseTicket;
+namespace Cozy.Contracts.Features.Ticketing.PurchaseTicket;
 
 public sealed record PurchaseTicketCommand(Guid TicketTypeId, int Quantity)
   : IRequest<Result<PurchaseTicketResponse>>

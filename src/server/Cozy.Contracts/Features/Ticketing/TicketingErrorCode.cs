@@ -1,4 +1,4 @@
-namespace Cozy.Contracts.Ticketing;
+namespace Cozy.Contracts.Features.Ticketing;
 
 
 public enum TicketingErrorCode

@@ -11,10 +11,10 @@
 | อยากเพิ่ม | ไปที่ |
 |---|---|
 | command/query + response + validator + route | `Cozy.Contracts/Features/<Slice>/<UseCase>/` |
-| handler | `Cozy.Application/<Slice>/<UseCase>/` |
-| entity / invariant | `Cozy.Domain/<Slice>/` |
-| ตาราง / EF mapping / repository | `Cozy.Infrastructure/Persistence/` |
-| HTTP route | `Cozy.Api/Controllers/<Slice>Controller.cs` |
+| handler | `Cozy.Application/Features/<Slice>/<UseCase>/` |
+| entity / invariant | `Cozy.Domain/Features/<Slice>/` |
+| ตาราง / EF mapping | `Cozy.Infrastructure/Features/<Slice>/` |
+| HTTP route | `Cozy.Api/Features/<Slice>/<Slice>Controller.cs` |
 
 ตั้งชื่อ use case เป็นกริยา + คำนาม (`create-trip`, `get-venue`) และแยกเป็น `Command` (เขียน) หรือ `Query` (อ่าน)
 
@@ -67,10 +67,10 @@ public sealed class CreateTripValidator : AbstractValidator<CreateTripCommand>
 
 `Cozy.Contracts` ห้ามอ้าง EF/ASP.NET/Domain — มี test บังคับ (mobile อ้าง project นี้)
 
-## 3. Handler — `Cozy.Application/Trips/CreateTrip/CreateTripHandler.cs`
+## 3. Handler — `Cozy.Application/Features/Trips/CreateTrip/CreateTripHandler.cs`
 
 ```csharp
-public sealed class CreateTripHandler(IAppDbContext db)
+public sealed class CreateTripHandler(IRepository<Trip> trips, IUnitOfWork unitOfWork)
   : IRequestHandler<CreateTripCommand, Result<CreateTripResponse>>
 {
   public async Task<Result<CreateTripResponse>> Handle(CreateTripCommand command, CancellationToken cancellationToken)
@@ -83,8 +83,8 @@ public sealed class CreateTripHandler(IAppDbContext db)
 }
 ```
 
-- handler ใช้ `IAppDbContext` ตัวเดียว (ไม่ต้องมี repository ทุก aggregate)
-- **repository เฉพาะเมื่อ query ซับซ้อน** — ดูตัวอย่างจริงที่ `VenueRepository` (ค้นหาร้านในรัศมี) แล้วลงทะเบียนใน `Cozy.Infrastructure/DependencyInjection.cs`
+- handler ใช้ `IRepository<T>` ตัวเดียวทุก aggregate + `IUnitOfWork` สำหรับ save
+- query ที่ซับซ้อนให้ compose จาก `IRepository<T>.Query()` (ดู `SearchRadarHandler` เป็นตัวอย่าง)
 - handler ห้ามใช้ `HttpContext`/`IResult` (มี test บังคับ) เพื่อให้เรียกจาก background job ได้
 - validator ทำได้แค่กฎของข้อมูล (ห้ามแตะ DB)
 

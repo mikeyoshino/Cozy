@@ -1,4 +1,4 @@
-namespace Cozy.Contracts.Ticketing.CheckInTicket;
+namespace Cozy.Contracts.Features.Ticketing.CheckInTicket;
 
 public sealed record CheckInTicketCommand(string Code) : IRequest<Result<CheckInTicketResponse>>
 {

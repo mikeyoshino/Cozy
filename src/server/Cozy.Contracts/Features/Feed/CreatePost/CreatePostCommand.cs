@@ -1,4 +1,4 @@
-namespace Cozy.Contracts.Feed.CreatePost;
+namespace Cozy.Contracts.Features.Feed.CreatePost;
 
 /// <remarks>Visibility travels as a string so the domain enum does not leak into contracts.</remarks>
 public sealed record CreatePostCommand(string Text, string? MediaUrl, string? Visibility = null)

@@ -1,4 +1,4 @@
-namespace Cozy.Contracts.Venues.CreateVenue;
+namespace Cozy.Contracts.Features.Venues.CreateVenue;
 
 public sealed record CreateVenueCommand(
   string Name,

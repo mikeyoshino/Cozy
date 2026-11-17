@@ -1,4 +1,4 @@
-namespace Cozy.Contracts.Gigs;
+namespace Cozy.Contracts.Features.Gigs;
 
 
 public enum GigsErrorCode

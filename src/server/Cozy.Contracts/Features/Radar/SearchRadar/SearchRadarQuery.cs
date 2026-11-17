@@ -1,4 +1,4 @@
-namespace Cozy.Contracts.Radar.SearchRadar;
+namespace Cozy.Contracts.Features.Radar.SearchRadar;
 
 public sealed record SearchRadarQuery(
   double Latitude,

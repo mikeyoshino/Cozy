@@ -1,4 +1,4 @@
-namespace Cozy.Contracts.Identity.VerifyOtp;
+namespace Cozy.Contracts.Features.Identity.VerifyOtp;
 
 public sealed record VerifyOtpCommand(string PhoneNumber, string OtpCode, string? DisplayName)
   : IRequest<Result<VerifyOtpResponse>>

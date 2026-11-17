@@ -1,4 +1,4 @@
-namespace Cozy.Contracts.Gigs.CreateGig;
+namespace Cozy.Contracts.Features.Gigs.CreateGig;
 
 public sealed record CreateGigCommand(
   Guid VenueId,

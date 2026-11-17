@@ -1,4 +1,4 @@
-namespace Cozy.Contracts.Artists;
+namespace Cozy.Contracts.Features.Artists;
 
 
 public enum ArtistsErrorCode

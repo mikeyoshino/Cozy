@@ -1,7 +1,7 @@
 namespace Cozy.Architecture.Tests;
 
 using Cozy.Contracts.Common;
-using Cozy.Domain.Venues;
+using Cozy.Domain.Features.Venues;
 using Cozy.Infrastructure.Persistence;
 using Xunit;
 

@@ -1,4 +1,4 @@
-namespace Cozy.Contracts.Marketplace.CreateListing;
+namespace Cozy.Contracts.Features.Marketplace.CreateListing;
 
 public sealed record CreateListingCommand(Guid TicketId, decimal AskingPrice)
   : IRequest<Result<CreateListingResponse>>

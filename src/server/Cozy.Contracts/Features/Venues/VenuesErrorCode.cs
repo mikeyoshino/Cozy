@@ -1,4 +1,4 @@
-namespace Cozy.Contracts.Venues;
+namespace Cozy.Contracts.Features.Venues;
 
 
 public enum VenuesErrorCode

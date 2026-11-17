@@ -1,4 +1,4 @@
-namespace Cozy.Contracts.Marketplace;
+namespace Cozy.Contracts.Features.Marketplace;
 
 
 public enum MarketplaceErrorCode

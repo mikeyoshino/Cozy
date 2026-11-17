@@ -1,4 +1,4 @@
-namespace Cozy.Contracts.Radar;
+namespace Cozy.Contracts.Features.Radar;
 
 
 public enum RadarErrorCode

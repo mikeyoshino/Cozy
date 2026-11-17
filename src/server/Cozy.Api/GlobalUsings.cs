@@ -1,9 +1,10 @@
+global using Cozy.Api.Controllers;
 global using Cozy.Application.Abstractions;
 global using Cozy.Contracts.Common;
-global using Cozy.Contracts.Gigs;
-global using Cozy.Contracts.Identity;
-global using Cozy.Contracts.Marketplace;
-global using Cozy.Contracts.Ticketing;
-global using Cozy.Contracts.Venues;
-global using Cozy.Domain.Identity;
+global using Cozy.Contracts.Features.Gigs;
+global using Cozy.Contracts.Features.Identity;
+global using Cozy.Contracts.Features.Marketplace;
+global using Cozy.Contracts.Features.Ticketing;
+global using Cozy.Contracts.Features.Venues;
+global using Cozy.Domain.Features.Identity;
 global using MediatR;

@@ -6,7 +6,7 @@ using Cozy.Application.Abstractions;
 /// One context for the whole product (module privacy is a namespace rule, not an assembly rule —
 /// see docs/00-architecture-overview.md). Entity mapping lives next to each aggregate in its slice.
 /// </summary>
-public sealed class CozyDbContext(DbContextOptions<CozyDbContext> options) : DbContext(options), IAppDbContext
+public sealed class CozyDbContext(DbContextOptions<CozyDbContext> options) : DbContext(options), IUnitOfWork
 {
   public DbSet<User> Users => Set<User>();
 

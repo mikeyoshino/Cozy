@@ -3,7 +3,7 @@ using Cozy.Api.Errors;
 using Cozy.Api.Identity;
 using Cozy.Application;
 using Cozy.Application.Abstractions;
-using Cozy.Domain.Identity;
+using Cozy.Domain.Features.Identity;
 using Cozy.Infrastructure;
 using Cozy.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Authentication.JwtBearer;

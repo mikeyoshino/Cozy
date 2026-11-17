@@ -1,4 +1,4 @@
-namespace Cozy.Contracts.Identity;
+namespace Cozy.Contracts.Features.Identity;
 
 
 public enum IdentityErrorCode

@@ -1,4 +1,4 @@
-namespace Cozy.Contracts.Marketplace.BuyListing;
+namespace Cozy.Contracts.Features.Marketplace.BuyListing;
 
 public sealed record BuyListingCommand(Guid ListingId) : IRequest<Result<BuyListingResponse>>
 {

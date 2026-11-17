@@ -1,4 +1,4 @@
-namespace Cozy.Contracts.Feed;
+namespace Cozy.Contracts.Features.Feed;
 
 
 public enum FeedErrorCode
