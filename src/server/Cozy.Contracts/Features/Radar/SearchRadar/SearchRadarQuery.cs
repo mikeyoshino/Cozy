@@ -10,7 +10,7 @@ public sealed record SearchRadarQuery(
   int Take = 30) : IRequest<Result<SearchRadarResponse>>
 {
   public const string RouteTemplate = "api/v1/radar";
-  public const string RouteName = "radar.search";
+  public const string RouteName = "radar-search";
 
   /// <summary>Invariant culture so the coordinates never become "13,7563" on a comma locale.</summary>
   public string Path => string.Create(

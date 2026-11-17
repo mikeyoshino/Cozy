@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Mvc;
 public sealed class IdentityController(ISender sender) : ApiControllerBase
 {
   [HttpPost(VerifyOtpCommand.RouteTemplate)]
+  [EndpointName(VerifyOtpCommand.RouteName)]
   [AllowAnonymous]
   public async Task<IActionResult> VerifyOtp(
     [FromBody] VerifyOtpCommand command,
@@ -16,6 +17,7 @@ public sealed class IdentityController(ISender sender) : ApiControllerBase
     ToActionResult(await sender.Send(command, cancellationToken));
 
   [HttpGet(GetMeQuery.RouteTemplate)]
+  [EndpointName(GetMeQuery.RouteName)]
   [Authorize]
   public async Task<IActionResult> Me(CancellationToken cancellationToken) =>
     ToActionResult(await sender.Send(new GetMeQuery(), cancellationToken));

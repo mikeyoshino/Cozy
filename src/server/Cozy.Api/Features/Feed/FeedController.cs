@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Mvc;
 public sealed class FeedController(ISender sender) : ApiControllerBase
 {
   [HttpGet(GetFeedQuery.RouteTemplate)]
+  [EndpointName(GetFeedQuery.RouteName)]
   [AllowAnonymous]
   public async Task<IActionResult> Get(
     [FromQuery] int? page,
@@ -17,6 +18,7 @@ public sealed class FeedController(ISender sender) : ApiControllerBase
     ToActionResult(await sender.Send(new GetFeedQuery(page ?? 1, pageSize ?? 20), cancellationToken));
 
   [HttpPost(CreatePostCommand.RouteTemplate)]
+  [EndpointName(CreatePostCommand.RouteName)]
   [Authorize]
   public async Task<IActionResult> Create(
     [FromBody] CreatePostCommand command,

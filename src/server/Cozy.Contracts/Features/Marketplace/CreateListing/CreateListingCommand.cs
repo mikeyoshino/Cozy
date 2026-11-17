@@ -4,7 +4,7 @@ public sealed record CreateListingCommand(Guid TicketId, decimal AskingPrice)
   : IRequest<Result<CreateListingResponse>>
 {
   public const string RouteTemplate = "api/v1/marketplace/listings";
-  public const string RouteName = "listings.create";
+  public const string RouteName = "listings-create";
 
   public string Path => RouteTemplate;
 }

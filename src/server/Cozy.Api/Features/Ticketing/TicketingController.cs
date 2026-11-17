@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Mvc;
 public sealed class TicketingController(ISender sender) : ApiControllerBase
 {
   [HttpPost(PurchaseTicketCommand.RouteTemplate)]
+  [EndpointName(PurchaseTicketCommand.RouteName)]
   [Authorize]
   public async Task<IActionResult> Purchase(
     [FromBody] PurchaseTicketCommand command,
@@ -16,6 +17,7 @@ public sealed class TicketingController(ISender sender) : ApiControllerBase
     ToActionResult(await sender.Send(command, cancellationToken));
 
   [HttpPost(CheckInTicketCommand.RouteTemplate)]
+  [EndpointName(CheckInTicketCommand.RouteName)]
   [Authorize(Policy = "StoreOnly")]
   public async Task<IActionResult> CheckIn(
     [FromBody] CheckInTicketCommand command,

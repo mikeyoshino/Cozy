@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Mvc;
 public sealed class RadarController(ISender sender) : ApiControllerBase
 {
   [HttpGet(SearchRadarQuery.RouteTemplate)]
+  [EndpointName(SearchRadarQuery.RouteName)]
   [AllowAnonymous]
   public async Task<IActionResult> Search(
     [FromQuery] double latitude,

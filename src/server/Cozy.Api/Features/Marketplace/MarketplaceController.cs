@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Mvc;
 public sealed class MarketplaceController(ISender sender) : ApiControllerBase
 {
   [HttpPost(CreateListingCommand.RouteTemplate)]
+  [EndpointName(CreateListingCommand.RouteName)]
   [Authorize]
   public async Task<IActionResult> Create(
     [FromBody] CreateListingCommand command,
@@ -16,6 +17,7 @@ public sealed class MarketplaceController(ISender sender) : ApiControllerBase
     ToActionResult(await sender.Send(command, cancellationToken));
 
   [HttpPost(BuyListingCommand.RouteTemplate)]
+  [EndpointName(BuyListingCommand.RouteName)]
   [Authorize]
   public async Task<IActionResult> Reserve(
     [FromRoute] Guid listingId,

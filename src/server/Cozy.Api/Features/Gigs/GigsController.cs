@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Mvc;
 public sealed class GigsController(ISender sender) : ApiControllerBase
 {
   [HttpPost(CreateGigCommand.RouteTemplate)]
+  [EndpointName(CreateGigCommand.RouteName)]
   [Authorize]
   public async Task<IActionResult> Create(
     [FromRoute] Guid venueId,
@@ -17,6 +18,7 @@ public sealed class GigsController(ISender sender) : ApiControllerBase
     ToActionResult(await sender.Send(command with { VenueId = venueId }, cancellationToken));
 
   [HttpGet(GetVenueScheduleQuery.RouteTemplate)]
+  [EndpointName(GetVenueScheduleQuery.RouteName)]
   [AllowAnonymous]
   public async Task<IActionResult> Schedule(
     [FromRoute] Guid venueId,

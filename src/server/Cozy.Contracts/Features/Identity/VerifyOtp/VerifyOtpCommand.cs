@@ -4,7 +4,7 @@ public sealed record VerifyOtpCommand(string PhoneNumber, string OtpCode, string
   : IRequest<Result<VerifyOtpResponse>>
 {
   public const string RouteTemplate = "api/v1/auth/otp/verify";
-  public const string RouteName = "auth.verify-otp";
+  public const string RouteName = "auth-verify-otp";
 
   public string Path => RouteTemplate;
 }

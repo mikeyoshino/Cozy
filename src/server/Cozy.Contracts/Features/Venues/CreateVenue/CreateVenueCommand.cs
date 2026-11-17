@@ -8,7 +8,7 @@ public sealed record CreateVenueCommand(
   IReadOnlyList<Guid> GenreIds) : IRequest<Result<CreateVenueResponse>>
 {
   public const string RouteTemplate = "api/v1/venues";
-  public const string RouteName = "venues.create";
+  public const string RouteName = "venues-create";
 
   /// <summary>Concrete path the mobile client posts to.</summary>
   public string Path => RouteTemplate;

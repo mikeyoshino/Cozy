@@ -3,7 +3,7 @@ namespace Cozy.Contracts.Features.Marketplace.BuyListing;
 public sealed record BuyListingCommand(Guid ListingId) : IRequest<Result<BuyListingResponse>>
 {
   public const string RouteTemplate = "api/v1/marketplace/listings/{listingId:guid}/reserve";
-  public const string RouteName = "listings.reserve";
+  public const string RouteName = "listings-reserve";
 
   public string Path => $"api/v1/marketplace/listings/{ListingId}/reserve";
 }

@@ -9,7 +9,7 @@ public sealed record CreateGigCommand(
   IReadOnlyList<Guid> ArtistIds) : IRequest<Result<CreateGigResponse>>
 {
   public const string RouteTemplate = "api/v1/venues/{venueId:guid}/gigs";
-  public const string RouteName = "gigs.create";
+  public const string RouteName = "gigs-create";
 
   public string Path => $"api/v1/venues/{VenueId}/gigs";
 }

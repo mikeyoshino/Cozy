@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Mvc;
 public sealed class VenuesController(ISender sender) : ApiControllerBase
 {
   [HttpPost(CreateVenueCommand.RouteTemplate)]
+  [EndpointName(CreateVenueCommand.RouteName)]
   [Authorize]
   public async Task<IActionResult> Create(
     [FromBody] CreateVenueCommand command,
@@ -16,6 +17,7 @@ public sealed class VenuesController(ISender sender) : ApiControllerBase
     ToActionResult(await sender.Send(command, cancellationToken));
 
   [HttpGet(GetVenueQuery.RouteTemplate)]
+  [EndpointName(GetVenueQuery.RouteName)]
   [AllowAnonymous]
   public async Task<IActionResult> Get(
     [FromRoute] Guid venueId,

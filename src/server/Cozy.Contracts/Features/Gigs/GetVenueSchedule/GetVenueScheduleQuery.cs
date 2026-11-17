@@ -4,7 +4,7 @@ public sealed record GetVenueScheduleQuery(Guid VenueId, DateOnly? From, DateOnl
   : IRequest<Result<GetVenueScheduleResponse>>
 {
   public const string RouteTemplate = "api/v1/venues/{venueId:guid}/schedule";
-  public const string RouteName = "venues.schedule";
+  public const string RouteName = "venues-schedule";
 
   public string Path => $"api/v1/venues/{VenueId}/schedule";
 }

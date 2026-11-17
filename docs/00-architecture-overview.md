@@ -198,7 +198,7 @@ Mobile.* ──► Contracts เท่านั้น
 |------|-------|----------|
 | Route prefix | `/api/v1` | `/api/v1/venues/{venueId:guid}` |
 | Resource | พหูพจน์ kebab-case | `/venues`, `/ticket-orders` |
-| Route name | `<resource>.<action>` | `venues.get`, `ticket-orders.purchase` |
+| Route name | `<resource>-<action>` (kebab) | `venues-get`, `tickets-check-in` (กลายเป็น OpenAPI `operationId`) |
 | Table / column | snake_case พหูพจน์ (ใช้ `EFCore.NamingConventions`) | `venues`, `gig_artists`, `created_at` |
 | Migration | `YYYYMMDDHHmm_<verb>_<subject>` (auto) | `20260110_1200_create_venues` |
 
@@ -232,7 +232,7 @@ public static class GetVenue
   public static class Route
   {
     public const string Pattern = "api/v1/venues/{venueId:guid}";
-    public const string Name = "venues.get";
+    public const string Name = "venues-get";
   }
 
   public sealed record Query(Guid VenueId) : IRequest<OneOf<Response, ApiProblem>>;

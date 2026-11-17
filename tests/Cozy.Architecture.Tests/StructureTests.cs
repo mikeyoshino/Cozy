@@ -84,6 +84,29 @@ public sealed class StructureTests
   }
 
   [Fact]
+  public void Every_controller_action_declares_its_endpoint_name()
+  {
+    var offenders = new List<string>();
+
+    foreach (var file in Directory.EnumerateFiles(ApiFeatures, "*Controller.cs", SearchOption.AllDirectories))
+    {
+      var text = File.ReadAllText(file);
+      var actions = System.Text.RegularExpressions.Regex.Matches(text, @"\[Http(Get|Post|Put|Delete|Patch)").Count;
+      var names = System.Text.RegularExpressions.Regex.Matches(text, @"\[EndpointName\(").Count;
+
+      if (actions != names)
+      {
+        offenders.Add($"{Path.GetFileName(file)}: {actions} actions, {names} endpoint names");
+      }
+    }
+
+    Assert.True(
+      offenders.Count == 0,
+      "Each action must set [EndpointName(<RouteName>)] so the contract names the operation:" +
+      Environment.NewLine + string.Join(Environment.NewLine, offenders));
+  }
+
+  [Fact]
   public void Every_use_case_is_registered_by_a_controller()
   {
     var controllers = string.Concat(

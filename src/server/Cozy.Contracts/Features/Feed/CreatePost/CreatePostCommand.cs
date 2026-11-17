@@ -5,7 +5,7 @@ public sealed record CreatePostCommand(string Text, string? MediaUrl, string? Vi
   : IRequest<Result<CreatePostResponse>>
 {
   public const string RouteTemplate = "api/v1/feed/posts";
-  public const string RouteName = "feed.create-post";
+  public const string RouteName = "feed-create-post";
 
   public string Path => RouteTemplate;
 }
