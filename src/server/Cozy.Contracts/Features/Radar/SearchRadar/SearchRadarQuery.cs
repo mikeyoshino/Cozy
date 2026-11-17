@@ -18,14 +18,20 @@ public sealed record SearchRadarQuery(
     $"api/v1/radar?latitude={Latitude}&longitude={Longitude}&radiusKm={RadiusKm}&take={Take}");
 }
 
-public sealed record SearchRadarResponse(IReadOnlyList<RadarVenue> Venues);
+public sealed record SearchRadarResponse(IReadOnlyList<RadarEvent> Events);
 
-public sealed record RadarVenue(
+public sealed record RadarEvent(
   Guid Id,
-  string Name,
-  string AddressLine,
-  double Latitude,
-  double Longitude,
+  Guid ArtistId,
+  string ArtistName,
+  string? ArtistImageUrl,
+  Guid VenueId,
+  string VenueName,
+  string? VenueArea,
+  DateTime StartsAt,
+  decimal? PriceFrom,
+  string Currency,
+  double DistanceKm,
   IReadOnlyList<Guid> GenreIds);
 
 public sealed class SearchRadarValidator : AbstractValidator<SearchRadarQuery>
