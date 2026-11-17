@@ -12,10 +12,28 @@ public sealed record SearchRadarQuery(
   public const string RouteTemplate = "api/v1/radar";
   public const string RouteName = "radar-search";
 
-  /// <summary>Invariant culture so the coordinates never become "13,7563" on a comma locale.</summary>
-  public string Path => string.Create(
-    CultureInfo.InvariantCulture,
-    $"api/v1/radar?latitude={Latitude}&longitude={Longitude}&radiusKm={RadiusKm}&take={Take}");
+  /// <summary>
+  /// Invariant culture so the coordinates never become "13,7563" on a comma locale. The selected
+  /// genres are repeated <c>genreIds</c> keys (GUIDs, culture-free) so the API can filter on any of them.
+  /// </summary>
+  public string Path
+  {
+    get
+    {
+      var path = string.Create(
+        CultureInfo.InvariantCulture,
+        $"api/v1/radar?latitude={Latitude}&longitude={Longitude}&radiusKm={RadiusKm}&take={Take}");
+
+      if (GenreIds is not { Count: > 0 })
+      {
+        return path;
+      }
+
+      var genres = string.Join("&", GenreIds.Select(genreId => $"genreIds={genreId}"));
+
+      return $"{path}&{genres}";
+    }
+  }
 }
 
 public sealed record SearchRadarResponse(IReadOnlyList<RadarEvent> Events);
