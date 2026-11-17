@@ -1,21 +1,22 @@
 # Mobile
 
-สถานะ: โครง + API client ใช้งานได้จริง — 3 แท็บฝั่งผู้ใช้ดึงข้อมูลจาก API แล้ว (Feed, Radar, Profile)
-อีก 2 แท็บ (Community, Marketplace) ยังเป็นหน้าเปล่าเพราะฝั่ง server ยังไม่มี endpoint ให้อ่าน
+สถานะ: Radar implemented (compile-verified) — แท็บ Radar มีแผนที่ Google + GPS + ตัวกรอง + sheet/detail ครบแล้ว
+และ compile ผ่านทั้ง solution แต่ยังไม่ได้รันบน emulator เพราะเครื่องนี้ยังไม่มี Google Maps API key (ดูหัวข้อ Google Maps key)
+ส่วน Feed/Profile ใช้งานได้จริงด้วย API client — Community/Marketplace ยังเป็นหน้าเปล่าเพราะฝั่ง server ยังไม่มี endpoint ให้อ่าน
 
 ## Projects
 
 ```
 src/mobile/
-├── Cozy.Mobile.Core/      net10.0 — API client, auth contract, MVVM base (unit-testable, ไม่มี MAUI)
-├── Cozy.Mobile.Shared/    MAUI lib — SecureStorage, DI (AddCozyMobile), ServiceHelper
+├── Cozy.Mobile.Core/      net10.0 — API client, auth contract, MVVM base, radar ViewModel + location/map abstractions (unit-testable, ไม่มี MAUI)
+├── Cozy.Mobile.Shared/    MAUI lib — SecureStorage, DI (AddCozyMobile), ServiceHelper, MauiLocationProvider
 ├── Cozy.User.App/         ผู้ใช้ 5 แท็บ: Feed · Radar · Community · Marketplace · Profile
 └── Cozy.Store.App/        ร้าน 5 แท็บ: Dashboard · Schedule · Scan · Posts · Venue
 ```
 
 ## API client
 
-`ICozyApi` มีเมธอดต่อ use case ฝั่ง server 1 ตัว (13 ตัว) ใช้ `Path` จาก contract เป็น route
+`ICozyApi` มีเมธอดต่อ use case ฝั่ง server 1 ตัว (14 ตัว) ใช้ `Path` จาก contract เป็น route
 และแกะ envelope `{ success, code, data }` เป็น `ApiResult<T>` ให้อัตโนมัติ
 
 ```csharp
@@ -33,7 +34,7 @@ else foreach (var post in result.Data!.Posts) { ... }
 | หน้า | เรียกใช้อะไร | หมายเหตุ |
 |---|---|---|
 | `Features/Feed/FeedPage` | `GetFeedQuery` | RefreshView + CollectionView |
-| `Features/Radar/RadarPage` | `SearchRadarQuery` | ใช้พิกัดกรุงเทพฯ กลางเมืองก่อน (ยังไม่ต่อ GPS) |
+| `Features/Radar/RadarPage` | `GetGenresQuery`, `SearchRadarQuery` | แผนที่ Google (MPowerKit) + pin ศิลปิน + วงรัศมี; center จาก GPS หรือทองหล่อเมื่อไม่ได้สิทธิ์ |
 | `Features/Profile/ProfilePage` | `GetMeQuery`, `VerifyOtpCommand` | กรอกเบอร์ → กดเข้าสู่ระบบ (OTP ตอนนี้รับ `123456`) |
 
 `Community` / `Marketplace` เป็น `ContentPage` เปล่า — รอ endpoint ฝั่ง server
@@ -47,15 +48,50 @@ else foreach (var post in result.Data!.Posts) { ... }
 
 `AndroidManifest.xml` เปิด `usesCleartextTraffic` ไว้สำหรับ dev (HTTP) — ก่อนขึ้น production ต้องเปลี่ยนเป็น HTTPS และปิด flag นี้
 
+## Google Maps key
+
+ซอร์สในเครื่องนี้ยังใช้ placeholder `REPLACE_WITH_GOOGLE_MAPS_API_KEY` — ยังไม่มี key จริง จึงยังไม่เคยรันแผนที่บน emulator
+ถ้าไม่มี/ไม่ถูกต้อง key แผนที่จะไม่ขึ้น (เจอช่องว่างหรือเทา) แต่หน้า Radar ยังแสดงลิสต์ได้
+
+- **Android:** แทน `REPLACE_WITH_GOOGLE_MAPS_API_KEY` ใน `src/mobile/Cozy.User.App/Platforms/Android/AndroidManifest.xml`
+  (`com.google.android.geo.API_KEY`) — Android build อ่าน key จาก manifest เท่านั้น
+- **iOS:** ส่ง key เป็น argument ของ `UseMPowerKitGoogleMaps(...)` ใน `src/mobile/Cozy.User.App/MauiProgram.cs`
+  ภายใน `#if IOS` (Android ไม่ใช้ค่านี้)
+- **Billing:** ต้องเปิด billing ใน Google Cloud project และเปิด Maps SDK for Android (และ Maps SDK for iOS ถ้าทำ iOS) ก่อน key ถึงจะใช้ได้
+- ห้าม commit key จริง — ใช้ placeholder ใน repo แล้วใส่ key เฉพาะเครื่อง/CI secret
+
+## ทดสอบบน emulator (ยัง unverified)
+
+checklist นี้ยังไม่ได้รัน เพราะไม่มี Google Maps key — ต้องใช้ system image ที่มี Google Play services/Google APIs (ไม่ใช่ AOSP image)
+
+- [ ] ใส่ key แล้วเปิดแอป: แผนที่ Google ขึ้นจริง (ไม่ใช่ช่องว่าง/เทา) — ยืนยัน key + billing
+- [ ] ตั้ง location ของ emulator (Extended controls → Location → เช่น `13.7400, 100.5820`) แล้วเปิดแท็บ Radar: center = ตำแหน่งเครื่อง, ป้าย "ตำแหน่งของคุณ"
+- [ ] กด "ตำแหน่งฉัน" แล้ว **อนุญาต** permission: center ขยับตาม GPS ปัจจุบัน
+- [ ] **ปฏิเสธ** permission: center = ทองหล่อ + ป้าย "ตำแหน่งตัวอย่าง · ทองหล่อ" (fallback)
+- [ ] pin รูปศิลปินขึ้นครบตามข้อมูล seed + วงรัศมีตามสไลเดอร์
+- [ ] แตะ pin → pin ถูก highlight และ sheet เลื่อนไปอีเวนต์นั้น
+- [ ] แตะรายการใน sheet → detail แสดงอีเวนต์ + ตารางงานถัดไปของร้าน (`GetVenueSchedule`)
+- [ ] แตะ chip genre → โหลดใหม่ด้วย `genreIds` ที่เลือก; แตะ "ทั้งหมด" → เคลียร์ตัวกรอง
+- [ ] ลากสไลเดอร์รัศมี → debounce 400ms แล้วยิง API ครั้งเดียว (ไม่ยิงรัว)
+- [ ] ปิด API แล้วเปิดหน้า → error banner + ปุ่ม "ลองใหม่"; ตั้ง location ไกลจนไม่มีอีเวนต์ → empty state
+- [ ] หมุน/สลับ tab แล้วกลับมา → แผนที่ยังแสดง center/radius/pins เดิม (ViewModel เป็น singleton)
+
 ## Build / run
 
 ```powershell
 docker compose up -d postgres
-dotnet run --project src/server/Cozy.Api          # http://localhost:5080
+
+# ไม่มี launchSettings.json — ต้องตั้ง URL เอง และต้องเป็น Development เพื่อให้ EF migration + seed ทำงาน
+$env:ASPNETCORE_ENVIRONMENT='Development'
+$env:ASPNETCORE_URLS='http://localhost:5080'
+dotnet run --project src/server/Cozy.Api
 
 dotnet build src/mobile/Cozy.User.App/Cozy.User.App.csproj -f net10.0-android
 dotnet build src/mobile/Cozy.User.App/Cozy.User.App.csproj -f net10.0-android -t:Run
 ```
+
+ถ้าไม่ตั้ง `ASPNETCORE_URLS` API จะฟัง default port (5000) ไม่ใช่ 5080 ที่แอปชี้อยู่;
+ถ้าไม่ตั้ง `ASPNETCORE_ENVIRONMENT=Development` จะไม่ apply migration/seed และไม่มี OpenAPI
 
 ## Tests
 
@@ -74,6 +110,9 @@ tests\Cozy.Mobile.Tests\bin\Debug\net10.0\Cozy.Mobile.Tests.exe
 |---|---|
 | Windows | `net10.0-android` |
 | macOS | + `net10.0-ios`, `net10.0-maccatalyst` |
+
+**หมายเหตุ maccatalyst:** `MPowerKit.GoogleMaps` 4.0.0 ไม่มี asset สำหรับ `net10.0-maccatalyst` — restore/build บน macOS สำหรับ TFM นี้จะล้มเหลว
+(Android/iOS ใช้ได้) ถ้าต้องรัน maccatalyst ให้เอา TFM นี้ออกจาก csproj หรือเปลี่ยน package
 
 `net10.0-windows` ยังไม่เปิด เพราะ `MakePri.exe` ถูกบล็อกสิทธิ์ในเครื่องนี้ — เพิ่มกลับได้ด้วยบรรทัดใน csproj:
 

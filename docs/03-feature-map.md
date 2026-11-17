@@ -7,9 +7,10 @@
 |---|---|---|---|---|---|
 | Identity | `Cozy.Contracts/Features/Identity/` | `Cozy.Application/Features/Identity/` | `Cozy.Api/Features/Identity/` | `Cozy.Domain/Features/Identity/User.cs` | `Cozy.Infrastructure/Features/Identity/UserConfiguration.cs` |
 | Venues | `.../Features/Venues/` | `.../Features/Venues/` | `.../Features/Venues/` | `.../Features/Venues/Venue.cs` | `.../Features/Venues/VenueConfiguration.cs` |
+| Genres | `.../Features/Genres/` | `.../Features/Genres/` | `.../Features/Genres/` | `.../Features/Genres/Genre.cs` | `.../Features/Genres/GenreConfiguration.cs` |
 | Artists | `.../Features/Artists/` | — | — | `.../Features/Artists/Artist.cs` | `.../Features/Artists/ArtistConfiguration.cs` |
 | Gigs | `.../Features/Gigs/` | `.../Features/Gigs/` | `.../Features/Gigs/` | `.../Features/Gigs/Gig.cs` | `.../Features/Gigs/GigConfiguration.cs` |
-| Radar | `.../Features/Radar/` | `.../Features/Radar/` | `.../Features/Radar/` | (ใช้ Venue) | (ใช้ Venue) |
+| Radar | `.../Features/Radar/` | `.../Features/Radar/` | `.../Features/Radar/` | (ใช้ Venue, Artist, Gig, TicketType) | (ใช้ของเดิม ไม่มี entity ของตัวเอง) |
 | Feed | `.../Features/Feed/` | `.../Features/Feed/` | `.../Features/Feed/` | `.../Features/Feed/Post.cs` | `.../Features/Feed/PostConfiguration.cs` |
 | Ticketing | `.../Features/Ticketing/` | `.../Features/Ticketing/` | `.../Features/Ticketing/` | `.../Features/Ticketing/Ticket.cs` | `.../Features/Ticketing/TicketConfiguration.cs` |
 | Marketplace | `.../Features/Marketplace/` | `.../Features/Marketplace/` | `.../Features/Marketplace/` | `.../Features/Marketplace/Listing.cs` | `.../Features/Marketplace/ListingConfiguration.cs` |
@@ -20,8 +21,9 @@
 |---|---|
 | Identity | `VerifyOtp`, `GetMe` |
 | Venues | `CreateVenue`, `GetVenue` |
+| Genres | `GetGenres` |
 | Gigs | `CreateGig`, `GetVenueSchedule` |
-| Radar | `SearchRadar` |
+| Radar | `SearchRadar` (คืน artist events จาก Gig + Artist + Venue + TicketType) |
 | Feed | `CreatePost`, `GetFeed` |
 | Ticketing | `PurchaseTicket`, `CheckInTicket` |
 | Marketplace | `CreateListing`, `BuyListing` |

@@ -76,6 +76,8 @@ Response `200`:
         "venueId": "56ef...",
         "venueName": "MOON Bar",
         "venueArea": "ทองหล่อ",
+        "latitude": 13.7371,
+        "longitude": 100.5827,
         "startsAt": "2026-11-17T21:00:00",
         "priceFrom": 450.00,
         "currency": "THB",
@@ -86,6 +88,9 @@ Response `200`:
   }
 }
 ```
+
+> `latitude`/`longitude` คือพิกัดของร้าน (Venue) — **เพิ่มระหว่าง implement (Task 7)** เพราะฝั่ง mobile ต้องใช้ตำแหน่ง pin บนแผนที่
+> (`RadarEvent` เดิมมีแค่ `distanceKm` ทำให้วาง pin ไม่ได้); ไม่กระทบ field อื่นของ contract
 
 - `priceFrom` = ราคาต่ำสุดของ `TicketType` ของ gig; `null` = เข้าฟรี
 - `distanceKm` = Haversine จาก (latitude, longitude) ถึงพิกัดร้าน, ทศนิยม 1 ตำแหน่ง
