@@ -14,6 +14,12 @@ using Cozy.Mobile.Core.Mvvm;
 /// Thonglor sample point), loads the genres once, searches events for the current center/radius/genre
 /// and keeps an attached <see cref="IMapSurface"/> in sync with the results.
 /// </summary>
+/// <remarks>
+/// Every user action must take effect even while another request is in flight, so the view model owns
+/// its request pipeline instead of using <see cref="BaseViewModel.RunAsync"/>: event searches are
+/// last-wins (the newest search cancels the previous one and always runs), and the selected-event
+/// detail load has its own cancellation source so a pin tap is never dropped.
+/// </remarks>
 public sealed class RadarViewModel : BaseViewModel
 {
   /// <summary>Radius changes are coalesced for this long before the API is asked again.</summary>
@@ -23,6 +29,8 @@ public sealed class RadarViewModel : BaseViewModel
   private readonly ILocationProvider _location;
 
   private IMapSurface? _map;
+  private CancellationTokenSource? _searchCancellation;
+  private CancellationTokenSource? _detailCancellation;
   private CancellationTokenSource? _radiusCancellation;
   private bool _hasAppeared;
   private bool _genresLoaded;
@@ -38,7 +46,7 @@ public sealed class RadarViewModel : BaseViewModel
     _api = api;
     _location = location;
 
-    RefreshCommand = new AsyncCommand(RefreshAsync);
+    RefreshCommand = new AsyncCommand(SearchEventsAsync);
     LocateCommand = new AsyncCommand(LocateAsync);
   }
 
@@ -109,46 +117,51 @@ public sealed class RadarViewModel : BaseViewModel
   }
 
   /// <summary>First appearance only: resolve the location, load genres once, then load events.</summary>
-  public override Task OnAppearingAsync()
+  public override async Task OnAppearingAsync()
   {
     if (_hasAppeared)
     {
-      return Task.CompletedTask;
+      return;
     }
 
     _hasAppeared = true;
 
-    return RunAsync(async () =>
+    // Hold the busy flag across location + genres; the search that follows owns it from there.
+    IsBusy = true;
+
+    try
     {
       await ResolveLocationCoreAsync().ConfigureAwait(true);
       await LoadGenresCoreAsync().ConfigureAwait(true);
-      await LoadEventsCoreAsync(CancellationToken.None).ConfigureAwait(true);
-    });
+    }
+    catch (Exception exception)
+    {
+      Error = exception.Message;
+    }
+
+    await SearchEventsAsync().ConfigureAwait(true);
   }
 
   /// <summary>
   /// Clamps the radius to the slider range, debounces the search by
   /// <see cref="RadiusDebounceMilliseconds"/> and cancels the pending delay/request as soon as a
-  /// newer radius arrives, so dragging the slider fires one search.
+  /// newer radius arrives, so dragging the slider fires one search for the final value.
   /// </summary>
   public async Task SetRadiusAsync(double radiusKm)
   {
     RadiusKm = Math.Clamp(radiusKm, RadarDefaults.MinRadiusKm, RadarDefaults.MaxRadiusKm);
     _map?.SetRadius(RadiusKm);
 
-    _radiusCancellation?.Cancel();
-
-    var cancellation = new CancellationTokenSource();
-    _radiusCancellation = cancellation;
+    var cancellation = StartCancellation(ref _radiusCancellation);
 
     try
     {
       await Task.Delay(RadiusDebounceMilliseconds, cancellation.Token).ConfigureAwait(true);
-      await LoadEventsAsync(cancellation.Token).ConfigureAwait(true);
+      await SearchEventsAsync().ConfigureAwait(true);
     }
     catch (OperationCanceledException)
     {
-      // A newer radius change superseded this one; nothing to report to the user.
+      // A newer radius change superseded this one before its search started; nothing to report.
     }
     finally
     {
@@ -166,34 +179,64 @@ public sealed class RadarViewModel : BaseViewModel
   {
     SelectedGenre = genre;
     _radiusCancellation?.Cancel();
-    await LoadEventsAsync().ConfigureAwait(true);
+    await SearchEventsAsync().ConfigureAwait(true);
   }
 
-  /// <summary>Selects an event, points the map at its pin and loads the venue's upcoming schedule.</summary>
-  public Task SelectEventAsync(RadarEvent? radarEvent) => RunAsync(async () =>
+  /// <summary>
+  /// Selects an event, points the map at its pin and loads the venue's upcoming schedule. This never
+  /// waits for a search to finish: a pin tap during a search still selects and loads the detail.
+  /// </summary>
+  public async Task SelectEventAsync(RadarEvent? radarEvent)
   {
     SelectedEvent = radarEvent;
     _map?.SelectPin(radarEvent?.Id);
 
-    if (radarEvent is null)
+    var cancellation = StartCancellation(ref _detailCancellation);
+
+    try
     {
-      DetailSchedule = [];
-      return;
+      if (radarEvent is null)
+      {
+        DetailSchedule = [];
+        return;
+      }
+
+      var result = await _api
+        .GetVenueScheduleAsync(new GetVenueScheduleQuery(radarEvent.VenueId, null, null), cancellation.Token)
+        .ConfigureAwait(true);
+
+      if (cancellation.IsCancellationRequested)
+      {
+        return;
+      }
+
+      if (!result.Success || result.Data is null)
+      {
+        Error = result.Message;
+        DetailSchedule = [];
+        return;
+      }
+
+      DetailSchedule = result.Data.Gigs;
     }
-
-    var result = await _api
-      .GetVenueScheduleAsync(new GetVenueScheduleQuery(radarEvent.VenueId, null, null))
-      .ConfigureAwait(true);
-
-    if (!result.Success || result.Data is null)
+    catch (OperationCanceledException)
     {
-      Error = result.Message;
-      DetailSchedule = [];
-      return;
+      // A newer selection superseded this one; nothing to report.
     }
+    catch (Exception exception)
+    {
+      Error = exception.Message;
+    }
+    finally
+    {
+      if (ReferenceEquals(_detailCancellation, cancellation))
+      {
+        _detailCancellation = null;
+      }
 
-    DetailSchedule = result.Data.Gigs;
-  });
+      cancellation.Dispose();
+    }
+  }
 
   private async Task ResolveLocationCoreAsync()
   {
@@ -238,49 +281,82 @@ public sealed class RadarViewModel : BaseViewModel
     }
   }
 
-  private Task LoadEventsAsync(CancellationToken cancellationToken = default) =>
-    RunAsync(async () =>
-    {
-      try
-      {
-        await LoadEventsCoreAsync(cancellationToken).ConfigureAwait(true);
-      }
-      catch (OperationCanceledException)
-      {
-        // Superseded by a newer search: not a user-facing failure.
-      }
-    });
-
-  private async Task LoadEventsCoreAsync(CancellationToken cancellationToken)
+  /// <summary>
+  /// Last-wins search: cancels the previous search and always runs, so an action taken while another
+  /// search is in flight is never dropped. Stale results are discarded and <see cref="BaseViewModel.IsBusy"/>
+  /// is only cleared by the search that still owns the current cancellation source.
+  /// </summary>
+  private async Task SearchEventsAsync()
   {
-    var genreIds = SelectedGenre is null ? null : new[] { SelectedGenre.Id };
-    var query = new SearchRadarQuery(Center.Latitude, Center.Longitude, RadiusKm, genreIds);
+    var cancellation = StartCancellation(ref _searchCancellation);
+    IsBusy = true;
+    Error = null;
 
-    var result = await _api.SearchRadarAsync(query, cancellationToken).ConfigureAwait(true);
-
-    if (!result.Success || result.Data is null)
+    try
     {
-      Error = result.Message;
-      return;
+      var genreIds = SelectedGenre is null ? null : new[] { SelectedGenre.Id };
+      var query = new SearchRadarQuery(Center.Latitude, Center.Longitude, RadiusKm, genreIds);
+
+      var result = await _api.SearchRadarAsync(query, cancellation.Token).ConfigureAwait(true);
+
+      if (cancellation.IsCancellationRequested)
+      {
+        return;
+      }
+
+      if (!result.Success || result.Data is null)
+      {
+        Error = result.Message;
+        return;
+      }
+
+      Events.Clear();
+
+      foreach (var radarEvent in result.Data.Events)
+      {
+        Events.Add(radarEvent);
+      }
+
+      _map?.SetPins(BuildPins());
+
+      // A search that lands after a pin tap must not clear that pin's selection.
+      _map?.SelectPin(SelectedEvent?.Id);
     }
-
-    Events.Clear();
-
-    foreach (var radarEvent in result.Data.Events)
+    catch (OperationCanceledException)
     {
-      Events.Add(radarEvent);
+      // A newer search superseded this one; nothing to report.
     }
+    catch (Exception exception)
+    {
+      Error = exception.Message;
+    }
+    finally
+    {
+      if (ReferenceEquals(_searchCancellation, cancellation))
+      {
+        _searchCancellation = null;
+        IsBusy = false;
+      }
 
-    _map?.SetPins(BuildPins());
+      cancellation.Dispose();
+    }
   }
 
-  private Task RefreshAsync() => LoadEventsAsync();
-
-  private Task LocateAsync() => RunAsync(async () =>
+  private async Task LocateAsync()
   {
-    await ResolveLocationCoreAsync().ConfigureAwait(true);
-    await LoadEventsCoreAsync(CancellationToken.None).ConfigureAwait(true);
-  });
+    IsBusy = true;
+
+    try
+    {
+      await ResolveLocationCoreAsync().ConfigureAwait(true);
+    }
+    catch (Exception exception)
+    {
+      Error = exception.Message;
+    }
+
+    await SearchEventsAsync().ConfigureAwait(true);
+  }
 
   private IReadOnlyList<MapPin> BuildPins() =>
     Events
@@ -297,5 +373,15 @@ public sealed class RadarViewModel : BaseViewModel
   {
     var radarEvent = Events.FirstOrDefault(item => item.Id == eventId);
     await SelectEventAsync(radarEvent).ConfigureAwait(true);
+  }
+
+  /// <summary>Installs a fresh cancellation source for <paramref name="field"/>, cancelling the previous one.</summary>
+  private static CancellationTokenSource StartCancellation(ref CancellationTokenSource? field)
+  {
+    var cancellation = new CancellationTokenSource();
+    var previous = field;
+    field = cancellation;
+    previous?.Cancel();
+    return cancellation;
   }
 }

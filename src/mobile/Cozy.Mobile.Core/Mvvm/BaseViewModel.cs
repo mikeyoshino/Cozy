@@ -9,7 +9,9 @@ public abstract class BaseViewModel : ObservableObject
   public bool IsBusy
   {
     get => _isBusy;
-    private set
+    // Protected so a screen with its own request pipeline can own the busy flag; RunAsync below
+    // keeps working exactly as before for every view model that uses it.
+    protected set
     {
       if (SetProperty(ref _isBusy, value))
       {

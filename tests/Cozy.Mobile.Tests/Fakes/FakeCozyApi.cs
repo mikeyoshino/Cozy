@@ -24,6 +24,7 @@ using Cozy.Mobile.Core.Api;
 public sealed class FakeCozyApi : ICozyApi
 {
   private readonly List<SearchRadarQuery> _searchRadarQueries = [];
+  private readonly List<GetVenueScheduleQuery> _scheduleQueries = [];
 
   /// <summary>Response for the radar search; defaults to an empty successful payload.</summary>
   public Func<SearchRadarQuery, ApiResult<SearchRadarResponse>> SearchRadarHandler { get; set; } =
@@ -37,6 +38,12 @@ public sealed class FakeCozyApi : ICozyApi
   public ApiResult<GetVenueScheduleResponse> ScheduleResult { get; set; } =
     ApiResult<GetVenueScheduleResponse>.Ok(new GetVenueScheduleResponse(Guid.Empty, string.Empty, []));
 
+  /// <summary>
+  /// When set, radar searches wait for this source before returning, so a test can hold a search
+  /// open and prove that another user action is not dropped while it is in flight.
+  /// </summary>
+  public TaskCompletionSource<bool>? SearchGate { get; set; }
+
   /// <summary>Snapshot of every radar query the view model sent, in call order.</summary>
   public IReadOnlyList<SearchRadarQuery> SearchRadarQueries
   {
@@ -49,10 +56,22 @@ public sealed class FakeCozyApi : ICozyApi
     }
   }
 
+  /// <summary>Snapshot of every venue schedule query the view model sent, in call order.</summary>
+  public IReadOnlyList<GetVenueScheduleQuery> ScheduleQueries
+  {
+    get
+    {
+      lock (_scheduleQueries)
+      {
+        return _scheduleQueries.ToArray();
+      }
+    }
+  }
+
   public Task<ApiResult<GetGenresResponse>> GetGenresAsync(CancellationToken cancellationToken = default) =>
     Task.FromResult(GenresResult);
 
-  public Task<ApiResult<SearchRadarResponse>> SearchRadarAsync(SearchRadarQuery query, CancellationToken cancellationToken = default)
+  public async Task<ApiResult<SearchRadarResponse>> SearchRadarAsync(SearchRadarQuery query, CancellationToken cancellationToken = default)
   {
     // The debounce may complete continuations on different threads, so the capture must be safe.
     lock (_searchRadarQueries)
@@ -60,11 +79,23 @@ public sealed class FakeCozyApi : ICozyApi
       _searchRadarQueries.Add(query);
     }
 
-    return Task.FromResult(SearchRadarHandler(query));
+    if (SearchGate is not null)
+    {
+      await SearchGate.Task.ConfigureAwait(false);
+    }
+
+    return SearchRadarHandler(query);
   }
 
-  public Task<ApiResult<GetVenueScheduleResponse>> GetVenueScheduleAsync(GetVenueScheduleQuery query, CancellationToken cancellationToken = default) =>
-    Task.FromResult(ScheduleResult);
+  public Task<ApiResult<GetVenueScheduleResponse>> GetVenueScheduleAsync(GetVenueScheduleQuery query, CancellationToken cancellationToken = default)
+  {
+    lock (_scheduleQueries)
+    {
+      _scheduleQueries.Add(query);
+    }
+
+    return Task.FromResult(ScheduleResult);
+  }
 
   public Task<ApiResult<VerifyOtpResponse>> VerifyOtpAsync(VerifyOtpCommand command, CancellationToken cancellationToken = default) =>
     throw new NotSupportedException(nameof(VerifyOtpAsync));
