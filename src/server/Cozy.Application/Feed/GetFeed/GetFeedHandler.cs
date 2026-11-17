@@ -1,4 +1,4 @@
-namespace Cozy.Application.Feed.GetFeed;
+namespace Cozy.Contracts.Feed.GetFeed;
 
 public sealed class GetFeedHandler(IPostRepository postRepository)
   : IRequestHandler<GetFeedQuery, Result<GetFeedResponse>>

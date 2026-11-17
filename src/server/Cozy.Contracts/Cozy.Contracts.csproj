@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Cozy</RootNamespace>
+  </PropertyGroup>
+
+  <!-- The surface the mobile apps compile against: request/response models, route templates,
+       validators, error codes and the response envelope. No EF Core, no ASP.NET Core. -->
+  <ItemGroup>
+    <PackageReference Include="MediatR" />
+    <PackageReference Include="FluentValidation" />
+  </ItemGroup>
+
+</Project>

@@ -1,4 +1,4 @@
-namespace Cozy.Application.Identity.VerifyOtp;
+namespace Cozy.Contracts.Identity.VerifyOtp;
 
 using Cozy.Application.Abstractions;
 

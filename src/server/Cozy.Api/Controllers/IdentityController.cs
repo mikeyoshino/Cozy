@@ -1,7 +1,7 @@
 namespace Cozy.Api.Controllers;
 
-using Cozy.Application.Identity.GetMe;
-using Cozy.Application.Identity.VerifyOtp;
+using Cozy.Contracts.Identity.GetMe;
+using Cozy.Contracts.Identity.VerifyOtp;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 

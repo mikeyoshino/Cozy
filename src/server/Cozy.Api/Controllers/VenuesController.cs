@@ -1,7 +1,7 @@
 namespace Cozy.Api.Controllers;
 
-using Cozy.Application.Venues.CreateVenue;
-using Cozy.Application.Venues.GetVenue;
+using Cozy.Contracts.Venues.CreateVenue;
+using Cozy.Contracts.Venues.GetVenue;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 

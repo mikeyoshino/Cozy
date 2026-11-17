@@ -37,7 +37,8 @@ dotnet test Cozy.sln
 
 ```
 src/server/Cozy.Api/Controllers/                     HTTP layer (thin controllers -> ISender)
-src/server/Cozy.Application/<Slice>/<UseCase>/       Command/Query + handler + validator
+src/server/Cozy.Contracts/Features/                       request/response/validator/route/error code (shared with mobile)
+src/server/Cozy.Application/<Slice>/<UseCase>/       handler (command/query + validator live in Contracts)
 src/server/Cozy.Application/Abstractions/            repository + unit-of-work ports
 src/server/Cozy.Domain/<Slice>/                      entities and invariants (no dependencies)
 src/server/Cozy.Infrastructure/Persistence/          DbContext, configurations, repositories

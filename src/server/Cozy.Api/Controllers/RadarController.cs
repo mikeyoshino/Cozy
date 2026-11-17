@@ -1,6 +1,6 @@
 namespace Cozy.Api.Controllers;
 
-using Cozy.Application.Radar.SearchRadar;
+using Cozy.Contracts.Radar.SearchRadar;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 

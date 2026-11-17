@@ -1,9 +1,9 @@
 namespace Cozy.Server.UnitTests;
 
-using Cozy.Application.Feed.CreatePost;
-using Cozy.Application.Identity.VerifyOtp;
-using Cozy.Application.Radar.SearchRadar;
-using Cozy.Application.Venues.CreateVenue;
+using Cozy.Contracts.Feed.CreatePost;
+using Cozy.Contracts.Identity.VerifyOtp;
+using Cozy.Contracts.Radar.SearchRadar;
+using Cozy.Contracts.Venues.CreateVenue;
 using FluentValidation.TestHelper;
 using Xunit;
 

@@ -1,7 +1,8 @@
 # Adding a feature
 
-> โครงสร้าง v0.3: **4 projects** — `Cozy.Api` (controllers), `Cozy.Application` (use cases + abstractions),
-> `Cozy.Domain` (entities), `Cozy.Infrastructure` (EF Core + repositories)
+> โครงสร้าง v0.4: **5 projects** — `Cozy.Api` (controllers), `Cozy.Application` (handlers + abstractions),
+> `Cozy.Domain` (entities), `Cozy.Infrastructure` (EF Core + repositories), `Cozy.Contracts` (request/response/
+> validator/route/error code ที่ mobile อ้างได้)
 
 ---
 
@@ -9,7 +10,8 @@
 
 | อยากเพิ่ม | ไปที่ |
 |---|---|
-| use case (command/query + handler + validator) | `Cozy.Application/<Slice>/<UseCase>/` |
+| command/query + response + validator + route | `Cozy.Contracts/Features/<Slice>/<UseCase>/` |
+| handler | `Cozy.Application/<Slice>/<UseCase>/` |
 | entity / invariant | `Cozy.Domain/<Slice>/` |
 | ตาราง / EF mapping / repository | `Cozy.Infrastructure/Persistence/` |
 | HTTP route | `Cozy.Api/Controllers/<Slice>Controller.cs` |
@@ -42,12 +44,10 @@ public sealed class Trip : AggregateRoot<TripId>
 - `Cozy.Domain` ไม่มี dependency ใด ๆ (ห้าม EF/ASP.NET) — มี test บังคับ
 - invariant อยู่ใน constructor / named method ไม่มี public setter
 
-## 2. Application — command/query + handler + validator
-
-`Cozy.Application/Trips/CreateTrip/CreateTripCommand.cs`:
+## 2. Contracts — `Cozy.Contracts/Features/<Slice>/<UseCase>/<UseCase>Command.cs`
 
 ```csharp
-namespace Cozy.Application.Trips.CreateTrip;
+namespace Cozy.Contracts.Trips.CreateTrip;
 
 public sealed record CreateTripCommand(string Destination) : IRequest<Result<CreateTripResponse>>
 {
@@ -65,7 +65,9 @@ public sealed class CreateTripValidator : AbstractValidator<CreateTripCommand>
 }
 ```
 
-`.../CreateTripHandler.cs`:
+`Cozy.Contracts` ห้ามอ้าง EF/ASP.NET/Domain — มี test บังคับ (mobile อ้าง project นี้)
+
+## 3. Handler — `Cozy.Application/Trips/CreateTrip/CreateTripHandler.cs`
 
 ```csharp
 public sealed class CreateTripHandler(ITripRepository trips, IUnitOfWork unitOfWork)

@@ -1,4 +1,4 @@
-namespace Cozy.Application.Radar.SearchRadar;
+namespace Cozy.Contracts.Radar.SearchRadar;
 
 using Cozy.Application.Abstractions;
 

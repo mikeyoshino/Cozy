@@ -3,31 +3,35 @@ namespace Cozy.Architecture.Tests;
 using Xunit;
 
 /// <summary>
-/// Guards for the four-project layout: each use case has a request, a handler and a controller
-/// action, and handlers stay callable outside HTTP.
+/// Guards for the layered layout: every handler has its contract, every contract is reachable
+/// from a controller, handlers stay callable outside HTTP, controllers stay thin.
 /// </summary>
 public sealed class StructureTests
 {
   private static string Application => Path.Combine(RepositoryRoot.Path, "src", "server", "Cozy.Application");
+  private static string Contracts => Path.Combine(RepositoryRoot.Path, "src", "server", "Cozy.Contracts");
   private static string Api => Path.Combine(RepositoryRoot.Path, "src", "server", "Cozy.Api");
 
   [Fact]
-  public void Every_handler_has_a_request_or_command_in_the_same_folder()
+  public void Every_handler_has_a_contract_in_the_contracts_project()
   {
     var missing = Directory
       .EnumerateFiles(Application, "*Handler.cs", SearchOption.AllDirectories)
       .Where(handler =>
       {
-        var folder = Path.GetDirectoryName(handler)!;
-        return !Directory.EnumerateFiles(folder, "*Command.cs").Any()
-               && !Directory.EnumerateFiles(folder, "*Query.cs").Any();
+        var relative = Path.GetRelativePath(Application, Path.GetDirectoryName(handler)!);
+        var contractFolder = Path.Combine(Contracts, "Features", relative);
+
+        return !Directory.Exists(contractFolder)
+               || (!Directory.EnumerateFiles(contractFolder, "*Command.cs").Any()
+                   && !Directory.EnumerateFiles(contractFolder, "*Query.cs").Any());
       })
       .Select(handler => Path.GetRelativePath(Application, handler))
       .ToList();
 
     Assert.True(
       missing.Count == 0,
-      "Handlers without a Command/Query beside them:" + Environment.NewLine + string.Join(Environment.NewLine, missing));
+      "Handlers without a Command/Query in Cozy.Contracts:" + Environment.NewLine + string.Join(Environment.NewLine, missing));
   }
 
   [Fact]
@@ -59,14 +63,14 @@ public sealed class StructureTests
   }
 
   [Fact]
-  public void Every_use_case_route_is_registered_by_a_controller()
+  public void Every_use_case_is_registered_by_a_controller()
   {
     var controllers = string.Concat(
       Directory.EnumerateFiles(Path.Combine(Api, "Controllers"), "*Controller.cs").Select(File.ReadAllText));
 
     var unregistered = Directory
-      .EnumerateFiles(Application, "*Command.cs", SearchOption.AllDirectories)
-      .Concat(Directory.EnumerateFiles(Application, "*Query.cs", SearchOption.AllDirectories))
+      .EnumerateFiles(Contracts, "*Command.cs", SearchOption.AllDirectories)
+      .Concat(Directory.EnumerateFiles(Contracts, "*Query.cs", SearchOption.AllDirectories))
       .Select(file => Path.GetFileNameWithoutExtension(file))
       .Where(name => !controllers.Contains(name, StringComparison.Ordinal))
       .ToList();

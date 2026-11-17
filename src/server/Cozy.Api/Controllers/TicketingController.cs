@@ -1,7 +1,7 @@
 namespace Cozy.Api.Controllers;
 
-using Cozy.Application.Ticketing.CheckInTicket;
-using Cozy.Application.Ticketing.PurchaseTicket;
+using Cozy.Contracts.Ticketing.CheckInTicket;
+using Cozy.Contracts.Ticketing.PurchaseTicket;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 

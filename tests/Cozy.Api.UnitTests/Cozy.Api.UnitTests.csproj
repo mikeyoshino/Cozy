@@ -9,8 +9,8 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\src\server\Cozy.Contracts\Cozy.Contracts.csproj" />
     <ProjectReference Include="..\..\src\server\Cozy.Domain\Cozy.Domain.csproj" />
-    <ProjectReference Include="..\..\src\server\Cozy.Application\Cozy.Application.csproj" />
   </ItemGroup>
 
   <ItemGroup>

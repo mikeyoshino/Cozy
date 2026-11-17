@@ -1,4 +1,4 @@
-namespace Cozy.Application.Venues.CreateVenue;
+namespace Cozy.Contracts.Venues.CreateVenue;
 
 using Cozy.Application.Abstractions;
 

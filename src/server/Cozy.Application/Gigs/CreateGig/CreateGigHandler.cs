@@ -1,4 +1,4 @@
-namespace Cozy.Application.Gigs.CreateGig;
+namespace Cozy.Contracts.Gigs.CreateGig;
 
 using Cozy.Application.Abstractions;
 

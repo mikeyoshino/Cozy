@@ -1,7 +1,7 @@
 namespace Cozy.Api.Controllers;
 
-using Cozy.Application.Gigs.CreateGig;
-using Cozy.Application.Gigs.GetVenueSchedule;
+using Cozy.Contracts.Gigs.CreateGig;
+using Cozy.Contracts.Gigs.GetVenueSchedule;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 

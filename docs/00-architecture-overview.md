@@ -1,6 +1,6 @@
 # Cozy — Architecture Overview (Draft v0.1)
 
-> **⚠️ โครงสร้างเปลี่ยนแล้ว (v0.3):** 4 projects — `Cozy.Api` (Controllers) · `Cozy.Application`
+> **⚠️ โครงสร้างเปลี่ยนแล้ว (v0.4):** 5 projects — `Cozy.Contracts` · `Cozy.Api` · `Cozy.Application` · `Cozy.Domain` · `Cozy.Infrastructure` — `Cozy.Api` (Controllers) · `Cozy.Application`
 > (`<Slice>/<UseCase>/` + `Abstractions/`) · `Cozy.Domain` (entities) · `Cozy.Infrastructure`
 > (`Persistence/` + repositories) พร้อม repository pattern
 > เอกสารนี้ยังอธิบายเหตุผลและภาพรวมผลิตภัณฑ์ได้ แต่รายละเอียดโฟลเดอร์/การเพิ่มฟีเจอร์ให้ยึด

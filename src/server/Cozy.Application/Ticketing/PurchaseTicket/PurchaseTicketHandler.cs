@@ -1,4 +1,4 @@
-namespace Cozy.Application.Ticketing.PurchaseTicket;
+namespace Cozy.Contracts.Ticketing.PurchaseTicket;
 
 using Cozy.Application.Abstractions;
 

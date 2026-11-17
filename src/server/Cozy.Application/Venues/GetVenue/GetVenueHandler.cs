@@ -1,4 +1,4 @@
-namespace Cozy.Application.Venues.GetVenue;
+namespace Cozy.Contracts.Venues.GetVenue;
 
 public sealed class GetVenueHandler(IVenueRepository venueRepository)
   : IRequestHandler<GetVenueQuery, Result<GetVenueResponse>>

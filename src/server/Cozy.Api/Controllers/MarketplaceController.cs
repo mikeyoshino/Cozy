@@ -1,7 +1,7 @@
 namespace Cozy.Api.Controllers;
 
-using Cozy.Application.Marketplace.BuyListing;
-using Cozy.Application.Marketplace.CreateListing;
+using Cozy.Contracts.Marketplace.BuyListing;
+using Cozy.Contracts.Marketplace.CreateListing;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 

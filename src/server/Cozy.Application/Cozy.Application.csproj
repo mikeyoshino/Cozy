@@ -6,6 +6,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\Cozy.Contracts\Cozy.Contracts.csproj" />
     <ProjectReference Include="..\Cozy.Domain\Cozy.Domain.csproj" />
   </ItemGroup>
 

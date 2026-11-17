@@ -1,4 +1,4 @@
-namespace Cozy.Application.Identity.GetMe;
+namespace Cozy.Contracts.Identity.GetMe;
 
 using Cozy.Application.Abstractions;
 

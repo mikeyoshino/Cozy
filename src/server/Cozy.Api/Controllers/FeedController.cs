@@ -1,7 +1,7 @@
 namespace Cozy.Api.Controllers;
 
-using Cozy.Application.Feed.CreatePost;
-using Cozy.Application.Feed.GetFeed;
+using Cozy.Contracts.Feed.CreatePost;
+using Cozy.Contracts.Feed.GetFeed;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 

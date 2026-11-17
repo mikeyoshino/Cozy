@@ -1,4 +1,4 @@
-namespace Cozy.Application.Feed.CreatePost;
+namespace Cozy.Contracts.Feed.CreatePost;
 
 using Cozy.Application.Abstractions;
 

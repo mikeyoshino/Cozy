@@ -1,4 +1,4 @@
-namespace Cozy.Application.Ticketing.CheckInTicket;
+namespace Cozy.Contracts.Ticketing.CheckInTicket;
 
 public sealed class CheckInTicketHandler(ITicketRepository ticketRepository, IUnitOfWork unitOfWork)
   : IRequestHandler<CheckInTicketCommand, Result<CheckInTicketResponse>>

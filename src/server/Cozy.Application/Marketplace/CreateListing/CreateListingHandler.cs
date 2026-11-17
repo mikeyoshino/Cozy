@@ -1,4 +1,4 @@
-namespace Cozy.Application.Marketplace.CreateListing;
+namespace Cozy.Contracts.Marketplace.CreateListing;
 
 using Cozy.Application.Abstractions;
 

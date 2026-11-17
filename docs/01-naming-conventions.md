@@ -82,7 +82,7 @@ IVenueStore.Application.cs       interface IVenueStore
 | B. รวมเป็น `Cozy.Core` | project น้อยลง, ชื่อคุ้นหูจาก template หลายตัว | Domain จะเห็น MediatR/FluentValidation ปนกัน; บังคับกฎ "domain บริสุทธิ์" ไม่ได้ |
 | C. รวมทุกอย่างเป็น `Cozy.Api` project เดียว | เริ่มเร็วที่สุด | ไม่มี layer boundary; refactor ยากเมื่อทีมโต |
 
-**สรุปสุดท้ายที่เลือกใช้ (v0.3): 4 projects** — `Cozy.Api` (Controllers), `Cozy.Application`
+**สรุปสุดท้ายที่เลือกใช้ (v0.4): 5 projects** — `Cozy.Contracts` (request/response/validator/error code), `Cozy.Api` (Controllers), `Cozy.Application`
 (`<Slice>/<UseCase>/` + `Abstractions/`), `Cozy.Domain` (`<Slice>/<Entity>.cs`) และ
 `Cozy.Infrastructure` (`Persistence/` + repositories) — layer บังคับด้วย project reference
 ครบทุกชั้น และมี repository pattern ตาม `docs/02-adding-a-feature.md`

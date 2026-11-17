@@ -1,4 +1,4 @@
-namespace Cozy.Application.Gigs.GetVenueSchedule;
+namespace Cozy.Contracts.Gigs.GetVenueSchedule;
 
 using Cozy.Application.Abstractions;
 
