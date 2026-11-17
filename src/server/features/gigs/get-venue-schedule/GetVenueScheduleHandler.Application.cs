@@ -36,6 +36,7 @@ public sealed class GetVenueScheduleHandler(
         gig.Date,
         gig.StartsAt,
         gig.EndsAt,
+        gig.EndsNextDay,
         gig.Title,
         gig.ArtistIds
           .Select(artistId => new GetVenueSchedule.ArtistDto(

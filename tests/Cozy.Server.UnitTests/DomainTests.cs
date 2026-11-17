@@ -67,16 +67,30 @@ public sealed class MarketplaceDomainTests
 public sealed class GigsDomainTests
 {
   [Fact]
-  public void Gig_end_must_be_after_start()
+  public void Gig_cannot_start_and_end_at_the_same_time()
   {
     Assert.Throws<DomainException>(
       () => Gig.Schedule(
         Guid.NewGuid(),
         DateOnly.FromDateTime(DateTime.UtcNow),
         new TimeOnly(23, 0),
-        new TimeOnly(22, 0),
+        new TimeOnly(23, 0),
         "Indie Night",
         [Guid.NewGuid()]));
+  }
+
+  [Fact]
+  public void Gig_may_run_past_midnight()
+  {
+    var gig = Gig.Schedule(
+      Guid.NewGuid(),
+      DateOnly.FromDateTime(DateTime.UtcNow),
+      new TimeOnly(22, 0),
+      new TimeOnly(1, 0),
+      "Late EDM",
+      [Guid.NewGuid()]);
+
+    Assert.True(gig.EndsNextDay);
   }
 
   [Fact]

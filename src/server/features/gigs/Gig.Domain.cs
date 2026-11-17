@@ -28,6 +28,9 @@ public sealed class Gig : AggregateRoot<GigId>
 
   public string Title { get; private set; }
 
+  /// <summary>True when the set runs past midnight (e.g. 22:00 → 01:00), which is the normal case.</summary>
+  public bool EndsNextDay => EndsAt <= StartsAt;
+
   public List<Guid> ArtistIds { get; private set; } = [];
 
   public bool IsCancelled { get; private set; }
@@ -42,9 +45,9 @@ public sealed class Gig : AggregateRoot<GigId>
     string title,
     IEnumerable<Guid>? artistIds = null)
   {
-    if (endsAt <= startsAt)
+    if (endsAt == startsAt)
     {
-      throw new DomainException("gig_time_invalid", "the end time must be after the start time");
+      throw new DomainException("gig_time_invalid", "a gig cannot start and end at the same time");
     }
 
     var gig = new Gig(new GigId(Guid.NewGuid()), Guard.NotEmpty(venueId, nameof(venueId)), date, startsAt, endsAt)
@@ -68,9 +71,9 @@ public sealed class Gig : AggregateRoot<GigId>
 
   public void Reschedule(DateOnly date, TimeOnly startsAt, TimeOnly endsAt)
   {
-    if (endsAt <= startsAt)
+    if (endsAt == startsAt)
     {
-      throw new DomainException("gig_time_invalid", "the end time must be after the start time");
+      throw new DomainException("gig_time_invalid", "a gig cannot start and end at the same time");
     }
 
     Date = date;

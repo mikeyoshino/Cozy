@@ -23,6 +23,7 @@ public sealed class VenueStore(CozyDbContext dbContext) : IVenueStore
       .Where(venue => venue.IsActive)
       .Where(venue => venue.Latitude >= latitude - latitudeDelta && venue.Latitude <= latitude + latitudeDelta)
       .Where(venue => venue.Longitude >= longitude - longitudeDelta && venue.Longitude <= longitude + longitudeDelta)
+      .OrderBy(venue => venue.Id)
       .Take(limit * 4)
       .ToListAsync(cancellationToken);
 

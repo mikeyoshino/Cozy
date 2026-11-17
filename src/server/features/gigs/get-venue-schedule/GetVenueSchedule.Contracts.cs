@@ -17,6 +17,7 @@ public static class GetVenueSchedule
     DateOnly Date,
     TimeOnly StartsAt,
     TimeOnly EndsAt,
+    bool EndsNextDay,
     string Title,
     IReadOnlyList<ArtistDto> Artists);
 
