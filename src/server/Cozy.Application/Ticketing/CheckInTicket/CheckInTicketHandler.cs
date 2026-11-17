@@ -1,6 +1,8 @@
-namespace Cozy.Contracts.Ticketing.CheckInTicket;
+namespace Cozy.Application.Ticketing.CheckInTicket;
 
-public sealed class CheckInTicketHandler(ITicketRepository ticketRepository, IUnitOfWork unitOfWork)
+using Cozy.Contracts.Ticketing.CheckInTicket;
+
+public sealed class CheckInTicketHandler(IAppDbContext db)
   : IRequestHandler<CheckInTicketCommand, Result<CheckInTicketResponse>>
 {
   public async Task<Result<CheckInTicketResponse>> Handle(
@@ -8,7 +10,9 @@ public sealed class CheckInTicketHandler(ITicketRepository ticketRepository, IUn
     CancellationToken cancellationToken)
   {
     var code = command.Code.Trim().ToUpperInvariant();
-    var ticket = await ticketRepository.GetTicketByCodeAsync(code, cancellationToken);
+
+    var ticket = await db.Tickets
+      .FirstOrDefaultAsync(ticket => ticket.Code == code, cancellationToken);
 
     if (ticket is null)
     {
@@ -18,7 +22,7 @@ public sealed class CheckInTicketHandler(ITicketRepository ticketRepository, IUn
     var checkedInAt = DateTimeOffset.UtcNow;
     ticket.CheckIn(checkedInAt);
 
-    await unitOfWork.SaveChangesAsync(cancellationToken);
+    await db.SaveChangesAsync(cancellationToken);
 
     return new CheckInTicketResponse(ticket.Id.Value, ticket.OwnerUserId, checkedInAt);
   }

@@ -1,19 +1,16 @@
-namespace Cozy.Contracts.Marketplace.CreateListing;
+namespace Cozy.Application.Marketplace.CreateListing;
 
-using Cozy.Application.Abstractions;
+using Cozy.Contracts.Marketplace.CreateListing;
 
-public sealed class CreateListingHandler(
-  ITicketRepository ticketRepository,
-  IListingRepository listingRepository,
-  ICurrentUser currentUser,
-  IUnitOfWork unitOfWork)
+public sealed class CreateListingHandler(IAppDbContext db, ICurrentUser currentUser)
   : IRequestHandler<CreateListingCommand, Result<CreateListingResponse>>
 {
   public async Task<Result<CreateListingResponse>> Handle(
     CreateListingCommand command,
     CancellationToken cancellationToken)
   {
-    var ticket = await ticketRepository.GetTicketAsync(new TicketId(command.TicketId), cancellationToken);
+    var ticket = await db.Tickets
+      .FirstOrDefaultAsync(ticket => ticket.Id == new TicketId(command.TicketId), cancellationToken);
 
     if (ticket is null)
     {
@@ -29,8 +26,8 @@ public sealed class CreateListingHandler(
 
     var listing = Listing.Create(ticket.Id.Value, currentUser.UserId, ticket.FaceValue, command.AskingPrice);
 
-    listingRepository.Add(listing);
-    await unitOfWork.SaveChangesAsync(cancellationToken);
+    db.Listings.Add(listing);
+    await db.SaveChangesAsync(cancellationToken);
 
     return new CreateListingResponse(listing.Id.Value, listing.FaceValue, listing.AskingPrice);
   }

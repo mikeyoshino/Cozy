@@ -1,13 +1,17 @@
-namespace Cozy.Contracts.Venues.GetVenue;
+namespace Cozy.Application.Venues.GetVenue;
 
-public sealed class GetVenueHandler(IVenueRepository venueRepository)
+using Cozy.Contracts.Venues.GetVenue;
+
+public sealed class GetVenueHandler(IAppDbContext db)
   : IRequestHandler<GetVenueQuery, Result<GetVenueResponse>>
 {
   public async Task<Result<GetVenueResponse>> Handle(
     GetVenueQuery query,
     CancellationToken cancellationToken)
   {
-    var venue = await venueRepository.GetAsync(new VenueId(query.VenueId), cancellationToken);
+    var venue = await db.Venues
+      .AsNoTracking()
+      .FirstOrDefaultAsync(venue => venue.Id == new VenueId(query.VenueId), cancellationToken);
 
     if (venue is null || !venue.IsActive)
     {

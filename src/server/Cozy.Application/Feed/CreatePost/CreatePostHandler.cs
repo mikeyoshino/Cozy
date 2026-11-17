@@ -1,11 +1,8 @@
-namespace Cozy.Contracts.Feed.CreatePost;
+namespace Cozy.Application.Feed.CreatePost;
 
-using Cozy.Application.Abstractions;
+using Cozy.Contracts.Feed.CreatePost;
 
-public sealed class CreatePostHandler(
-  IPostRepository postRepository,
-  ICurrentUser currentUser,
-  IUnitOfWork unitOfWork)
+public sealed class CreatePostHandler(IAppDbContext db, ICurrentUser currentUser)
   : IRequestHandler<CreatePostCommand, Result<CreatePostResponse>>
 {
   public async Task<Result<CreatePostResponse>> Handle(
@@ -27,8 +24,8 @@ public sealed class CreatePostHandler(
       mediaUrl: command.MediaUrl,
       visibility: visibility);
 
-    postRepository.Add(post);
-    await unitOfWork.SaveChangesAsync(cancellationToken);
+    db.Posts.Add(post);
+    await db.SaveChangesAsync(cancellationToken);
 
     return new CreatePostResponse(post.Id.Value);
   }

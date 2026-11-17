@@ -49,7 +49,8 @@ public sealed class LayerDependencyTests
     Assert.DoesNotContain("Cozy.Infrastructure", references);
     Assert.DoesNotContain("Cozy.Api", references);
     Assert.DoesNotContain(references, name => name is not null && name.StartsWith("Microsoft.AspNetCore", StringComparison.Ordinal));
-    Assert.DoesNotContain(references, name => name is not null && name.StartsWith("Microsoft.EntityFrameworkCore", StringComparison.Ordinal));
+    // EF Core is allowed here on purpose: handlers work against IAppDbContext (one surface)
+    // instead of a repository per aggregate.
   }
 
   [Fact]

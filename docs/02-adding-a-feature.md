@@ -70,20 +70,21 @@ public sealed class CreateTripValidator : AbstractValidator<CreateTripCommand>
 ## 3. Handler — `Cozy.Application/Trips/CreateTrip/CreateTripHandler.cs`
 
 ```csharp
-public sealed class CreateTripHandler(ITripRepository trips, IUnitOfWork unitOfWork)
+public sealed class CreateTripHandler(IAppDbContext db)
   : IRequestHandler<CreateTripCommand, Result<CreateTripResponse>>
 {
   public async Task<Result<CreateTripResponse>> Handle(CreateTripCommand command, CancellationToken cancellationToken)
   {
     var trip = Trip.Create(command.Destination);
-    trips.Add(trip);
-    await unitOfWork.SaveChangesAsync(cancellationToken);
+    db.Trips.Add(trip);
+    await db.SaveChangesAsync(cancellationToken);
     return new CreateTripResponse(trip.Id.Value);
   }
 }
 ```
 
-- port ใหม่ (ถ้าต้องเข้าข้อมูล) → `Cozy.Application/Abstractions/ITripRepository.cs`
+- handler ใช้ `IAppDbContext` ตัวเดียว (ไม่ต้องมี repository ทุก aggregate)
+- **repository เฉพาะเมื่อ query ซับซ้อน** — ดูตัวอย่างจริงที่ `VenueRepository` (ค้นหาร้านในรัศมี) แล้วลงทะเบียนใน `Cozy.Infrastructure/DependencyInjection.cs`
 - handler ห้ามใช้ `HttpContext`/`IResult` (มี test บังคับ) เพื่อให้เรียกจาก background job ได้
 - validator ทำได้แค่กฎของข้อมูล (ห้ามแตะ DB)
 
@@ -92,7 +93,7 @@ public sealed class CreateTripHandler(ITripRepository trips, IUnitOfWork unitOfW
 - mapping: `Configurations/TripConfiguration.cs`
 - repository: `Repositories/TripRepository.cs`
 - `CozyDbContext` เพิ่ม `DbSet<Trip>`
-- ลงทะเบียน repository ใน `Cozy.Infrastructure/DependencyInjection.cs`
+- เพิ่ม `DbSet<Trip>` ใน `IAppDbContext` (Application) และ `CozyDbContext` (Infrastructure)
 
 ## 4. Api — `Cozy.Api/Controllers/TripsController.cs`
 

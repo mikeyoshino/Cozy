@@ -1,22 +1,20 @@
-namespace Cozy.Contracts.Marketplace.BuyListing;
+namespace Cozy.Application.Marketplace.BuyListing;
 
-using Cozy.Application.Abstractions;
+using Cozy.Contracts.Marketplace.BuyListing;
 
-public sealed class BuyListingHandler(
-  IListingRepository listingRepository,
-  ICurrentUser currentUser,
-  IUnitOfWork unitOfWork)
+public sealed class BuyListingHandler(IAppDbContext db, ICurrentUser currentUser)
   : IRequestHandler<BuyListingCommand, Result<BuyListingResponse>>
 {
   /// <remarks>
-  /// This is the escrow entry point: the listing is reserved for 30 minutes so the buyer can pay
-  /// into the platform account. Payment capture, proof upload and payout are the next slice.
+  /// Escrow entry point: the listing is reserved for 30 minutes so the buyer can pay into the
+  /// platform account. Payment capture, proof upload and payout are the next slice.
   /// </remarks>
   public async Task<Result<BuyListingResponse>> Handle(
     BuyListingCommand command,
     CancellationToken cancellationToken)
   {
-    var listing = await listingRepository.GetAsync(new ListingId(command.ListingId), cancellationToken);
+    var listing = await db.Listings
+      .FirstOrDefaultAsync(listing => listing.Id == new ListingId(command.ListingId), cancellationToken);
 
     if (listing is null)
     {
@@ -24,7 +22,7 @@ public sealed class BuyListingHandler(
     }
 
     listing.Reserve(currentUser.UserId, DateTimeOffset.UtcNow);
-    await unitOfWork.SaveChangesAsync(cancellationToken);
+    await db.SaveChangesAsync(cancellationToken);
 
     return new BuyListingResponse(listing.Id.Value, listing.Status.ToString(), listing.AskingPrice);
   }

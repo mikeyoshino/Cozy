@@ -1,8 +1,8 @@
-namespace Cozy.Contracts.Identity.GetMe;
+namespace Cozy.Application.Identity.GetMe;
 
-using Cozy.Application.Abstractions;
+using Cozy.Contracts.Identity.GetMe;
 
-public sealed class GetMeHandler(IUserRepository userRepository, ICurrentUser currentUser)
+public sealed class GetMeHandler(IAppDbContext db, ICurrentUser currentUser)
   : IRequestHandler<GetMeQuery, Result<GetMeResponse>>
 {
   public async Task<Result<GetMeResponse>> Handle(
@@ -14,7 +14,9 @@ public sealed class GetMeHandler(IUserRepository userRepository, ICurrentUser cu
       return ApiError.From(CommonErrorCode.Unauthorized);
     }
 
-    var user = await userRepository.GetAsync(new UserId(currentUser.UserId), cancellationToken);
+    var user = await db.Users
+      .AsNoTracking()
+      .FirstOrDefaultAsync(user => user.Id == new UserId(currentUser.UserId), cancellationToken);
 
     return user is null
       ? ApiError.From(IdentityErrorCode.UserNotFound)

@@ -1,16 +1,22 @@
-namespace Cozy.Contracts.Feed.GetFeed;
+namespace Cozy.Application.Feed.GetFeed;
 
-public sealed class GetFeedHandler(IPostRepository postRepository)
+using Cozy.Contracts.Feed.GetFeed;
+
+public sealed class GetFeedHandler(IAppDbContext db)
   : IRequestHandler<GetFeedQuery, Result<GetFeedResponse>>
 {
   public async Task<Result<GetFeedResponse>> Handle(
     GetFeedQuery query,
     CancellationToken cancellationToken)
   {
-    var skip = (query.Page - 1) * query.PageSize;
-    var posts = await postRepository.RecentAsync(skip, query.PageSize, cancellationToken);
+    var posts = await db.Posts
+      .AsNoTracking()
+      .OrderByDescending(post => post.CreatedAt)
+      .Skip((query.Page - 1) * query.PageSize)
+      .Take(query.PageSize)
+      .ToListAsync(cancellationToken);
 
-    var dtos = posts
+    var items = posts
       .Select(post => new FeedPost(
         post.Id.Value,
         post.AuthorUserId,
@@ -21,6 +27,6 @@ public sealed class GetFeedHandler(IPostRepository postRepository)
         post.CreatedAt))
       .ToList();
 
-    return new GetFeedResponse(query.Page, query.PageSize, dtos);
+    return new GetFeedResponse(query.Page, query.PageSize, items);
   }
 }

@@ -1,11 +1,8 @@
-namespace Cozy.Contracts.Identity.VerifyOtp;
+namespace Cozy.Application.Identity.VerifyOtp;
 
-using Cozy.Application.Abstractions;
+using Cozy.Contracts.Identity.VerifyOtp;
 
-public sealed class VerifyOtpHandler(
-  IUserRepository userRepository,
-  ITokenService tokenService,
-  IUnitOfWork unitOfWork)
+public sealed class VerifyOtpHandler(IAppDbContext db, ITokenService tokenService)
   : IRequestHandler<VerifyOtpCommand, Result<VerifyOtpResponse>>
 {
   /// <remarks>
@@ -17,16 +14,18 @@ public sealed class VerifyOtpHandler(
     CancellationToken cancellationToken)
   {
     var phoneNumber = command.PhoneNumber.Trim();
-    var user = await userRepository.FindByPhoneAsync(phoneNumber, cancellationToken);
+
+    var user = await db.Users
+      .FirstOrDefaultAsync(user => user.PhoneNumber == phoneNumber, cancellationToken);
 
     if (user is null)
     {
       user = User.Register(phoneNumber, command.DisplayName ?? "Cozy member");
-      userRepository.Add(user);
+      db.Users.Add(user);
     }
 
     user.Verify();
-    await unitOfWork.SaveChangesAsync(cancellationToken);
+    await db.SaveChangesAsync(cancellationToken);
 
     var userDto = new AuthUser(
       user.Id.Value,

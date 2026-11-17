@@ -14,15 +14,10 @@ public static class DependencyInjection
     services.AddDbContext<CozyDbContext>(options =>
       options.UseNpgsql(connectionString, npgsql => npgsql.EnableRetryOnFailure()));
 
-    services.AddScoped<IUnitOfWork>(provider => provider.GetRequiredService<CozyDbContext>());
-
-    services.AddScoped<IUserRepository, UserRepository>();
+    // One database surface for the handlers; a repository is only added when a query is
+    // non-trivial — VenueRepository is the example.
+    services.AddScoped<IAppDbContext>(provider => provider.GetRequiredService<CozyDbContext>());
     services.AddScoped<IVenueRepository, VenueRepository>();
-    services.AddScoped<IArtistRepository, ArtistRepository>();
-    services.AddScoped<IGigRepository, GigRepository>();
-    services.AddScoped<IPostRepository, PostRepository>();
-    services.AddScoped<ITicketRepository, TicketRepository>();
-    services.AddScoped<IListingRepository, ListingRepository>();
 
     return services;
   }

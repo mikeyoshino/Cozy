@@ -1,11 +1,8 @@
-namespace Cozy.Contracts.Venues.CreateVenue;
+namespace Cozy.Application.Venues.CreateVenue;
 
-using Cozy.Application.Abstractions;
+using Cozy.Contracts.Venues.CreateVenue;
 
-public sealed class CreateVenueHandler(
-  IVenueRepository venueRepository,
-  ICurrentUser currentUser,
-  IUnitOfWork unitOfWork)
+public sealed class CreateVenueHandler(IAppDbContext db, ICurrentUser currentUser)
   : IRequestHandler<CreateVenueCommand, Result<CreateVenueResponse>>
 {
   public async Task<Result<CreateVenueResponse>> Handle(
@@ -25,8 +22,8 @@ public sealed class CreateVenueHandler(
       currentUser.UserId,
       command.GenreIds);
 
-    venueRepository.Add(venue);
-    await unitOfWork.SaveChangesAsync(cancellationToken);
+    db.Venues.Add(venue);
+    await db.SaveChangesAsync(cancellationToken);
 
     return new CreateVenueResponse(venue.Id.Value);
   }
