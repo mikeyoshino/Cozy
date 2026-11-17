@@ -1,5 +1,7 @@
 namespace Cozy.Contracts.Features.Radar.SearchRadar;
 
+using System.Globalization;
+
 public sealed record SearchRadarQuery(
   double Latitude,
   double Longitude,
@@ -10,8 +12,10 @@ public sealed record SearchRadarQuery(
   public const string RouteTemplate = "api/v1/radar";
   public const string RouteName = "radar.search";
 
-  public string Path =>
-    $"api/v1/radar?latitude={Latitude}&longitude={Longitude}&radiusKm={RadiusKm}&take={Take}";
+  /// <summary>Invariant culture so the coordinates never become "13,7563" on a comma locale.</summary>
+  public string Path => string.Create(
+    CultureInfo.InvariantCulture,
+    $"api/v1/radar?latitude={Latitude}&longitude={Longitude}&radiusKm={RadiusKm}&take={Take}");
 }
 
 public sealed record SearchRadarResponse(IReadOnlyList<RadarVenue> Venues);

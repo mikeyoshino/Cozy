@@ -31,6 +31,11 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\server\Cozy.Contracts\Cozy.Contracts.csproj" />
+    <ProjectReference Include="..\Cozy.Mobile.Core\Cozy.Mobile.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Http" Version="10.0.9" />
   </ItemGroup>
 
 </Project>

@@ -50,7 +50,8 @@ src/mobile/Cozy.User.App/Features/<Slice>/          user app tabs: Feed · Radar
 src/mobile/Cozy.Store.App/Features/<Slice>/         store app tabs: Dashboard · Schedule · Scan · Posts · Venue
 ```
 
-Mobile is scaffold only — see [`docs/04-mobile-setup.md`](docs/04-mobile-setup.md).
+Mobile: Feed · Radar · Profile are wired to the API; Community/Marketplace wait for server
+endpoints — see [`docs/04-mobile-setup.md`](docs/04-mobile-setup.md).
 
 Every slice lives under `Features/<Slice>/` in each project, so one feature is always at the same
 path — see [`docs/03-feature-map.md`](docs/03-feature-map.md).
