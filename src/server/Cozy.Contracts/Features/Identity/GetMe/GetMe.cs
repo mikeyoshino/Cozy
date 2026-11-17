@@ -1,14 +1,11 @@
 namespace Cozy.Features.Identity.GetMe;
 
-public static class GetMe
+public sealed record GetMeRequest : IRequest<Result<GetMeResponse>>
 {
-  public static class Route
-  {
-    public const string Pattern = "api/v1/me";
-    public const string Name = "me.get";
-  }
+  public const string RouteTemplate = "api/v1/me";
+  public const string RouteName = "me.get";
 
-  public sealed record Query : IRequest<Result<Response>>;
-
-  public sealed record Response(Guid Id, string PhoneNumber, string DisplayName, string Role, bool IsVerified);
+  public string Path => RouteTemplate;
 }
+
+public sealed record GetMeResponse(Guid Id, string PhoneNumber, string DisplayName, string Role, bool IsVerified);

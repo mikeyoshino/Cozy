@@ -6,15 +6,15 @@ public sealed class CreateVenueHandler(
   IVenueStore venueStore,
   ICurrentUser currentUser,
   IUnitOfWork unitOfWork)
-  : IRequestHandler<CreateVenue.Command, Result<CreateVenue.Response>>
+  : IRequestHandler<CreateVenueRequest, Result<CreateVenueResponse>>
 {
-  public async Task<Result<CreateVenue.Response>> Handle(
-    CreateVenue.Command command,
+  public async Task<Result<CreateVenueResponse>> Handle(
+    CreateVenueRequest command,
     CancellationToken cancellationToken)
   {
     if (!currentUser.IsAuthenticated)
     {
-      return ApiProblem.Unauthorized("sign-in required");
+      return ApiError.From(CommonErrorCode.Unauthorized);
     }
 
     var venue = Venue.Create(
@@ -28,6 +28,6 @@ public sealed class CreateVenueHandler(
     venueStore.Add(venue);
     await unitOfWork.SaveChangesAsync(cancellationToken);
 
-    return new CreateVenue.Response(venue.Id.Value);
+    return new CreateVenueResponse(venue.Id.Value);
   }
 }

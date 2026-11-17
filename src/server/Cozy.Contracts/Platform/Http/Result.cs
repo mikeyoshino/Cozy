@@ -1,29 +1,28 @@
 namespace Cozy.Platform.Http;
 
 /// <summary>
-/// Explicit success-or-problem return type for every handler (replaces the OneOf package the
-/// TimeWarp reference uses — see ADR-0002). Return <see cref="ApiProblem"/> directly and let the
-/// implicit conversion build the failure result.
+/// Success-or-error return type for every handler. Return <see cref="ApiError"/> directly and the
+/// implicit conversion builds the failed result; the endpoint turns it into the response envelope.
 /// </summary>
 public readonly struct Result<T>
 {
-  private Result(T? value, ApiProblem? problem)
+  private Result(T? value, ApiError? error)
   {
     Value = value;
-    Problem = problem;
+    Error = error;
   }
 
   public T? Value { get; }
 
-  public ApiProblem? Problem { get; }
+  public ApiError? Error { get; }
 
-  public bool IsSuccess => Problem is null;
+  public bool IsSuccess => Error is null;
 
   public static Result<T> Ok(T value) => new(value, null);
 
-  public static Result<T> Fail(ApiProblem problem) => new(default, problem);
+  public static Result<T> Fail(ApiError error) => new(default, error);
 
   public static implicit operator Result<T>(T value) => Ok(value);
 
-  public static implicit operator Result<T>(ApiProblem problem) => Fail(problem);
+  public static implicit operator Result<T>(ApiError error) => Fail(error);
 }

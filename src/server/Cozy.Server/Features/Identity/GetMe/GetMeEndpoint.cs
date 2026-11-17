@@ -4,10 +4,10 @@ public sealed class GetMeEndpoint : IEndpoint
 {
   public void Map(IEndpointRouteBuilder app) =>
     app.MapGet(
-        GetMe.Route.Pattern,
+        GetMeRequest.RouteTemplate,
         async (ISender sender, CancellationToken cancellationToken) =>
-          (await sender.Send(new GetMe.Query(), cancellationToken)).ToHttpResult())
-      .WithName(GetMe.Route.Name)
+          (await sender.Send(new GetMeRequest(), cancellationToken)).ToHttpResult())
+      .WithName(GetMeRequest.RouteName)
       .WithTags("Auth")
       .RequireAuthorization();
 }

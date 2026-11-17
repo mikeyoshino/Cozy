@@ -6,14 +6,14 @@ public sealed class VerifyOtpHandler(
   IUserStore userStore,
   ITokenService tokenService,
   IUnitOfWork unitOfWork)
-  : IRequestHandler<VerifyOtp.Command, Result<VerifyOtp.Response>>
+  : IRequestHandler<VerifyOtpRequest, Result<VerifyOtpResponse>>
 {
   /// <remarks>
   /// MVP: the SMS provider is not wired yet, so the code is not checked here. The production
   /// implementation validates a hashed, single-use code with a 5-minute TTL (ADR-0004).
   /// </remarks>
-  public async Task<Result<VerifyOtp.Response>> Handle(
-    VerifyOtp.Command command,
+  public async Task<Result<VerifyOtpResponse>> Handle(
+    VerifyOtpRequest command,
     CancellationToken cancellationToken)
   {
     var phoneNumber = command.PhoneNumber.Trim();
@@ -28,14 +28,14 @@ public sealed class VerifyOtpHandler(
     user.Verify();
     await unitOfWork.SaveChangesAsync(cancellationToken);
 
-    var userDto = new VerifyOtp.UserDto(
+    var userDto = new AuthUser(
       user.Id.Value,
       user.PhoneNumber,
       user.DisplayName,
       user.Role.ToString(),
       user.IsVerified);
 
-    return new VerifyOtp.Response(
+    return new VerifyOtpResponse(
       tokenService.CreateAccessToken(user),
       tokenService.CreateRefreshToken(),
       userDto);

@@ -4,10 +4,10 @@ public sealed class BuyListingEndpoint : IEndpoint
 {
   public void Map(IEndpointRouteBuilder app) =>
     app.MapPost(
-        BuyListing.Route.Pattern,
+        BuyListingRequest.RouteTemplate,
         async (Guid listingId, ISender sender, CancellationToken cancellationToken) =>
-          (await sender.Send(new BuyListing.Command(listingId), cancellationToken)).ToHttpResult())
-      .WithName(BuyListing.Route.Name)
+          (await sender.Send(new BuyListingRequest(listingId), cancellationToken)).ToHttpResult())
+      .WithName(BuyListingRequest.RouteName)
       .WithTags("Marketplace")
       .RequireAuthorization();
 }

@@ -6,15 +6,15 @@ public sealed class CreatePostHandler(
   IPostStore postStore,
   ICurrentUser currentUser,
   IUnitOfWork unitOfWork)
-  : IRequestHandler<CreatePost.Command, Result<CreatePost.Response>>
+  : IRequestHandler<CreatePostRequest, Result<CreatePostResponse>>
 {
-  public async Task<Result<CreatePost.Response>> Handle(
-    CreatePost.Command command,
+  public async Task<Result<CreatePostResponse>> Handle(
+    CreatePostRequest command,
     CancellationToken cancellationToken)
   {
     if (!currentUser.IsAuthenticated)
     {
-      return ApiProblem.Unauthorized("sign-in required");
+      return ApiError.From(CommonErrorCode.Unauthorized);
     }
 
     var visibility = Enum.TryParse<PostVisibility>(command.Visibility, ignoreCase: true, out var parsed)
@@ -30,6 +30,6 @@ public sealed class CreatePostHandler(
     postStore.Add(post);
     await unitOfWork.SaveChangesAsync(cancellationToken);
 
-    return new CreatePost.Response(post.Id.Value);
+    return new CreatePostResponse(post.Id.Value);
   }
 }

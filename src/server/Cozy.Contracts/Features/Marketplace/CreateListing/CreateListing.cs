@@ -1,23 +1,21 @@
 namespace Cozy.Features.Marketplace.CreateListing;
 
-public static class CreateListing
+public sealed record CreateListingRequest(Guid TicketId, decimal AskingPrice)
+  : IRequest<Result<CreateListingResponse>>
 {
-  public static class Route
+  public const string RouteTemplate = "api/v1/marketplace/listings";
+  public const string RouteName = "listings.create";
+
+  public string Path => RouteTemplate;
+}
+
+public sealed record CreateListingResponse(Guid ListingId, decimal FaceValue, decimal AskingPrice);
+
+public sealed class CreateListingValidator : AbstractValidator<CreateListingRequest>
+{
+  public CreateListingValidator()
   {
-    public const string Pattern = "api/v1/marketplace/listings";
-    public const string Name = "listings.create";
-  }
-
-  public sealed record Command(Guid TicketId, decimal AskingPrice) : IRequest<Result<Response>>;
-
-  public sealed record Response(Guid ListingId, decimal FaceValue, decimal AskingPrice);
-
-  public sealed class Validator : AbstractValidator<Command>
-  {
-    public Validator()
-    {
-      RuleFor(command => command.TicketId).NotEmpty();
-      RuleFor(command => command.AskingPrice).GreaterThan(0);
-    }
+    RuleFor(request => request.TicketId).NotEmpty();
+    RuleFor(request => request.AskingPrice).GreaterThan(0);
   }
 }

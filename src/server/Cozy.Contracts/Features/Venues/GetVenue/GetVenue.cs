@@ -1,25 +1,22 @@
 namespace Cozy.Features.Venues.GetVenue;
 
-public static class GetVenue
+public sealed record GetVenueRequest(Guid VenueId) : IRequest<Result<GetVenueResponse>>
 {
-  public static class Route
-  {
-    public const string Pattern = "api/v1/venues/{venueId:guid}";
-    public const string Name = "venues.get";
-  }
+  public const string RouteTemplate = "api/v1/venues/{venueId:guid}";
+  public const string RouteName = "venues.get";
 
-  public sealed record Query(Guid VenueId) : IRequest<Result<Response>>;
+  public string Path => $"api/v1/venues/{VenueId}";
+}
 
-  public sealed record Response(
-    Guid Id,
-    string Name,
-    string AddressLine,
-    double Latitude,
-    double Longitude,
-    IReadOnlyList<Guid> GenreIds);
+public sealed record GetVenueResponse(
+  Guid Id,
+  string Name,
+  string AddressLine,
+  double Latitude,
+  double Longitude,
+  IReadOnlyList<Guid> GenreIds);
 
-  public sealed class Validator : AbstractValidator<Query>
-  {
-    public Validator() => RuleFor(query => query.VenueId).NotEmpty();
-  }
+public sealed class GetVenueValidator : AbstractValidator<GetVenueRequest>
+{
+  public GetVenueValidator() => RuleFor(request => request.VenueId).NotEmpty();
 }

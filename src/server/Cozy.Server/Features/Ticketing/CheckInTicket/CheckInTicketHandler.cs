@@ -1,10 +1,10 @@
 namespace Cozy.Features.Ticketing.CheckInTicket;
 
 public sealed class CheckInTicketHandler(ITicketStore ticketStore, IUnitOfWork unitOfWork)
-  : IRequestHandler<CheckInTicket.Command, Result<CheckInTicket.Response>>
+  : IRequestHandler<CheckInTicketRequest, Result<CheckInTicketResponse>>
 {
-  public async Task<Result<CheckInTicket.Response>> Handle(
-    CheckInTicket.Command command,
+  public async Task<Result<CheckInTicketResponse>> Handle(
+    CheckInTicketRequest command,
     CancellationToken cancellationToken)
   {
     var code = command.Code.Trim().ToUpperInvariant();
@@ -12,7 +12,7 @@ public sealed class CheckInTicketHandler(ITicketStore ticketStore, IUnitOfWork u
 
     if (ticket is null)
     {
-      return ApiProblem.NotFound("ticket_not_found", "ไม่พบตั๋วนี้ในระบบ");
+      return ApiError.From(TicketingErrorCode.TicketNotFound);
     }
 
     var checkedInAt = DateTimeOffset.UtcNow;
@@ -20,6 +20,6 @@ public sealed class CheckInTicketHandler(ITicketStore ticketStore, IUnitOfWork u
 
     await unitOfWork.SaveChangesAsync(cancellationToken);
 
-    return new CheckInTicket.Response(ticket.Id.Value, ticket.OwnerUserId, checkedInAt);
+    return new CheckInTicketResponse(ticket.Id.Value, ticket.OwnerUserId, checkedInAt);
   }
 }

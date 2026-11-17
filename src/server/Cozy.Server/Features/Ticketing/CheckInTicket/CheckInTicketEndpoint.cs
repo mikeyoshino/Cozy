@@ -4,10 +4,10 @@ public sealed class CheckInTicketEndpoint : IEndpoint
 {
   public void Map(IEndpointRouteBuilder app) =>
     app.MapPost(
-        CheckInTicket.Route.Pattern,
-        async (CheckInTicket.Command command, ISender sender, CancellationToken cancellationToken) =>
+        CheckInTicketRequest.RouteTemplate,
+        async (CheckInTicketRequest command, ISender sender, CancellationToken cancellationToken) =>
           (await sender.Send(command, cancellationToken)).ToHttpResult())
-      .WithName(CheckInTicket.Route.Name)
+      .WithName(CheckInTicketRequest.RouteName)
       .WithTags("Ticketing")
       .RequireAuthorization("StoreOnly");
 }

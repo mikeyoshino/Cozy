@@ -4,10 +4,10 @@ public sealed class GetFeedEndpoint : IEndpoint
 {
   public void Map(IEndpointRouteBuilder app) =>
     app.MapGet(
-        GetFeed.Route.Pattern,
+        GetFeedRequest.RouteTemplate,
         async (int? page, int? pageSize, ISender sender, CancellationToken cancellationToken) =>
-          (await sender.Send(new GetFeed.Query(page ?? 1, pageSize ?? 20), cancellationToken)).ToHttpResult())
-      .WithName(GetFeed.Route.Name)
+          (await sender.Send(new GetFeedRequest(page ?? 1, pageSize ?? 20), cancellationToken)).ToHttpResult())
+      .WithName(GetFeedRequest.RouteName)
       .WithTags("Feed")
       .AllowAnonymous();
 }

@@ -1,31 +1,29 @@
 namespace Cozy.Features.Venues.CreateVenue;
 
-public static class CreateVenue
+public sealed record CreateVenueRequest(
+  string Name,
+  string AddressLine,
+  double Latitude,
+  double Longitude,
+  IReadOnlyList<Guid> GenreIds) : IRequest<Result<CreateVenueResponse>>
 {
-  public static class Route
+  public const string RouteTemplate = "api/v1/venues";
+  public const string RouteName = "venues.create";
+
+  /// <summary>Concrete path the mobile client posts to.</summary>
+  public string Path => RouteTemplate;
+}
+
+public sealed record CreateVenueResponse(Guid VenueId);
+
+public sealed class CreateVenueValidator : AbstractValidator<CreateVenueRequest>
+{
+  public CreateVenueValidator()
   {
-    public const string Pattern = "api/v1/venues";
-    public const string Name = "venues.create";
-  }
-
-  public sealed record Command(
-    string Name,
-    string AddressLine,
-    double Latitude,
-    double Longitude,
-    IReadOnlyList<Guid> GenreIds) : IRequest<Result<Response>>;
-
-  public sealed record Response(Guid VenueId);
-
-  public sealed class Validator : AbstractValidator<Command>
-  {
-    public Validator()
-    {
-      RuleFor(command => command.Name).NotEmpty().MaximumLength(160);
-      RuleFor(command => command.AddressLine).NotEmpty().MaximumLength(400);
-      RuleFor(command => command.Latitude).InclusiveBetween(-90, 90);
-      RuleFor(command => command.Longitude).InclusiveBetween(-180, 180);
-      RuleFor(command => command.GenreIds).NotEmpty();
-    }
+    RuleFor(request => request.Name).NotEmpty().MaximumLength(160);
+    RuleFor(request => request.AddressLine).NotEmpty().MaximumLength(400);
+    RuleFor(request => request.Latitude).InclusiveBetween(-90, 90);
+    RuleFor(request => request.Longitude).InclusiveBetween(-180, 180);
+    RuleFor(request => request.GenreIds).NotEmpty();
   }
 }

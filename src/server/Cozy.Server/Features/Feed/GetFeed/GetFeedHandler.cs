@@ -1,17 +1,17 @@
 namespace Cozy.Features.Feed.GetFeed;
 
 public sealed class GetFeedHandler(IPostStore postStore)
-  : IRequestHandler<GetFeed.Query, Result<GetFeed.Response>>
+  : IRequestHandler<GetFeedRequest, Result<GetFeedResponse>>
 {
-  public async Task<Result<GetFeed.Response>> Handle(
-    GetFeed.Query query,
+  public async Task<Result<GetFeedResponse>> Handle(
+    GetFeedRequest query,
     CancellationToken cancellationToken)
   {
     var skip = (query.Page - 1) * query.PageSize;
     var posts = await postStore.RecentAsync(skip, query.PageSize, cancellationToken);
 
     var dtos = posts
-      .Select(post => new GetFeed.PostDto(
+      .Select(post => new FeedPost(
         post.Id.Value,
         post.AuthorUserId,
         post.VenueId,
@@ -21,6 +21,6 @@ public sealed class GetFeedHandler(IPostStore postStore)
         post.CreatedAt))
       .ToList();
 
-    return new GetFeed.Response(query.Page, query.PageSize, dtos);
+    return new GetFeedResponse(query.Page, query.PageSize, dtos);
   }
 }

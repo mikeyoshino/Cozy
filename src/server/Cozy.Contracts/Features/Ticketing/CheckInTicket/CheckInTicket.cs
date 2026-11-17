@@ -1,19 +1,16 @@
 namespace Cozy.Features.Ticketing.CheckInTicket;
 
-public static class CheckInTicket
+public sealed record CheckInTicketRequest(string Code) : IRequest<Result<CheckInTicketResponse>>
 {
-  public static class Route
-  {
-    public const string Pattern = "api/v1/ticketing/check-in";
-    public const string Name = "tickets.check-in";
-  }
+  public const string RouteTemplate = "api/v1/ticketing/check-in";
+  public const string RouteName = "tickets.check-in";
 
-  public sealed record Command(string Code) : IRequest<Result<Response>>;
+  public string Path => RouteTemplate;
+}
 
-  public sealed record Response(Guid TicketId, Guid OwnerUserId, DateTimeOffset CheckedInAt);
+public sealed record CheckInTicketResponse(Guid TicketId, Guid OwnerUserId, DateTimeOffset CheckedInAt);
 
-  public sealed class Validator : AbstractValidator<Command>
-  {
-    public Validator() => RuleFor(command => command.Code).NotEmpty().MaximumLength(32);
-  }
+public sealed class CheckInTicketValidator : AbstractValidator<CheckInTicketRequest>
+{
+  public CheckInTicketValidator() => RuleFor(request => request.Code).NotEmpty().MaximumLength(32);
 }

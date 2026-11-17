@@ -1,36 +1,28 @@
 namespace Cozy.Features.Feed.CreatePost;
 
-public static class CreatePost
+/// <remarks>Visibility travels as a string so the domain enum does not leak into contracts.</remarks>
+public sealed record CreatePostRequest(string Text, string? MediaUrl, string? Visibility = null)
+  : IRequest<Result<CreatePostResponse>>
 {
-  public static class Route
+  public const string RouteTemplate = "api/v1/feed/posts";
+  public const string RouteName = "feed.create-post";
+
+  public string Path => RouteTemplate;
+}
+
+public sealed record CreatePostResponse(Guid PostId);
+
+public sealed class CreatePostValidator : AbstractValidator<CreatePostRequest>
+{
+  public CreatePostValidator()
   {
-    public const string Pattern = "api/v1/feed/posts";
-    public const string Name = "feed.create-post";
-  }
-
-  /// <remarks>
-  /// Visibility travels as a string because the domain enum must not leak into the contracts
-  /// assembly (contracts is the outer boundary and cannot reference the domain).
-  /// </remarks>
-  public sealed record Command(
-    string Text,
-    string? MediaUrl,
-    string? Visibility = null) : IRequest<Result<Response>>;
-
-  public sealed record Response(Guid PostId);
-
-  public sealed class Validator : AbstractValidator<Command>
-  {
-    public Validator()
-    {
-      RuleFor(command => command.Text).MaximumLength(4000);
-      RuleFor(command => command.MediaUrl).MaximumLength(1000);
-      RuleFor(command => command.Visibility)
-        .Must(visibility => visibility is null or "public" or "followers" or "group")
-        .WithMessage("visibility must be public, followers or group");
-      RuleFor(command => command)
-        .Must(command => !string.IsNullOrWhiteSpace(command.Text) || !string.IsNullOrWhiteSpace(command.MediaUrl))
-        .WithMessage("a post needs text or media");
-    }
+    RuleFor(request => request.Text).MaximumLength(4000);
+    RuleFor(request => request.MediaUrl).MaximumLength(1000);
+    RuleFor(request => request.Visibility)
+      .Must(visibility => visibility is null or "public" or "followers" or "group")
+      .WithMessage("visibility must be public, followers or group");
+    RuleFor(request => request)
+      .Must(request => !string.IsNullOrWhiteSpace(request.Text) || !string.IsNullOrWhiteSpace(request.MediaUrl))
+      .WithMessage("a post needs text or media");
   }
 }

@@ -1,30 +1,27 @@
 namespace Cozy.Features.Identity.VerifyOtp;
 
-public static class VerifyOtp
+public sealed record VerifyOtpRequest(string PhoneNumber, string OtpCode, string? DisplayName)
+  : IRequest<Result<VerifyOtpResponse>>
 {
-  public static class Route
+  public const string RouteTemplate = "api/v1/auth/otp/verify";
+  public const string RouteName = "auth.verify-otp";
+
+  public string Path => RouteTemplate;
+}
+
+public sealed record VerifyOtpResponse(string AccessToken, string RefreshToken, AuthUser User);
+
+public sealed record AuthUser(Guid Id, string PhoneNumber, string DisplayName, string Role, bool IsVerified);
+
+public sealed class VerifyOtpValidator : AbstractValidator<VerifyOtpRequest>
+{
+  public VerifyOtpValidator()
   {
-    public const string Pattern = "api/v1/auth/otp/verify";
-    public const string Name = "auth.verify-otp";
-  }
+    RuleFor(request => request.PhoneNumber)
+      .NotEmpty()
+      .Matches(@"^\+?[0-9]{9,15}$")
+      .WithMessage("phone number is invalid");
 
-  public sealed record Command(string PhoneNumber, string OtpCode, string? DisplayName)
-    : IRequest<Result<Response>>;
-
-  public sealed record Response(string AccessToken, string RefreshToken, UserDto User);
-
-  public sealed record UserDto(Guid Id, string PhoneNumber, string DisplayName, string Role, bool IsVerified);
-
-  public sealed class Validator : AbstractValidator<Command>
-  {
-    public Validator()
-    {
-      RuleFor(command => command.PhoneNumber)
-        .NotEmpty()
-        .Matches(@"^\+?[0-9]{9,15}$")
-        .WithMessage("phone number is invalid");
-
-      RuleFor(command => command.OtpCode).NotEmpty().Length(6);
-    }
+    RuleFor(request => request.OtpCode).NotEmpty().Length(6);
   }
 }

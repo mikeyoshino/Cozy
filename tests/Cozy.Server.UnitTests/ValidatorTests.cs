@@ -1,4 +1,4 @@
-﻿namespace Cozy.Server.UnitTests;
+namespace Cozy.Server.UnitTests;
 
 using Cozy.Features.Feed.CreatePost;
 using Cozy.Features.Identity.VerifyOtp;
@@ -12,10 +12,10 @@ public sealed class ValidatorTests
   [Fact]
   public void Create_venue_requires_a_location_inside_the_globe()
   {
-    var validator = new CreateVenue.Validator();
+    var validator = new CreateVenueValidator();
 
     var result = validator.TestValidate(
-      new CreateVenue.Command("Prow", "Ratchada", 120, 100.5, [Guid.NewGuid()]));
+      new CreateVenueRequest("Prow", "Ratchada", 120, 100.5, [Guid.NewGuid()]));
 
     result.ShouldHaveValidationErrorFor(command => command.Latitude);
   }
@@ -23,10 +23,10 @@ public sealed class ValidatorTests
   [Fact]
   public void Create_venue_requires_at_least_one_genre()
   {
-    var validator = new CreateVenue.Validator();
+    var validator = new CreateVenueValidator();
 
     var result = validator.TestValidate(
-      new CreateVenue.Command("Prow", "Ratchada", 13.7, 100.5, []));
+      new CreateVenueRequest("Prow", "Ratchada", 13.7, 100.5, []));
 
     result.ShouldHaveValidationErrorFor(command => command.GenreIds);
   }
@@ -34,10 +34,10 @@ public sealed class ValidatorTests
   [Fact]
   public void Radar_rejects_a_radius_wider_than_the_city()
   {
-    var validator = new SearchRadar.Validator();
+    var validator = new SearchRadarValidator();
 
     var result = validator.TestValidate(
-      new SearchRadar.Query(13.7, 100.5, 500, null));
+      new SearchRadarRequest(13.7, 100.5, 500, null));
 
     result.ShouldHaveValidationErrorFor(query => query.RadiusKm);
   }
@@ -45,9 +45,9 @@ public sealed class ValidatorTests
   [Fact]
   public void OTP_requires_a_thai_style_phone_number_and_six_digits()
   {
-    var validator = new VerifyOtp.Validator();
+    var validator = new VerifyOtpValidator();
 
-    var result = validator.TestValidate(new VerifyOtp.Command("abc", "12", null));
+    var result = validator.TestValidate(new VerifyOtpRequest("abc", "12", null));
 
     result.ShouldHaveValidationErrorFor(command => command.PhoneNumber);
     result.ShouldHaveValidationErrorFor(command => command.OtpCode);
@@ -56,9 +56,9 @@ public sealed class ValidatorTests
   [Fact]
   public void A_post_needs_text_or_media()
   {
-    var validator = new CreatePost.Validator();
+    var validator = new CreatePostValidator();
 
-    var result = validator.TestValidate(new CreatePost.Command("", null));
+    var result = validator.TestValidate(new CreatePostRequest("", null));
 
     Assert.False(result.IsValid);
   }

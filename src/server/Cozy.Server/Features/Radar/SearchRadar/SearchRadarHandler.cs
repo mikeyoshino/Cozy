@@ -3,10 +3,10 @@ namespace Cozy.Features.Radar.SearchRadar;
 using Cozy.Features.Venues;
 
 public sealed class SearchRadarHandler(IVenueStore venueStore)
-  : IRequestHandler<SearchRadar.Query, Result<SearchRadar.Response>>
+  : IRequestHandler<SearchRadarRequest, Result<SearchRadarResponse>>
 {
-  public async Task<Result<SearchRadar.Response>> Handle(
-    SearchRadar.Query query,
+  public async Task<Result<SearchRadarResponse>> Handle(
+    SearchRadarRequest query,
     CancellationToken cancellationToken)
   {
     var venues = await venueStore.ListNearbyAsync(
@@ -21,7 +21,7 @@ public sealed class SearchRadarHandler(IVenueStore venueStore)
     var pins = venues
       .Where(venue => genreFilter.Count == 0 || venue.GenreIds.Any(genreFilter.Contains))
       .Take(query.Take)
-      .Select(venue => new SearchRadar.VenuePinDto(
+      .Select(venue => new RadarVenue(
         venue.Id.Value,
         venue.Name,
         venue.AddressLine,
@@ -30,6 +30,6 @@ public sealed class SearchRadarHandler(IVenueStore venueStore)
         venue.GenreIds))
       .ToList();
 
-    return new SearchRadar.Response(pins);
+    return new SearchRadarResponse(pins);
   }
 }

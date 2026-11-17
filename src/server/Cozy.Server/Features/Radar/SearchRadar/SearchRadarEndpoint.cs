@@ -4,7 +4,7 @@ public sealed class SearchRadarEndpoint : IEndpoint
 {
   public void Map(IEndpointRouteBuilder app) =>
     app.MapGet(
-        SearchRadar.Route.Pattern,
+        SearchRadarRequest.RouteTemplate,
         async (
           double latitude,
           double longitude,
@@ -14,9 +14,9 @@ public sealed class SearchRadarEndpoint : IEndpoint
           ISender sender,
           CancellationToken cancellationToken) =>
           (await sender.Send(
-            new SearchRadar.Query(latitude, longitude, radiusKm, genreIds, take ?? 30),
+            new SearchRadarRequest(latitude, longitude, radiusKm, genreIds, take ?? 30),
             cancellationToken)).ToHttpResult())
-      .WithName(SearchRadar.Route.Name)
+      .WithName(SearchRadarRequest.RouteName)
       .WithTags("Radar")
       .AllowAnonymous();
 }

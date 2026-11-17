@@ -1,5 +1,9 @@
 # Naming conventions
 
+> **⚠️ อัปเดต (v0.2):** ไม่มี filename suffix routing แล้ว — โครงสร้างเหลือ `Cozy.Contracts` + `Cozy.Server`
+> และไฟล์ชื่อ PascalCase ธรรมดา (`GetVenue.cs`, `GetVenueHandler.cs`, `GetVenueEndpoint.cs`)
+> ตาราง case matrix ยังใช้ได้ทั้งหมด ส่วน §2 ให้ยึด [`docs/02-adding-a-feature.md`](02-adding-a-feature.md)
+
 เอกสารนี้เป็น **แหล่งอ้างอิงเดียว** เรื่องตัวพิมพ์และรูปแบบชื่อ ถ้าโค้ดกับเอกสารขัดกัน ให้ยึดเอกสารนี้
 แล้วแก้โค้ด (หรือขอแก้เอกสารพร้อมเหตุผล)
 

@@ -38,6 +38,22 @@ builder.Services
       ValidateLifetime = true,
       ClockSkew = TimeSpan.FromSeconds(30)
     };
+
+    // The auth middleware short-circuits, so 401/403 must write the envelope themselves.
+    options.Events = new JwtBearerEvents
+    {
+      OnChallenge = async context =>
+      {
+        context.HandleResponse();
+        context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+        await context.Response.WriteAsJsonAsync(ApiResponse<object>.Fail(ApiError.From(CommonErrorCode.Unauthorized)));
+      },
+      OnForbidden = async context =>
+      {
+        context.Response.StatusCode = StatusCodes.Status403Forbidden;
+        await context.Response.WriteAsJsonAsync(ApiResponse<object>.Fail(ApiError.From(CommonErrorCode.Forbidden)));
+      }
+    };
   });
 
 builder.Services.AddAuthorizationBuilder()

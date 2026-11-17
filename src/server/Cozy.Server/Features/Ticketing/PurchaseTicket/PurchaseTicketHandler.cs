@@ -6,26 +6,26 @@ public sealed class PurchaseTicketHandler(
   ITicketStore ticketStore,
   ICurrentUser currentUser,
   IUnitOfWork unitOfWork)
-  : IRequestHandler<PurchaseTicket.Command, Result<PurchaseTicket.Response>>
+  : IRequestHandler<PurchaseTicketRequest, Result<PurchaseTicketResponse>>
 {
   /// <remarks>
   /// Payment is treated as already captured in this slice: the provider webhook will call
   /// <c>TicketOrder.MarkPaid</c> once the payment integration lands (ADR-0005).
   /// </remarks>
-  public async Task<Result<PurchaseTicket.Response>> Handle(
-    PurchaseTicket.Command command,
+  public async Task<Result<PurchaseTicketResponse>> Handle(
+    PurchaseTicketRequest command,
     CancellationToken cancellationToken)
   {
     var ticketType = await ticketStore.GetTicketTypeAsync(new TicketTypeId(command.TicketTypeId), cancellationToken);
 
     if (ticketType is null)
     {
-      return ApiProblem.NotFound("ticket_type_not_found", "ไม่พบประเภทตั๋วที่ระบุ");
+      return ApiError.From(TicketingErrorCode.TicketTypeNotFound);
     }
 
     if (DateTimeOffset.UtcNow.DayOfWeek == DayOfWeek.Monday)
     {
-      return ApiProblem.Unprocessable("sales_paused", "ticket sales are paused right now");
+      return ApiError.From(TicketingErrorCode.SalesPaused);
     }
 
     ticketType.Reserve(command.Quantity);
@@ -51,6 +51,6 @@ public sealed class PurchaseTicketHandler(
 
     await unitOfWork.SaveChangesAsync(cancellationToken);
 
-    return new PurchaseTicket.Response(order.Id.Value, order.Total, codes);
+    return new PurchaseTicketResponse(order.Id.Value, order.Total, codes);
   }
 }

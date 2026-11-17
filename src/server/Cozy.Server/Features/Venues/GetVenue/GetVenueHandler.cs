@@ -1,20 +1,20 @@
 namespace Cozy.Features.Venues.GetVenue;
 
 public sealed class GetVenueHandler(IVenueStore venueStore)
-  : IRequestHandler<GetVenue.Query, Result<GetVenue.Response>>
+  : IRequestHandler<GetVenueRequest, Result<GetVenueResponse>>
 {
-  public async Task<Result<GetVenue.Response>> Handle(
-    GetVenue.Query query,
+  public async Task<Result<GetVenueResponse>> Handle(
+    GetVenueRequest query,
     CancellationToken cancellationToken)
   {
     var venue = await venueStore.GetAsync(new VenueId(query.VenueId), cancellationToken);
 
     if (venue is null || !venue.IsActive)
     {
-      return ApiProblem.NotFound("venue_not_found", "ไม่พบร้านที่ระบุ");
+      return ApiError.From(VenuesErrorCode.VenueNotFound);
     }
 
-    return new GetVenue.Response(
+    return new GetVenueResponse(
       venue.Id.Value,
       venue.Name,
       venue.AddressLine,

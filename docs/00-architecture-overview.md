@@ -1,5 +1,10 @@
 # Cozy — Architecture Overview (Draft v0.1)
 
+> **⚠️ โครงสร้างเปลี่ยนแล้ว (v0.2):** ตอนนี้เหลือ **2 projects** — `Cozy.Contracts` (request/response/validator)
+> และ `Cozy.Server` (entity, EF mapping, handler, endpoint) ไฟล์อยู่ใน project จริง ไม่มี glob/suffix แล้ว
+> เอกสารนี้ยังอธิบายเหตุผลและภาพรวมผลิตภัณฑ์ได้ แต่รายละเอียดโฟลเดอร์/การเพิ่มฟีเจอร์ให้ยึด
+> [`docs/02-adding-a-feature.md`](02-adding-a-feature.md) และ [`docs/01-naming-conventions.md`](01-naming-conventions.md)
+
 > เอกสารข้อเสนอสถาปัตยกรรม **ก่อนเริ่มสร้างโค้ด** จัดทำจากการอ่าน
 > `TimeWarpEngineering/timewarp-architecture` (branch `master`, tree ล่าสุด) แล้วปรับให้เข้ากับ
 > บริบทจริงของ Cozy: **mobile-only (.NET MAUI XAML), backend .NET 10, MediatR + FluentValidation**

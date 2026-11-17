@@ -1,23 +1,21 @@
 namespace Cozy.Features.Ticketing.PurchaseTicket;
 
-public static class PurchaseTicket
+public sealed record PurchaseTicketRequest(Guid TicketTypeId, int Quantity)
+  : IRequest<Result<PurchaseTicketResponse>>
 {
-  public static class Route
+  public const string RouteTemplate = "api/v1/ticketing/orders";
+  public const string RouteName = "tickets.purchase";
+
+  public string Path => RouteTemplate;
+}
+
+public sealed record PurchaseTicketResponse(Guid OrderId, decimal Total, IReadOnlyList<string> TicketCodes);
+
+public sealed class PurchaseTicketValidator : AbstractValidator<PurchaseTicketRequest>
+{
+  public PurchaseTicketValidator()
   {
-    public const string Pattern = "api/v1/ticketing/orders";
-    public const string Name = "tickets.purchase";
-  }
-
-  public sealed record Command(Guid TicketTypeId, int Quantity) : IRequest<Result<Response>>;
-
-  public sealed record Response(Guid OrderId, decimal Total, IReadOnlyList<string> TicketCodes);
-
-  public sealed class Validator : AbstractValidator<Command>
-  {
-    public Validator()
-    {
-      RuleFor(command => command.TicketTypeId).NotEmpty();
-      RuleFor(command => command.Quantity).InclusiveBetween(1, 10);
-    }
+    RuleFor(request => request.TicketTypeId).NotEmpty();
+    RuleFor(request => request.Quantity).InclusiveBetween(1, 10);
   }
 }

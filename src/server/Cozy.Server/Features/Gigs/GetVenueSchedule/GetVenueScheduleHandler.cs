@@ -7,17 +7,17 @@ public sealed class GetVenueScheduleHandler(
   IVenueStore venueStore,
   IGigStore gigStore,
   IArtistStore artistStore)
-  : IRequestHandler<GetVenueSchedule.Query, Result<GetVenueSchedule.Response>>
+  : IRequestHandler<GetVenueScheduleRequest, Result<GetVenueScheduleResponse>>
 {
-  public async Task<Result<GetVenueSchedule.Response>> Handle(
-    GetVenueSchedule.Query query,
+  public async Task<Result<GetVenueScheduleResponse>> Handle(
+    GetVenueScheduleRequest query,
     CancellationToken cancellationToken)
   {
     var venue = await venueStore.GetAsync(new VenueId(query.VenueId), cancellationToken);
 
     if (venue is null)
     {
-      return ApiProblem.NotFound("venue_not_found", "ไม่พบร้านที่ระบุ");
+      return ApiError.From(VenuesErrorCode.VenueNotFound);
     }
 
     var today = DateOnly.FromDateTime(DateTime.UtcNow);
@@ -31,7 +31,7 @@ public sealed class GetVenueScheduleHandler(
     var artistLookup = artists.ToDictionary(artist => artist.Id.Value, artist => artist.Name);
 
     var gigDtos = gigs
-      .Select(gig => new GetVenueSchedule.GigDto(
+      .Select(gig => new ScheduleGig(
         gig.Id.Value,
         gig.Date,
         gig.StartsAt,
@@ -39,12 +39,12 @@ public sealed class GetVenueScheduleHandler(
         gig.EndsNextDay,
         gig.Title,
         gig.ArtistIds
-          .Select(artistId => new GetVenueSchedule.ArtistDto(
+          .Select(artistId => new ScheduleArtist(
             artistId,
             artistLookup.GetValueOrDefault(artistId, "Unknown artist")))
           .ToList()))
       .ToList();
 
-    return new GetVenueSchedule.Response(venue.Id.Value, venue.Name, gigDtos);
+    return new GetVenueScheduleResponse(venue.Id.Value, venue.Name, gigDtos);
   }
 }

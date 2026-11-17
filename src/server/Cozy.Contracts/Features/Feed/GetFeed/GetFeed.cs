@@ -1,32 +1,29 @@
 namespace Cozy.Features.Feed.GetFeed;
 
-public static class GetFeed
+public sealed record GetFeedRequest(int Page = 1, int PageSize = 20) : IRequest<Result<GetFeedResponse>>
 {
-  public static class Route
+  public const string RouteTemplate = "api/v1/feed";
+  public const string RouteName = "feed.get";
+
+  public string Path => $"api/v1/feed?page={Page}&pageSize={PageSize}";
+}
+
+public sealed record GetFeedResponse(int Page, int PageSize, IReadOnlyList<FeedPost> Posts);
+
+public sealed record FeedPost(
+  Guid Id,
+  Guid AuthorUserId,
+  Guid? VenueId,
+  string Text,
+  string? MediaUrl,
+  int LikeCount,
+  DateTimeOffset CreatedAt);
+
+public sealed class GetFeedValidator : AbstractValidator<GetFeedRequest>
+{
+  public GetFeedValidator()
   {
-    public const string Pattern = "api/v1/feed";
-    public const string Name = "feed.get";
-  }
-
-  public sealed record Query(int Page = 1, int PageSize = 20) : IRequest<Result<Response>>;
-
-  public sealed record Response(int Page, int PageSize, IReadOnlyList<PostDto> Posts);
-
-  public sealed record PostDto(
-    Guid Id,
-    Guid AuthorUserId,
-    Guid? VenueId,
-    string Text,
-    string? MediaUrl,
-    int LikeCount,
-    DateTimeOffset CreatedAt);
-
-  public sealed class Validator : AbstractValidator<Query>
-  {
-    public Validator()
-    {
-      RuleFor(query => query.Page).GreaterThanOrEqualTo(1);
-      RuleFor(query => query.PageSize).InclusiveBetween(1, 100);
-    }
+    RuleFor(request => request.Page).GreaterThanOrEqualTo(1);
+    RuleFor(request => request.PageSize).InclusiveBetween(1, 100);
   }
 }

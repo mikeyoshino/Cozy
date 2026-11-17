@@ -36,9 +36,16 @@ dotnet test Cozy.sln
 ## Layout
 
 ```
-src/server/features/<slice>/<use-case>/    contracts + handler + endpoint, colocated
-src/server/platform/<cluster>/             shared infrastructure (http, persistence, identity, ...)
-src/server/projects/Cozy.<Layer>/          csproj only — files come from features/ and platform/ via globs
+src/server/Cozy.Contracts/Features/<Slice>/<UseCase>/   request + response + route + validator (shared with mobile)
+src/server/Cozy.Server/Features/<Slice>/<UseCase>/      entity + EF mapping + handler + endpoint
+src/server/Cozy.Server/Persistence/                     DbContext, naming convention
+```
+
+Every endpoint answers with the same envelope:
+
+```json
+{ "success": true, "data": { } }
+{ "success": false, "code": 1100, "message": "ไม่พบร้านที่ระบุ", "data": null }
 ```
 
 Read [`docs/02-adding-a-feature.md`](docs/02-adding-a-feature.md) before adding a use case and

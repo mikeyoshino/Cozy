@@ -8,22 +8,22 @@ public sealed class CreateListingHandler(
   IListingStore listingStore,
   ICurrentUser currentUser,
   IUnitOfWork unitOfWork)
-  : IRequestHandler<CreateListing.Command, Result<CreateListing.Response>>
+  : IRequestHandler<CreateListingRequest, Result<CreateListingResponse>>
 {
-  public async Task<Result<CreateListing.Response>> Handle(
-    CreateListing.Command command,
+  public async Task<Result<CreateListingResponse>> Handle(
+    CreateListingRequest command,
     CancellationToken cancellationToken)
   {
     var ticket = await ticketStore.GetTicketAsync(new TicketId(command.TicketId), cancellationToken);
 
     if (ticket is null)
     {
-      return ApiProblem.NotFound("ticket_not_found", "ไม่พบตั๋วที่ระบุ");
+      return ApiError.From(TicketingErrorCode.TicketNotFound);
     }
 
     if (ticket.OwnerUserId != currentUser.UserId)
     {
-      return ApiProblem.Forbidden("you can only resell your own ticket");
+      return ApiError.From(CommonErrorCode.Forbidden);
     }
 
     ticket.List();
@@ -33,6 +33,6 @@ public sealed class CreateListingHandler(
     listingStore.Add(listing);
     await unitOfWork.SaveChangesAsync(cancellationToken);
 
-    return new CreateListing.Response(listing.Id.Value, listing.FaceValue, listing.AskingPrice);
+    return new CreateListingResponse(listing.Id.Value, listing.FaceValue, listing.AskingPrice);
   }
 }
