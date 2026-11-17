@@ -1,6 +1,7 @@
 global using Cozy.Application.Abstractions;
 global using Cozy.Domain.Features.Artists;
 global using Cozy.Domain.Features.Feed;
+global using Cozy.Domain.Features.Genres;
 global using Cozy.Domain.Features.Gigs;
 global using Cozy.Domain.Features.Identity;
 global using Cozy.Domain.Features.Marketplace;

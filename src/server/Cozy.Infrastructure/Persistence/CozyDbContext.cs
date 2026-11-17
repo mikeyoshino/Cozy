@@ -10,6 +10,8 @@ public sealed class CozyDbContext(DbContextOptions<CozyDbContext> options) : DbC
 {
   public DbSet<User> Users => Set<User>();
 
+  public DbSet<Genre> Genres => Set<Genre>();
+
   public DbSet<Venue> Venues => Set<Venue>();
 
   public DbSet<Artist> Artists => Set<Artist>();
