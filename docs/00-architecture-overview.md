@@ -544,8 +544,8 @@ services:
 
 ```powershell
 docker compose up -d
-dotnet ef database update -p src/server/projects/Cozy.Infrastructure -s src/server/projects/Cozy.Server
-dotnet run --project src/server/projects/Cozy.Server      # https://localhost:7xxx/scalar
+dotnet ef database update -p src/server/Cozy.Api
+dotnet run --project src/server/Cozy.Api      # https://localhost:7xxx
 ```
 
 CI (GitHub Actions):

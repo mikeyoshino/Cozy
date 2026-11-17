@@ -1,0 +1,41 @@
+namespace Cozy.Errors;
+
+using System.Net;
+using Cozy.Kernel;
+using Cozy.Validation;
+using Microsoft.AspNetCore.Diagnostics;
+
+/// <summary>Maps every exception to the shared envelope so the mobile app sees one shape.</summary>
+public sealed class CozyExceptionHandler(ILogger<CozyExceptionHandler> logger) : IExceptionHandler
+{
+  public async ValueTask<bool> TryHandleAsync(
+    HttpContext httpContext,
+    Exception exception,
+    CancellationToken cancellationToken)
+  {
+    (ApiError Error, IDictionary<string, string[]>? Errors) failure = exception switch
+    {
+      CozyValidationException validation =>
+        (ApiError.From(CommonErrorCode.ValidationFailed), validation.ToDictionary()),
+      DomainException domain =>
+        (DomainErrors.ToApiError(domain), null),
+      _ =>
+        (ApiError.From(CommonErrorCode.Unexpected), null)
+    };
+
+    if (failure.Error.Status >= (int)HttpStatusCode.InternalServerError)
+    {
+      logger.LogError(exception, "Unhandled exception for {Path}", httpContext.Request.Path);
+    }
+
+    httpContext.Response.StatusCode = failure.Error.Status;
+
+    var response = failure.Errors is null
+      ? ApiResponse<object>.Fail(failure.Error)
+      : ApiResponse<object>.Fail(failure.Error, failure.Errors);
+
+    await httpContext.Response.WriteAsJsonAsync(response, cancellationToken);
+
+    return true;
+  }
+}

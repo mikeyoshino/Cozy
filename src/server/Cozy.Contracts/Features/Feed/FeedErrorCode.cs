@@ -1,6 +1,5 @@
 namespace Cozy.Features.Feed;
 
-using Cozy.Platform.Http;
 
 public enum FeedErrorCode
 {

@@ -1,6 +1,6 @@
 namespace Cozy.Architecture.Tests;
 
-using Cozy.Platform.Persistence;
+using Cozy.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Xunit;
 

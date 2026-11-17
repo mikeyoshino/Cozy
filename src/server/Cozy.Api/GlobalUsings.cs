@@ -1,0 +1,9 @@
+global using Cozy.Endpoints;
+global using Cozy.Errors;
+global using Cozy.Persistence;
+global using Cozy.Responses;
+global using MediatR;
+global using Microsoft.EntityFrameworkCore;
+global using Microsoft.EntityFrameworkCore.Metadata.Builders;
+global using Microsoft.Extensions.DependencyInjection;
+global using Microsoft.Extensions.Logging;

@@ -1,6 +1,6 @@
 namespace Cozy.Architecture.Tests;
 
-using Cozy.Platform.Http;
+using Cozy.Responses;
 using Xunit;
 
 /// <summary>
@@ -29,6 +29,6 @@ public sealed class LayerDependencyTests
       .Select(reference => reference.Name)
       .ToList();
 
-    Assert.DoesNotContain("Cozy.Server", references);
+    Assert.DoesNotContain("Cozy.Api", references);
   }
 }

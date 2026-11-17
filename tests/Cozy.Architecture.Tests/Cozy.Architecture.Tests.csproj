@@ -10,7 +10,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\server\Cozy.Contracts\Cozy.Contracts.csproj" />
-    <ProjectReference Include="..\..\src\server\Cozy.Server\Cozy.Server.csproj" />
+    <ProjectReference Include="..\..\src\server\Cozy.Api\Cozy.Api.csproj" />
   </ItemGroup>
 
   <ItemGroup>

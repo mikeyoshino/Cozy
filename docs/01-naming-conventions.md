@@ -1,6 +1,6 @@
 # Naming conventions
 
-> **⚠️ อัปเดต (v0.2):** ไม่มี filename suffix routing แล้ว — โครงสร้างเหลือ `Cozy.Contracts` + `Cozy.Server`
+> **⚠️ อัปเดต (v0.2):** ไม่มี filename suffix routing แล้ว — โครงสร้างเหลือ `Cozy.Contracts` + `Cozy.Api`
 > และไฟล์ชื่อ PascalCase ธรรมดา (`GetVenue.cs`, `GetVenueHandler.cs`, `GetVenueEndpoint.cs`)
 > ตาราง case matrix ยังใช้ได้ทั้งหมด ส่วน §2 ให้ยึด [`docs/02-adding-a-feature.md`](02-adding-a-feature.md)
 
@@ -80,10 +80,12 @@ IVenueStore.Application.cs       interface IVenueStore
 |----------|-------|----------|
 | **A. แยก `Cozy.Domain` + `Cozy.Application`** (เลือกใช้) | compiler บังคับว่า Domain ไม่มี dependency ภายนอกเลย; handler อยู่คนละที่กับ entity ชัดเจน | มี 2 project แทน 1 |
 | B. รวมเป็น `Cozy.Core` | project น้อยลง, ชื่อคุ้นหูจาก template หลายตัว | Domain จะเห็น MediatR/FluentValidation ปนกัน; บังคับกฎ "domain บริสุทธิ์" ไม่ได้ |
-| C. รวมทุกอย่างเป็น `Cozy.Server` project เดียว | เริ่มเร็วที่สุด | ไม่มี layer boundary; refactor ยากเมื่อทีมโต |
+| C. รวมทุกอย่างเป็น `Cozy.Api` project เดียว | เริ่มเร็วที่สุด | ไม่มี layer boundary; refactor ยากเมื่อทีมโต |
 
-เราใช้ A และจัดกลุ่มใน solution เป็น `src/server/projects/` โดยมี `Cozy.Domain` + `Cozy.Application`
-เป็น core layer ในเชิงแนวคิด
+**สรุปสุดท้ายที่เลือกใช้ (v0.2): 2 projects** — `Cozy.Contracts` (request/response/validator/route/error code)
+และ `Cozy.Api` (entity, EF mapping, handler, endpoint) ไม่มี `Core`/`Domain`/`Application` แยก
+เพราะทีมเล็กและอยากให้ทุกไฟล์อยู่ใน project ที่มันควรอยู่ —layer ภายใน `Cozy.Api` คุมด้วยโฟลเดอร์
+(`Features/`, `Persistence/`, `Kernel/`) + architecture test แทน compiler
 
 **จะเพิ่ม `SharedKernel` เมื่อไร:** เมื่อมี *consumer ที่สาม* (เช่น mobile ต้องใช้ typed id หรือ
 `PagedResult` ร่วมกับ server) ค่อยแยก `Cozy.SharedKernel` ออกมา — ตอนนี้ primitives อยู่ใน

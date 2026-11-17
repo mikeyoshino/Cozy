@@ -1,6 +1,5 @@
 namespace Cozy.Features.Marketplace;
 
-using Cozy.Platform.Http;
 
 public enum MarketplaceErrorCode
 {

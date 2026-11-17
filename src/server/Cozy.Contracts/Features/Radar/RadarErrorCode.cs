@@ -1,6 +1,5 @@
 namespace Cozy.Features.Radar;
 
-using Cozy.Platform.Http;
 
 public enum RadarErrorCode
 {

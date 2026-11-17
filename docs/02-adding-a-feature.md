@@ -1,6 +1,6 @@
 # Adding a feature
 
-> โครงสร้าง v0.2: **2 projects** — `Cozy.Contracts` (สัญญาที่ mobile ใช้ร่วม) และ `Cozy.Server` (implementation)
+> โครงสร้าง v0.2: **2 projects** — `Cozy.Contracts` (สัญญาที่ mobile ใช้ร่วม) และ `Cozy.Api` (implementation)
 > ทุก use case มี 2 โฟลเดอร์: contract อยู่ฝั่ง Contracts, ที่เหลืออยู่ฝั่ง Server
 
 ---
@@ -15,7 +15,7 @@
 
 ```powershell
 New-Item -ItemType Directory -Force "src/server/Cozy.Contracts/Features/<Slice>/<UseCase>"
-New-Item -ItemType Directory -Force "src/server/Cozy.Server/Features/<Slice>/<UseCase>"
+New-Item -ItemType Directory -Force "src/server/Cozy.Api/Features/<Slice>/<UseCase>"
 ```
 
 ## 2. Contract — `Cozy.Contracts/Features/<Slice>/<UseCase>/<UseCase>.cs`
@@ -44,7 +44,7 @@ public sealed class GetVenueValidator : AbstractValidator<GetVenueRequest>
 
 กฎ:
 - `RouteTemplate` ใช้กับ `MapGet` ฝั่ง server, `Path` ใช้กับ HTTP client ฝั่ง mobile
-- ห้ามอ้าง type จาก `Cozy.Server` (Contracts ต้องไม่มี EF/ASP.NET) — บังคับด้วย project reference + test
+- ห้ามอ้าง type จาก `Cozy.Api` (Contracts ต้องไม่มี EF/ASP.NET) — บังคับด้วย project reference + test
 - ส่ง enum ของ domain ออกไปให้เป็น `string` แล้ว map ใน handler
 - validator ทำได้แค่กฎของข้อมูล (ห้ามแตะ DB)
 
@@ -66,7 +66,7 @@ public enum VenuesErrorCode
 - `ApiError(สถานะ HTTP, ข้อความไทย)` ใช้สร้าง error ให้ handler
 - handler คืน `ApiError.From(VenuesErrorCode.VenueNotFound)` ได้เลย (implicit conversion เป็น `Result<T>`)
 
-## 4. Handler — `Cozy.Server/Features/<Slice>/<UseCase>/<UseCase>Handler.cs`
+## 4. Handler — `Cozy.Api/Features/<Slice>/<UseCase>/<UseCase>Handler.cs`
 
 ```csharp
 namespace Cozy.Features.Venues.GetVenue;
@@ -93,7 +93,7 @@ public sealed class GetVenueHandler(IVenueStore venueStore)
 - ห้ามใช้ `HttpContext`/`IResult` ใน handler (มี test ดัก) เพื่อให้เรียกจาก background job ได้
 - 1 handler = save ครั้งเดียวตอนท้าย (ยกเว้นมีเหตุผล)
 
-## 5. Endpoint — `Cozy.Server/Features/<Slice>/<UseCase>/<UseCase>Endpoint.cs`
+## 5. Endpoint — `Cozy.Api/Features/<Slice>/<UseCase>/<UseCase>Endpoint.cs`
 
 ```csharp
 public sealed class GetVenueEndpoint : IEndpoint
@@ -125,10 +125,10 @@ public sealed class GetVenueEndpoint : IEndpoint
 
 ## 7. Entity / persistence (ถ้าแตะ schema)
 
-1. entity ที่ slice root: `Cozy.Server/Features/<Slice>/<Noun>.cs` (ห้ามใส่ EF attribute — mapping อยู่ Configuration)
+1. entity ที่ slice root: `Cozy.Api/Features/<Slice>/<Noun>.cs` (ห้ามใส่ EF attribute — mapping อยู่ Configuration)
 2. `.../<Noun>Configuration.cs` (Fluent API, snake_case อัตโนมัติจาก `SnakeCaseConvention`)
 3. store: `.../I<Noun>Store.cs` + `.../<Noun>Store.cs`
-4. เพิ่ม `DbSet` ใน `Cozy.Server/Persistence/CozyDbContext.cs` และลงทะเบียน store ใน `DependencyInjection.cs`
+4. เพิ่ม `DbSet` ใน `Cozy.Api/Persistence/CozyDbContext.cs` และลงทะเบียน store ใน `DependencyInjection.cs`
 
 ## Definition of done
 

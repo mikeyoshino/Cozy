@@ -1,6 +1,5 @@
 namespace Cozy.Features.Gigs;
 
-using Cozy.Platform.Http;
 
 public enum GigsErrorCode
 {

@@ -1,6 +1,5 @@
 namespace Cozy.Features.Ticketing;
 
-using Cozy.Platform.Http;
 
 public enum TicketingErrorCode
 {

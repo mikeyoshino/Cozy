@@ -11,7 +11,7 @@ public sealed class StructureTests
   [Fact]
   public void Every_handler_has_a_matching_contract_folder()
   {
-    var serverFeatures = Path.Combine(RepositoryRoot.Path, "src", "server", "Cozy.Server", "Features");
+    var serverFeatures = Path.Combine(RepositoryRoot.Path, "src", "server", "Cozy.Api", "Features");
     var contractFeatures = Path.Combine(RepositoryRoot.Path, "src", "server", "Cozy.Contracts", "Features");
 
     var missing = Directory
@@ -28,7 +28,7 @@ public sealed class StructureTests
   [Fact]
   public void Every_use_case_has_exactly_one_endpoint()
   {
-    var serverFeatures = Path.Combine(RepositoryRoot.Path, "src", "server", "Cozy.Server", "Features");
+    var serverFeatures = Path.Combine(RepositoryRoot.Path, "src", "server", "Cozy.Api", "Features");
 
     var duplicates = Directory
       .EnumerateDirectories(serverFeatures, "*", SearchOption.AllDirectories)
@@ -45,7 +45,7 @@ public sealed class StructureTests
   [Fact]
   public void Handlers_do_not_depend_on_http_types()
   {
-    var serverFeatures = Path.Combine(RepositoryRoot.Path, "src", "server", "Cozy.Server", "Features");
+    var serverFeatures = Path.Combine(RepositoryRoot.Path, "src", "server", "Cozy.Api", "Features");
 
     var offenders = Directory
       .EnumerateFiles(serverFeatures, "*Handler.cs", SearchOption.AllDirectories)

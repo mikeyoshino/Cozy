@@ -1,6 +1,5 @@
 namespace Cozy.Features.Venues;
 
-using Cozy.Platform.Http;
 
 public enum VenuesErrorCode
 {

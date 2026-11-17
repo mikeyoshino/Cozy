@@ -1,6 +1,5 @@
 namespace Cozy.Features.Artists;
 
-using Cozy.Platform.Http;
 
 public enum ArtistsErrorCode
 {

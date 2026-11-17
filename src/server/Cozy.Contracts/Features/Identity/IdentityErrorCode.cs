@@ -1,6 +1,5 @@
 namespace Cozy.Features.Identity;
 
-using Cozy.Platform.Http;
 
 public enum IdentityErrorCode
 {

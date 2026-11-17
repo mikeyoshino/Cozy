@@ -16,7 +16,7 @@ Architecture decisions live in [`docs/00-architecture-overview.md`](docs/00-arch
 
 ```powershell
 docker compose up -d postgres    # PostGIS 17 — localhost:5432, cozy/cozy
-dotnet run --project src/server/projects/Cozy.Server
+dotnet run --project src/server/Cozy.Api
 ```
 
 - OpenAPI document: `GET /openapi/v1.json`
@@ -37,8 +37,8 @@ dotnet test Cozy.sln
 
 ```
 src/server/Cozy.Contracts/Features/<Slice>/<UseCase>/   request + response + route + validator (shared with mobile)
-src/server/Cozy.Server/Features/<Slice>/<UseCase>/      entity + EF mapping + handler + endpoint
-src/server/Cozy.Server/Persistence/                     DbContext, naming convention
+src/server/Cozy.Api/Features/<Slice>/<UseCase>/      entity + EF mapping + handler + endpoint
+src/server/Cozy.Api/Persistence/                     DbContext, naming convention
 ```
 
 Every endpoint answers with the same envelope:
