@@ -2,17 +2,20 @@ namespace Cozy.Mobile.Shared;
 
 using Cozy.Mobile.Core.Api;
 using Cozy.Mobile.Core.Auth;
+using Cozy.Mobile.Core.Location;
 using Cozy.Mobile.Shared.Auth;
+using Cozy.Mobile.Shared.Location;
 
 public static class DependencyInjection
 {
-  /// <summary>Registers the API client, secure token storage and the bearer handler.</summary>
+  /// <summary>Registers the API client, secure token storage, bearer handler and device location provider.</summary>
   public static IServiceCollection AddCozyMobile(this IServiceCollection services, Action<MobileOptions> configure)
   {
     var options = new MobileOptions();
     configure(options);
 
     services.AddSingleton(options);
+    services.AddSingleton<ILocationProvider, MauiLocationProvider>();
     services.AddSingleton<IAuthStore, SecureAuthStore>();
     services.AddTransient<BearerTokenHandler>();
 
