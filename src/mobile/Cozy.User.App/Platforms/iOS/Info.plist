@@ -4,6 +4,8 @@
 <dict>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>ใช้ตำแหน่งของคุณเพื่อค้นหาศิลปินที่เล่นใกล้ ๆ</string>
 	<key>UIDeviceFamily</key>
 	<array>
 		<integer>1</integer>

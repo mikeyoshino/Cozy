@@ -1,9 +1,10 @@
+using Cozy.Mobile.Core.Radar;
 using Cozy.Mobile.Shared;
-using Microsoft.Extensions.DependencyInjection;
 using Cozy.User.App.Features.Feed;
 using Cozy.User.App.Features.Profile;
-using Cozy.User.App.Features.Radar;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using MPowerKit.GoogleMaps;
 
 namespace Cozy.User.App;
 
@@ -15,6 +16,13 @@ public static class MauiProgram
 
     builder
       .UseMauiApp<App>()
+      // Registers the GoogleMap handler, the Android lifecycle hooks and the custom image sources.
+      // The Android build reads its API key from AndroidManifest.xml; only the iOS build takes it here.
+      .UseMPowerKitGoogleMaps(
+#if IOS
+        "REPLACE_WITH_GOOGLE_MAPS_API_KEY"
+#endif
+      )
       .ConfigureFonts(fonts =>
       {
         fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
@@ -28,7 +36,9 @@ public static class MauiProgram
     });
 
     builder.Services.AddTransient<FeedViewModel>();
-    builder.Services.AddTransient<RadarViewModel>();
+    // The radar view model holds the attached map surface for the single radar page, so one instance
+    // must survive page re-creation; its AttachMap re-applies the state to whatever page is current.
+    builder.Services.AddSingleton<RadarViewModel>();
     builder.Services.AddTransient<ProfileViewModel>();
 
 #if DEBUG

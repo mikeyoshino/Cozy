@@ -4,38 +4,420 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:contracts="clr-namespace:Cozy.Contracts.Features.Radar.SearchRadar;assembly=Cozy.Contracts"
-    xmlns:vm="clr-namespace:Cozy.User.App.Features.Radar"
+    xmlns:genres="clr-namespace:Cozy.Contracts.Features.Genres.GetGenres;assembly=Cozy.Contracts"
+    xmlns:gig="clr-namespace:Cozy.Contracts.Features.Gigs.GetVenueSchedule;assembly=Cozy.Contracts"
+    xmlns:gm="clr-namespace:MPowerKit.GoogleMaps;assembly=MPowerKit.GoogleMaps"
+    xmlns:radar="clr-namespace:Cozy.User.App.Features.Radar"
+    xmlns:vm="clr-namespace:Cozy.Mobile.Core.Radar;assembly=Cozy.Mobile.Core"
     x:DataType="vm:RadarViewModel"
     Title="Radar">
 
-    <Grid RowDefinitions="Auto,*">
+    <ContentPage.Resources>
+        <radar:LocationTextConverter x:Key="LocationText" />
+        <radar:NotNullConverter x:Key="NotNull" />
+        <radar:PriceTextConverter x:Key="PriceText" />
+        <radar:VenueSuffixConverter x:Key="VenueSuffix" />
+    </ContentPage.Resources>
 
-        <Label
+    <Grid RowDefinitions="Auto,Auto,Auto,*" BackgroundColor="White">
+
+        <!--  Header  -->
+        <Grid
             Grid.Row="0"
-            Padding="16,8"
-            Text="{Binding Error}"
-            TextColor="#B00020"
-            IsVisible="{Binding HasError}" />
+            Padding="20,12,12,2"
+            ColumnDefinitions="*,Auto">
+            <Label
+                Text="เรดาร์"
+                FontSize="30"
+                FontAttributes="Bold"
+                TextColor="#161616"
+                VerticalOptions="Center" />
+            <Button
+                Grid.Column="1"
+                HeightRequest="36"
+                Padding="14,0"
+                BackgroundColor="#F5F5F7"
+                CornerRadius="18"
+                FontSize="12"
+                Text="ตำแหน่งฉัน"
+                TextColor="#161616"
+                VerticalOptions="Center"
+                Command="{Binding LocateCommand}" />
+        </Grid>
 
-        <RefreshView
-            Grid.Row="1"
-            Command="{Binding SearchCommand}"
-            IsRefreshing="{Binding IsBusy}">
+        <!--  Location + radius  -->
+        <VerticalStackLayout Grid.Row="1" Padding="20,6,20,0" Spacing="2">
+            <Grid ColumnDefinitions="*,Auto">
+                <Label
+                    FontSize="12"
+                    TextColor="#737378"
+                    Text="{Binding IsSampleLocation, Converter={StaticResource LocationText}}" />
+                <Label
+                    Grid.Column="1"
+                    FontSize="12"
+                    TextColor="#737378"
+                    Text="{Binding RadiusKm, StringFormat='รัศมี {0:0} กม.'}" />
+            </Grid>
+            <Slider
+                x:Name="RadiusSlider"
+                Minimum="1"
+                Maximum="10"
+                MinimumTrackColor="#161616"
+                MaximumTrackColor="#D9D9DE"
+                ThumbColor="#161616"
+                Value="{Binding RadiusKm, Mode=OneWay}"
+                ValueChanged="OnRadiusChanged" />
+        </VerticalStackLayout>
 
-            <CollectionView ItemsSource="{Binding Venues}">
-                <CollectionView.EmptyView>
-                    <Label Padding="16" Text="ไม่พบร้านในรัศมีนี้" TextColor="Gray" />
-                </CollectionView.EmptyView>
+        <!--  Genre chips  -->
+        <Grid
+            Grid.Row="2"
+            Padding="16,2,0,8"
+            ColumnDefinitions="Auto,*"
+            ColumnSpacing="8">
+            <Button
+                x:Name="AllGenresButton"
+                HeightRequest="36"
+                Padding="14,0"
+                BackgroundColor="White"
+                BorderColor="#E8E8EB"
+                BorderWidth="1"
+                CornerRadius="18"
+                FontSize="12"
+                Text="ทั้งหมด"
+                TextColor="#202024"
+                VerticalOptions="Center"
+                Clicked="OnAllGenresClicked" />
+            <CollectionView
+                x:Name="GenreChips"
+                Grid.Column="1"
+                HeightRequest="38"
+                BackgroundColor="Transparent"
+                HorizontalScrollBarVisibility="Never"
+                ItemsSource="{Binding Genres}"
+                SelectionMode="Single"
+                SelectionChanged="OnGenreSelectionChanged">
+                <CollectionView.ItemsLayout>
+                    <LinearItemsLayout Orientation="Horizontal" ItemSpacing="8" />
+                </CollectionView.ItemsLayout>
                 <CollectionView.ItemTemplate>
-                    <DataTemplate x:DataType="contracts:RadarVenue">
-                        <VerticalStackLayout Padding="16,10" Spacing="2">
-                            <Label Text="{Binding Name}" FontSize="15" FontAttributes="Bold" />
-                            <Label Text="{Binding AddressLine}" FontSize="12" TextColor="Gray" />
-                        </VerticalStackLayout>
+                    <DataTemplate x:DataType="genres:GenreDto">
+                        <Border
+                            Padding="14,8"
+                            BackgroundColor="White"
+                            Stroke="#E8E8EB"
+                            StrokeShape="RoundRectangle 18"
+                            StrokeThickness="1">
+                            <VisualStateManager.VisualStateGroups>
+                                <VisualStateGroupList>
+                                    <VisualStateGroup Name="CommonStates">
+                                        <VisualState Name="Normal" />
+                                        <VisualState Name="Selected">
+                                            <VisualState.Setters>
+                                                <Setter Property="BackgroundColor" Value="#F0F0F2" />
+                                                <Setter Property="Stroke" Value="#202024" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                    </VisualStateGroup>
+                                </VisualStateGroupList>
+                            </VisualStateManager.VisualStateGroups>
+                            <Label
+                                FontSize="12"
+                                TextColor="#202024"
+                                Text="{Binding Name}" />
+                        </Border>
                     </DataTemplate>
                 </CollectionView.ItemTemplate>
             </CollectionView>
-        </RefreshView>
+        </Grid>
+
+        <!--  Map + overlays + bottom sheet  -->
+        <Grid Grid.Row="3">
+
+            <gm:GoogleMap
+                x:Name="MapView"
+                CompassEnabled="False"
+                MapToolbarEnabled="False"
+                Padding="0,0,0,300"
+                ZoomControlsEnabled="False" />
+
+            <!--  Loading / error / empty states  -->
+            <ActivityIndicator
+                Margin="0,48,0,0"
+                HorizontalOptions="Center"
+                IsRunning="{Binding IsBusy}"
+                IsVisible="{Binding IsBusy}"
+                VerticalOptions="Start"
+                Color="#161616" />
+
+            <Border
+                Margin="24,36,24,0"
+                Padding="20"
+                BackgroundColor="White"
+                HorizontalOptions="Fill"
+                IsVisible="{Binding HasError}"
+                Stroke="#E8E8EB"
+                StrokeShape="RoundRectangle 16"
+                StrokeThickness="1"
+                VerticalOptions="Start">
+                <VerticalStackLayout Spacing="10">
+                    <Label
+                        FontSize="14"
+                        FontAttributes="Bold"
+                        HorizontalTextAlignment="Center"
+                        Text="โหลดเรดาร์ไม่สำเร็จ"
+                        TextColor="#161616" />
+                    <Label
+                        FontSize="12"
+                        HorizontalTextAlignment="Center"
+                        Text="{Binding Error}"
+                        TextColor="#737378" />
+                    <Button
+                        HeightRequest="40"
+                        BackgroundColor="#161616"
+                        CornerRadius="12"
+                        FontSize="13"
+                        Text="ลองใหม่"
+                        TextColor="White"
+                        Command="{Binding RefreshCommand}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border
+                x:Name="EmptyStateView"
+                Margin="32,48,32,0"
+                Padding="20"
+                BackgroundColor="#F5F5F7"
+                HorizontalOptions="Fill"
+                IsVisible="False"
+                StrokeShape="RoundRectangle 16"
+                StrokeThickness="0"
+                VerticalOptions="Start">
+                <Label
+                    FontSize="13"
+                    HorizontalTextAlignment="Center"
+                    Text="ไม่มีอีเวนต์ในรัศมีนี้ ลองขยายรัศมี"
+                    TextColor="#737378" />
+            </Border>
+
+            <!--  Bottom sheet: events in the radius  -->
+            <Border
+                Padding="0,8,0,0"
+                BackgroundColor="White"
+                HeightRequest="300"
+                StrokeShape="RoundRectangle 24,24,0,0"
+                StrokeThickness="0"
+                VerticalOptions="End">
+                <Grid RowDefinitions="Auto,Auto,*">
+                    <BoxView
+                        Grid.Row="0"
+                        WidthRequest="34"
+                        HeightRequest="4"
+                        CornerRadius="2"
+                        Color="#D5D5D9"
+                        HorizontalOptions="Center" />
+                    <Grid
+                        Grid.Row="1"
+                        Padding="20,10,20,6"
+                        ColumnDefinitions="*,Auto">
+                        <Label
+                            FontSize="16"
+                            FontAttributes="Bold"
+                            Text="เสียงเพลงรอบตัวคุณ"
+                            TextColor="#161616" />
+                        <Label
+                            x:Name="EventCountLabel"
+                            Grid.Column="1"
+                            FontSize="11"
+                            TextColor="#88888D"
+                            VerticalOptions="Center" />
+                    </Grid>
+                    <CollectionView
+                        x:Name="EventList"
+                        Grid.Row="2"
+                        ItemsSource="{Binding Events}"
+                        SelectionMode="Single"
+                        SelectionChanged="OnEventSelectionChanged">
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="contracts:RadarEvent">
+                                <Border
+                                    Padding="16,8"
+                                    BackgroundColor="Transparent"
+                                    StrokeThickness="0">
+                                    <VisualStateManager.VisualStateGroups>
+                                        <VisualStateGroupList>
+                                            <VisualStateGroup Name="CommonStates">
+                                                <VisualState Name="Normal" />
+                                                <VisualState Name="Selected">
+                                                    <VisualState.Setters>
+                                                        <Setter Property="BackgroundColor" Value="#F7F7F8" />
+                                                    </VisualState.Setters>
+                                                </VisualState>
+                                            </VisualStateGroup>
+                                        </VisualStateGroupList>
+                                    </VisualStateManager.VisualStateGroups>
+                                    <Grid ColumnDefinitions="64,*,Auto" ColumnSpacing="12">
+                                        <Border
+                                            WidthRequest="64"
+                                            HeightRequest="74"
+                                            BackgroundColor="#252529"
+                                            StrokeShape="RoundRectangle 10"
+                                            StrokeThickness="0">
+                                            <Image Aspect="AspectFill" Source="{Binding ArtistImageUrl}" />
+                                        </Border>
+                                        <VerticalStackLayout
+                                            Grid.Column="1"
+                                            Spacing="2"
+                                            VerticalOptions="Center">
+                                            <Label
+                                                FontSize="14"
+                                                FontAttributes="Bold"
+                                                LineBreakMode="TailTruncation"
+                                                Text="{Binding ArtistName}"
+                                                TextColor="#161616" />
+                                            <HorizontalStackLayout Spacing="0">
+                                                <Label
+                                                    FontSize="12"
+                                                    LineBreakMode="TailTruncation"
+                                                    Text="{Binding VenueName}"
+                                                    TextColor="#737378" />
+                                                <Label
+                                                    FontSize="12"
+                                                    LineBreakMode="TailTruncation"
+                                                    Text="{Binding VenueArea, Converter={StaticResource VenueSuffix}}"
+                                                    TextColor="#737378" />
+                                            </HorizontalStackLayout>
+                                            <Label
+                                                FontSize="12"
+                                                Text="{Binding StartsAt, StringFormat='{0:HH:mm} น.'}"
+                                                TextColor="#161616" />
+                                        </VerticalStackLayout>
+                                        <VerticalStackLayout
+                                            Grid.Column="2"
+                                            Spacing="4"
+                                            VerticalOptions="Center">
+                                            <Label
+                                                FontSize="12"
+                                                HorizontalTextAlignment="End"
+                                                Text="{Binding PriceFrom, Converter={StaticResource PriceText}}"
+                                                TextColor="#161616" />
+                                            <Label
+                                                FontSize="11"
+                                                HorizontalTextAlignment="End"
+                                                Text="{Binding DistanceKm, StringFormat='{0:0.0} กม.'}"
+                                                TextColor="#88888D" />
+                                        </VerticalStackLayout>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!--  Event detail overlay  -->
+        <Grid
+            x:Name="DetailOverlay"
+            Grid.RowSpan="4"
+            RowDefinitions="Auto,*"
+            BackgroundColor="White"
+            IsVisible="{Binding SelectedEvent, Converter={StaticResource NotNull}}">
+            <Grid
+                Padding="16,12,12,4"
+                ColumnDefinitions="*,Auto">
+                <Label
+                    FontSize="18"
+                    FontAttributes="Bold"
+                    Text="รายละเอียดงาน"
+                    TextColor="#161616"
+                    VerticalOptions="Center" />
+                <Button
+                    Grid.Column="1"
+                    HeightRequest="36"
+                    Padding="14,0"
+                    BackgroundColor="#F5F5F7"
+                    CornerRadius="18"
+                    FontSize="12"
+                    Text="ปิด"
+                    TextColor="#161616"
+                    VerticalOptions="Center"
+                    Clicked="OnCloseDetailClicked" />
+            </Grid>
+            <ScrollView Grid.Row="1">
+                <VerticalStackLayout Padding="20,4,20,28" Spacing="14">
+                    <Border
+                        HeightRequest="200"
+                        BackgroundColor="#27272A"
+                        StrokeShape="RoundRectangle 18"
+                        StrokeThickness="0">
+                        <Image Aspect="AspectFill" Source="{Binding SelectedEvent.ArtistImageUrl}" />
+                    </Border>
+                    <Label
+                        FontSize="26"
+                        FontAttributes="Bold"
+                        Text="{Binding SelectedEvent.ArtistName}"
+                        TextColor="#161616" />
+                    <HorizontalStackLayout Spacing="0">
+                        <Label
+                            FontSize="14"
+                            Text="{Binding SelectedEvent.VenueName}"
+                            TextColor="#161616" />
+                        <Label
+                            FontSize="14"
+                            Text="{Binding SelectedEvent.VenueArea, Converter={StaticResource VenueSuffix}}"
+                            TextColor="#161616" />
+                    </HorizontalStackLayout>
+                    <Label
+                        FontSize="13"
+                        Text="{Binding SelectedEvent.StartsAt, StringFormat='{0:ddd d MMM · HH:mm} น.'}"
+                        TextColor="#737378" />
+                    <HorizontalStackLayout Spacing="12">
+                        <Label
+                            FontSize="16"
+                            FontAttributes="Bold"
+                            Text="{Binding SelectedEvent.PriceFrom, Converter={StaticResource PriceText}}"
+                            TextColor="#161616" />
+                        <Label
+                            FontSize="12"
+                            Text="{Binding SelectedEvent.DistanceKm, StringFormat='ห่าง {0:0.0} กม.'}"
+                            TextColor="#88888D"
+                            VerticalOptions="Center" />
+                    </HorizontalStackLayout>
+                    <BoxView HeightRequest="1" Color="#EEEEEF" />
+                    <Label
+                        FontSize="15"
+                        FontAttributes="Bold"
+                        Text="ตารางร้าน"
+                        TextColor="#161616" />
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding DetailSchedule}" Spacing="8">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="gig:ScheduleGig">
+                                <Border
+                                    Padding="12"
+                                    BackgroundColor="#F5F5F7"
+                                    StrokeShape="RoundRectangle 12"
+                                    StrokeThickness="0">
+                                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                                        <Label
+                                            FontSize="13"
+                                            FontAttributes="Bold"
+                                            Text="{Binding StartsAt, StringFormat='{0:HH:mm}'}"
+                                            TextColor="#161616" />
+                                        <Label
+                                            Grid.Column="1"
+                                            FontSize="13"
+                                            LineBreakMode="TailTruncation"
+                                            Text="{Binding Title}"
+                                            TextColor="#161616" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </ScrollView>
+        </Grid>
     </Grid>
 
 </ContentPage>
