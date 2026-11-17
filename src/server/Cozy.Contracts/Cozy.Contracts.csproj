@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Cozy</RootNamespace>
+  </PropertyGroup>
+
+  <!-- Shared with the mobile apps: request/response models, route templates and validators only.
+       Must stay free of ASP.NET Core and EF Core so a MAUI app can reference it safely. -->
+  <ItemGroup>
+    <PackageReference Include="MediatR" />
+    <PackageReference Include="FluentValidation" />
+  </ItemGroup>
+
+</Project>

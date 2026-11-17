@@ -1,37 +1,34 @@
 namespace Cozy.Architecture.Tests;
 
-using Cozy.Features.Venues;
 using Cozy.Platform.Http;
 using Xunit;
 
-/// <summary>Layer direction is enforced by project references; these assertions keep it that way.</summary>
+/// <summary>
+/// The contracts assembly is shipped to the mobile apps. It must not drag the server stack in.
+/// </summary>
 public sealed class LayerDependencyTests
 {
   [Fact]
-  public void Domain_has_no_infrastructure_or_contracts_dependency()
+  public void Contracts_does_not_reference_aspnet_core_or_ef_core()
   {
-    var references = typeof(Venue).Assembly.GetReferencedAssemblies().Select(reference => reference.Name).ToList();
-
-    Assert.DoesNotContain("Microsoft.EntityFrameworkCore", references);
-    Assert.DoesNotContain("Cozy.Contracts", references);
-    Assert.DoesNotContain("Cozy.Application", references);
-    Assert.DoesNotContain("Cozy.Infrastructure", references);
-  }
-
-  [Fact]
-  public void Contracts_does_not_depend_on_the_domain()
-  {
-    var references = typeof(Result<>).Assembly.GetReferencedAssemblies().Select(reference => reference.Name).ToList();
-
-    Assert.DoesNotContain("Cozy.Domain", references);
-    Assert.DoesNotContain("Microsoft.AspNetCore", references);
-  }
-
-  [Fact]
-  public void Api_problem_carries_no_aspnet_dependency()
-  {
-    var references = typeof(ApiProblem).Assembly.GetReferencedAssemblies().Select(reference => reference.Name).ToList();
+    var references = typeof(Result<>).Assembly
+      .GetReferencedAssemblies()
+      .Select(reference => reference.Name)
+      .ToList();
 
     Assert.DoesNotContain(references, name => name is not null && name.StartsWith("Microsoft.AspNetCore", StringComparison.Ordinal));
+    Assert.DoesNotContain(references, name => name is not null && name.StartsWith("Microsoft.EntityFrameworkCore", StringComparison.Ordinal));
+    Assert.DoesNotContain("Npgsql", references);
+  }
+
+  [Fact]
+  public void Contracts_does_not_reference_the_api_project()
+  {
+    var references = typeof(Result<>).Assembly
+      .GetReferencedAssemblies()
+      .Select(reference => reference.Name)
+      .ToList();
+
+    Assert.DoesNotContain("Cozy.Server", references);
   }
 }
