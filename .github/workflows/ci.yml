@@ -1,0 +1,49 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    name: build & test
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: restore
+        run: dotnet restore Cozy.sln
+
+      - name: build
+        run: dotnet build Cozy.sln -c Release --no-restore
+
+      - name: test
+        run: dotnet test Cozy.sln -c Release --no-build
+
+  postgres:
+    name: postgres (compose)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgis/postgis:17-3.5
+        env:
+          POSTGRES_USER: cozy
+          POSTGRES_PASSWORD: cozy
+          POSTGRES_DB: cozy
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U cozy -d cozy"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: wait for postgres
+        run: until pg_isready -h localhost -p 5432 -U cozy; do sleep 1; done

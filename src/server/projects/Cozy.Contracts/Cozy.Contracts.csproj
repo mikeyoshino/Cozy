@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Cozy</RootNamespace>
+  </PropertyGroup>
+
+  <!-- Feature-cohesive files are compiled by suffix, not by folder. See docs/00-architecture-overview.md §3. -->
+  <ItemGroup>
+    <Compile Include="..\..\features\**\*.Contracts.cs" LinkBase="features" />
+    <Compile Include="..\..\platform\**\*.Contracts.cs" LinkBase="platform" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MediatR" />
+    <PackageReference Include="FluentValidation" />
+  </ItemGroup>
+
+</Project>

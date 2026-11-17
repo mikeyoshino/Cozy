@@ -1,0 +1,47 @@
+# Build
+bin/
+obj/
+artifacts/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Rider / VS / VS Code
+.idea/
+.vs/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/launch.json
+!.vscode/tasks.json
+
+# .NET / EF
+*.db
+*.db-shm
+*.db-wal
+project.lock.json
+.ef/
+
+# Node / tooling scratch
+node_modules/
+.nuget/
+.dotnet/
+.scratch/
+
+# MAUI
+*.binlog
+*.apk
+*.aab
+*.ipa
+*.app
+
+# Secrets
+*.pfx
+appsettings.*.local.json
+.env
+.env.*
+!.env.example
+
+# OS
+.DS_Store
+Thumbs.db

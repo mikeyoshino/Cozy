@@ -1,0 +1,57 @@
+name: cozy
+
+services:
+  postgres:
+    image: postgis/postgis:17-3.5
+    container_name: cozy-postgres
+    environment:
+      POSTGRES_USER: cozy
+      POSTGRES_PASSWORD: cozy
+      POSTGRES_DB: cozy
+    ports:
+      - "5432:5432"
+    volumes:
+      - cozy-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cozy -d cozy"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: cozy-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - cozy-redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  minio:
+    image: minio/minio:latest
+    container_name: cozy-minio
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: cozy
+      MINIO_ROOT_PASSWORD: cozy-secret
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - cozy-minio:/data
+
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: cozy-mailpit
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+
+volumes:
+  cozy-postgres:
+  cozy-redis:
+  cozy-minio:
