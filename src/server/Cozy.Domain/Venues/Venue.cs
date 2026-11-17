@@ -1,0 +1,83 @@
+namespace Cozy.Domain.Venues;
+
+using Cozy.Domain.Common;
+
+public readonly record struct VenueId(Guid Value);
+
+/// <summary>A nightlife venue. Owns its location, genres and ownership.</summary>
+public sealed class Venue : AggregateRoot<VenueId>
+{
+  private Venue() : base(default)
+  {
+    Name = null!;
+    AddressLine = null!;
+  }
+
+  private Venue(VenueId id, string name, string addressLine, double latitude, double longitude, Guid ownerUserId) : base(id)
+  {
+    Name = name;
+    AddressLine = addressLine;
+    Latitude = latitude;
+    Longitude = longitude;
+    OwnerUserId = ownerUserId;
+  }
+
+  public string Name { get; private set; }
+
+  public string AddressLine { get; private set; }
+
+  public double Latitude { get; private set; }
+
+  public double Longitude { get; private set; }
+
+  public Guid OwnerUserId { get; private set; }
+
+  public bool IsActive { get; private set; } = true;
+
+  /// <summary>Music genres the venue plays; drives the radar filter and the community matching.</summary>
+  public List<Guid> GenreIds { get; private set; } = [];
+
+  public DateTimeOffset CreatedAt { get; private set; } = DateTimeOffset.UtcNow;
+
+  public static Venue Create(
+    string name,
+    string addressLine,
+    double latitude,
+    double longitude,
+    Guid ownerUserId,
+    IEnumerable<Guid>? genreIds = null)
+  {
+    var venue = new Venue(
+      new VenueId(Guid.NewGuid()),
+      Guard.NotEmpty(name, nameof(name)).Trim(),
+      Guard.NotEmpty(addressLine, nameof(addressLine)).Trim(),
+      Guard.Latitude(latitude, nameof(latitude)),
+      Guard.Longitude(longitude, nameof(longitude)),
+      Guard.NotEmpty(ownerUserId, nameof(ownerUserId)));
+
+    venue.ChangeGenres(genreIds);
+    return venue;
+  }
+
+  public void UpdateDetails(string name, string addressLine, double latitude, double longitude)
+  {
+    Name = Guard.NotEmpty(name, nameof(name)).Trim();
+    AddressLine = Guard.NotEmpty(addressLine, nameof(addressLine)).Trim();
+    Latitude = Guard.Latitude(latitude, nameof(latitude));
+    Longitude = Guard.Longitude(longitude, nameof(longitude));
+  }
+
+  public void ChangeGenres(IEnumerable<Guid>? genreIds)
+  {
+    GenreIds = (genreIds ?? []).Where(id => id != Guid.Empty).Distinct().ToList();
+
+    if (GenreIds.Count == 0)
+    {
+      throw new DomainException("venue_genre_required", "a venue must have at least one genre");
+    }
+  }
+
+  public void Deactivate() => IsActive = false;
+
+  public bool IsOwnedBy(Guid userId) => OwnerUserId == userId;
+}

@@ -1,8 +1,8 @@
-namespace Cozy.Errors;
+namespace Cozy.Api.Errors;
 
 using System.Net;
-using Cozy.Kernel;
-using Cozy.Validation;
+using Cozy.Domain.Common;
+using Cozy.Application.Common.Behaviors;
 using Microsoft.AspNetCore.Diagnostics;
 
 /// <summary>Maps every exception to the shared envelope so the mobile app sees one shape.</summary>

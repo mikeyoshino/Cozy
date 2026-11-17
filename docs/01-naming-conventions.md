@@ -82,10 +82,10 @@ IVenueStore.Application.cs       interface IVenueStore
 | B. รวมเป็น `Cozy.Core` | project น้อยลง, ชื่อคุ้นหูจาก template หลายตัว | Domain จะเห็น MediatR/FluentValidation ปนกัน; บังคับกฎ "domain บริสุทธิ์" ไม่ได้ |
 | C. รวมทุกอย่างเป็น `Cozy.Api` project เดียว | เริ่มเร็วที่สุด | ไม่มี layer boundary; refactor ยากเมื่อทีมโต |
 
-**สรุปสุดท้ายที่เลือกใช้ (v0.2): 2 projects** — `Cozy.Contracts` (request/response/validator/route/error code)
-และ `Cozy.Api` (entity, EF mapping, handler, endpoint) ไม่มี `Core`/`Domain`/`Application` แยก
-เพราะทีมเล็กและอยากให้ทุกไฟล์อยู่ใน project ที่มันควรอยู่ —layer ภายใน `Cozy.Api` คุมด้วยโฟลเดอร์
-(`Features/`, `Persistence/`, `Kernel/`) + architecture test แทน compiler
+**สรุปสุดท้ายที่เลือกใช้ (v0.3): 4 projects** — `Cozy.Api` (Controllers), `Cozy.Application`
+(`<Slice>/<UseCase>/` + `Abstractions/`), `Cozy.Domain` (`<Slice>/<Entity>.cs`) และ
+`Cozy.Infrastructure` (`Persistence/` + repositories) — layer บังคับด้วย project reference
+ครบทุกชั้น และมี repository pattern ตาม `docs/02-adding-a-feature.md`
 
 **จะเพิ่ม `SharedKernel` เมื่อไร:** เมื่อมี *consumer ที่สาม* (เช่น mobile ต้องใช้ typed id หรือ
 `PagedResult` ร่วมกับ server) ค่อยแยก `Cozy.SharedKernel` ออกมา — ตอนนี้ primitives อยู่ใน

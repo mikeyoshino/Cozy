@@ -1,9 +1,9 @@
-global using Cozy.Endpoints;
-global using Cozy.Errors;
-global using Cozy.Persistence;
-global using Cozy.Responses;
+global using Cozy.Application.Abstractions;
+global using Cozy.Application.Common;
+global using Cozy.Application.Gigs;
+global using Cozy.Application.Identity;
+global using Cozy.Application.Marketplace;
+global using Cozy.Application.Ticketing;
+global using Cozy.Application.Venues;
+global using Cozy.Domain.Identity;
 global using MediatR;
-global using Microsoft.EntityFrameworkCore;
-global using Microsoft.EntityFrameworkCore.Metadata.Builders;
-global using Microsoft.Extensions.DependencyInjection;
-global using Microsoft.Extensions.Logging;

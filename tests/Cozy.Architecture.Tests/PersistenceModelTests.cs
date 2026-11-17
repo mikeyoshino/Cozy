@@ -1,12 +1,12 @@
 namespace Cozy.Architecture.Tests;
 
-using Cozy.Persistence;
+using Cozy.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Xunit;
 
 /// <summary>
 /// Builds the EF model without a database connection. Catches mapping regressions (typed-id
-/// converters, <c>uuid[]</c> columns, snake_case names) before anyone starts Postgres.
+/// converters, uuid[] columns, snake_case names) before anyone starts Postgres.
 /// </summary>
 public sealed class PersistenceModelTests
 {

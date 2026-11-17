@@ -1,7 +1,8 @@
 # Cozy — Architecture Overview (Draft v0.1)
 
-> **⚠️ โครงสร้างเปลี่ยนแล้ว (v0.2):** ตอนนี้เหลือ **2 projects** — `Cozy.Contracts` (request/response/validator)
-> และ `Cozy.Server` (entity, EF mapping, handler, endpoint) ไฟล์อยู่ใน project จริง ไม่มี glob/suffix แล้ว
+> **⚠️ โครงสร้างเปลี่ยนแล้ว (v0.3):** 4 projects — `Cozy.Api` (Controllers) · `Cozy.Application`
+> (`<Slice>/<UseCase>/` + `Abstractions/`) · `Cozy.Domain` (entities) · `Cozy.Infrastructure`
+> (`Persistence/` + repositories) พร้อม repository pattern
 > เอกสารนี้ยังอธิบายเหตุผลและภาพรวมผลิตภัณฑ์ได้ แต่รายละเอียดโฟลเดอร์/การเพิ่มฟีเจอร์ให้ยึด
 > [`docs/02-adding-a-feature.md`](02-adding-a-feature.md) และ [`docs/01-naming-conventions.md`](01-naming-conventions.md)
 

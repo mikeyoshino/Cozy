@@ -1,116 +1,127 @@
 # Adding a feature
 
-> โครงสร้าง v0.2: **2 projects** — `Cozy.Contracts` (สัญญาที่ mobile ใช้ร่วม) และ `Cozy.Api` (implementation)
-> ทุก use case มี 2 โฟลเดอร์: contract อยู่ฝั่ง Contracts, ที่เหลืออยู่ฝั่ง Server
+> โครงสร้าง v0.3: **4 projects** — `Cozy.Api` (controllers), `Cozy.Application` (use cases + abstractions),
+> `Cozy.Domain` (entities), `Cozy.Infrastructure` (EF Core + repositories)
 
 ---
 
 ## 0. ก่อนเริ่ม
 
-1. เลือก slice (โดเมน) — ถ้าเป็นโดเมนใหม่ เพิ่มโฟลเดอร์ทั้งสองฝั่ง
-2. ตั้งชื่อ use case เป็น **กริยา + คำนาม** (`get-venue`, `check-in-ticket`)
-3. ตัดสินใจว่าเป็น `Request` (อ่าน) หรือ `Command` (เขียน) — ทั้งคู่ใช้ชื่อ `<UseCase>Request`
+| อยากเพิ่ม | ไปที่ |
+|---|---|
+| use case (command/query + handler + validator) | `Cozy.Application/<Slice>/<UseCase>/` |
+| entity / invariant | `Cozy.Domain/<Slice>/` |
+| ตาราง / EF mapping / repository | `Cozy.Infrastructure/Persistence/` |
+| HTTP route | `Cozy.Api/Controllers/<Slice>Controller.cs` |
 
-## 1. สร้างโฟลเดอร์
+ตั้งชื่อ use case เป็นกริยา + คำนาม (`create-trip`, `get-venue`) และแยกเป็น `Command` (เขียน) หรือ `Query` (อ่าน)
 
-```powershell
-New-Item -ItemType Directory -Force "src/server/Cozy.Contracts/Features/<Slice>/<UseCase>"
-New-Item -ItemType Directory -Force "src/server/Cozy.Api/Features/<Slice>/<UseCase>"
-```
-
-## 2. Contract — `Cozy.Contracts/Features/<Slice>/<UseCase>/<UseCase>.cs`
-
-Request ถือ route ของตัวเอง, Response เป็น record ข้อมูล, validator อยู่ไฟล์เดียวกัน:
+## 1. Domain — `Cozy.Domain/<Slice>/<Entity>.cs`
 
 ```csharp
-namespace Cozy.Features.Venues.GetVenue;
+namespace Cozy.Domain.Trips;
 
-public sealed record GetVenueRequest(Guid VenueId) : IRequest<Result<GetVenueResponse>>
+public readonly record struct TripId(Guid Value);
+
+public sealed class Trip : AggregateRoot<TripId>
 {
-  public const string RouteTemplate = "api/v1/venues/{venueId:guid}";
-  public const string RouteName = "venues.get";
+  private Trip() : base(default) => Destination = null!;
 
-  /// <summary>path จริงที่ mobile เรียก</summary>
-  public string Path => $"api/v1/venues/{VenueId}";
-}
+  private Trip(TripId id, string destination) : base(id) => Destination = destination;
 
-public sealed record GetVenueResponse(Guid Id, string Name, double Latitude, double Longitude);
+  public string Destination { get; private set; }
 
-public sealed class GetVenueValidator : AbstractValidator<GetVenueRequest>
-{
-  public GetVenueValidator() => RuleFor(request => request.VenueId).NotEmpty();
+  public static Trip Create(string destination) =>
+    new(new TripId(Guid.NewGuid()), Guard.NotEmpty(destination, nameof(destination)));
+
+  public void ChangeDestination(string destination) =>
+    Destination = Guard.NotEmpty(destination, nameof(destination));
 }
 ```
 
-กฎ:
-- `RouteTemplate` ใช้กับ `MapGet` ฝั่ง server, `Path` ใช้กับ HTTP client ฝั่ง mobile
-- ห้ามอ้าง type จาก `Cozy.Api` (Contracts ต้องไม่มี EF/ASP.NET) — บังคับด้วย project reference + test
-- ส่ง enum ของ domain ออกไปให้เป็น `string` แล้ว map ใน handler
-- validator ทำได้แค่กฎของข้อมูล (ห้ามแตะ DB)
+- `Cozy.Domain` ไม่มี dependency ใด ๆ (ห้าม EF/ASP.NET) — มี test บังคับ
+- invariant อยู่ใน constructor / named method ไม่มี public setter
 
-## 3. Error code ของ slice
+## 2. Application — command/query + handler + validator
 
-ถ้ายังไม่มี ให้สร้าง `Cozy.Contracts/Features/<Slice>/<Slice>ErrorCode.cs`:
+`Cozy.Application/Trips/CreateTrip/CreateTripCommand.cs`:
 
 ```csharp
-namespace Cozy.Features.Venues;
+namespace Cozy.Application.Trips.CreateTrip;
 
-public enum VenuesErrorCode
+public sealed record CreateTripCommand(string Destination) : IRequest<Result<CreateTripResponse>>
 {
-  [ApiError(404, "ไม่พบร้านที่ระบุ")] VenueNotFound = 1100,
-  [ApiError(422, "ร้านต้องมีอย่างน้อยหนึ่งแนวเพลง")] GenreRequired = 1101
+  public const string RouteTemplate = "api/v1/trips";
+  public const string RouteName = "trips.create";
+
+  public string Path => RouteTemplate;
+}
+
+public sealed record CreateTripResponse(Guid TripId);
+
+public sealed class CreateTripValidator : AbstractValidator<CreateTripCommand>
+{
+  public CreateTripValidator() => RuleFor(command => command.Destination).NotEmpty().MaximumLength(200);
 }
 ```
 
-- ใช้ช่วงเลขตาม slice (Identity 1000s, Venues 1100s, Gigs 1200s, Tiketing 1500s, Marketplace 1600s)
-- `ApiError(สถานะ HTTP, ข้อความไทย)` ใช้สร้าง error ให้ handler
-- handler คืน `ApiError.From(VenuesErrorCode.VenueNotFound)` ได้เลย (implicit conversion เป็น `Result<T>`)
-
-## 4. Handler — `Cozy.Api/Features/<Slice>/<UseCase>/<UseCase>Handler.cs`
+`.../CreateTripHandler.cs`:
 
 ```csharp
-namespace Cozy.Features.Venues.GetVenue;
-
-public sealed class GetVenueHandler(IVenueStore venueStore)
-  : IRequestHandler<GetVenueRequest, Result<GetVenueResponse>>
+public sealed class CreateTripHandler(ITripRepository trips, IUnitOfWork unitOfWork)
+  : IRequestHandler<CreateTripCommand, Result<CreateTripResponse>>
 {
-  public async Task<Result<GetVenueResponse>> Handle(GetVenueRequest request, CancellationToken cancellationToken)
+  public async Task<Result<CreateTripResponse>> Handle(CreateTripCommand command, CancellationToken cancellationToken)
   {
-    var venue = await venueStore.GetAsync(new VenueId(request.VenueId), cancellationToken);
-
-    if (venue is null)
-    {
-      return ApiError.From(VenuesErrorCode.VenueNotFound);
-    }
-
-    return new GetVenueResponse(venue.Id.Value, venue.Name, venue.Latitude, venue.Longitude);
+    var trip = Trip.Create(command.Destination);
+    trips.Add(trip);
+    await unitOfWork.SaveChangesAsync(cancellationToken);
+    return new CreateTripResponse(trip.Id.Value);
   }
 }
 ```
 
-กฎ:
-- คืน `Result<T>`; business error ที่คาดไว้ → `ApiError.From(enum)`
-- ห้ามใช้ `HttpContext`/`IResult` ใน handler (มี test ดัก) เพื่อให้เรียกจาก background job ได้
-- 1 handler = save ครั้งเดียวตอนท้าย (ยกเว้นมีเหตุผล)
+- port ใหม่ (ถ้าต้องเข้าข้อมูล) → `Cozy.Application/Abstractions/ITripRepository.cs`
+- handler ห้ามใช้ `HttpContext`/`IResult` (มี test บังคับ) เพื่อให้เรียกจาก background job ได้
+- validator ทำได้แค่กฎของข้อมูล (ห้ามแตะ DB)
 
-## 5. Endpoint — `Cozy.Api/Features/<Slice>/<UseCase>/<UseCase>Endpoint.cs`
+## 3. Infrastructure — `Cozy.Infrastructure/Persistence/`
+
+- mapping: `Configurations/TripConfiguration.cs`
+- repository: `Repositories/TripRepository.cs`
+- `CozyDbContext` เพิ่ม `DbSet<Trip>`
+- ลงทะเบียน repository ใน `Cozy.Infrastructure/DependencyInjection.cs`
+
+## 4. Api — `Cozy.Api/Controllers/TripsController.cs`
 
 ```csharp
-public sealed class GetVenueEndpoint : IEndpoint
+[ApiController]
+public sealed class TripsController(ISender sender) : ApiControllerBase
 {
-  public void Map(IEndpointRouteBuilder app) =>
-    app.MapGet(
-        GetVenueRequest.RouteTemplate,
-        async (Guid venueId, ISender sender, CancellationToken cancellationToken) =>
-          (await sender.Send(new GetVenueRequest(venueId), cancellationToken)).ToHttpResult())
-      .WithName(GetVenueRequest.RouteName)
-      .WithTags("Venues")
-      .AllowAnonymous();
+  [HttpPost(CreateTripCommand.RouteTemplate)]
+  [Authorize]
+  public async Task<IActionResult> Create(
+    [FromBody] CreateTripCommand command,
+    CancellationToken cancellationToken) =>
+    ToActionResult(await sender.Send(command, cancellationToken));
 }
 ```
 
-- endpoint ถูก discovery อัตโนมัติ (`MapEndpoints()` scan `IEndpoint`) — ไม่ต้องแก้ `Program.cs`
-- `ToHttpResult()` ใส่ envelope `{ success, code, data }` ให้เอง
+`ToActionResult` แปลง `Result<T>` เป็น envelope ให้เอง
+
+## 5. Error code ของ slice
+
+`Cozy.Application/<Slice>/<Slice>ErrorCode.cs`:
+
+```csharp
+public enum TripsErrorCode
+{
+  [ApiError(404, "ไม่พบทริปนี้")] TripNotFound = 1700
+}
+```
+
+handler คืน `ApiError.From(TripsErrorCode.TripNotFound)` (implicit conversion เป็น `Result<T>`)
+กฎที่ domain throw (`DomainException`) → map เป็น code ที่ `Cozy.Api/Errors/DomainErrors.cs`
 
 ## 6. Response envelope (ทุก endpoint เหมือนกัน)
 
@@ -119,21 +130,14 @@ public sealed class GetVenueEndpoint : IEndpoint
 { "success": false, "code": 1100, "message": "ไม่พบร้านที่ระบุ", "data": null }
 ```
 
-- `success` = true → ไม่มี `code`
-- validation error → `code: 100` + `errors: { field: [messages] }`
-- 401 → `code: 101`, 403 → `code: 102`, 500 → `code: 500`
-
-## 7. Entity / persistence (ถ้าแตะ schema)
-
-1. entity ที่ slice root: `Cozy.Api/Features/<Slice>/<Noun>.cs` (ห้ามใส่ EF attribute — mapping อยู่ Configuration)
-2. `.../<Noun>Configuration.cs` (Fluent API, snake_case อัตโนมัติจาก `SnakeCaseConvention`)
-3. store: `.../I<Noun>Store.cs` + `.../<Noun>Store.cs`
-4. เพิ่ม `DbSet` ใน `Cozy.Api/Persistence/CozyDbContext.cs` และลงทะเบียน store ใน `DependencyInjection.cs`
+- สำเร็จ → ไม่มี `code`
+- validation → `code: 100` + `errors: { field: [messages] }`
+- 401 → `101`, 403 → `102`, 500 → `500`
 
 ## Definition of done
 
-- [ ] `dotnet build Cozy.sln` — 0 warning (warning = error)
-- [ ] test ใหม่ผ่าน — `dotnet test` หรือรัน `tests/*/bin/Debug/net10.0/*.exe`
-- [ ] `StructureTests` ผ่าน (มี contract folder + endpoint ครบ + handler ไม่แตะ HTTP)
-- [ ] route อยู่ใน `api/v1/...` และมี `.WithName(...)`
-- [ ] ถ้าแตะ schema: `dotnet ef migrations add <Name>` (ก่อนขึ้น environment ร่วม)
+- [ ] `dotnet build Cozy.sln` — 0 warning
+- [ ] tests ผ่าน (unit + architecture)
+- [ ] `StructureTests` ผ่าน (handler มี command/query, controller ลงทะเบียน route, controller ไม่แตะ DbContext)
+- [ ] route อยู่ใน `api/v1/...`
+- [ ] ถ้าแตะ schema: `dotnet ef migrations add <Name>`

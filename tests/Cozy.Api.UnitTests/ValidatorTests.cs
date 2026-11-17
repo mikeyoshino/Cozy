@@ -1,9 +1,9 @@
 namespace Cozy.Server.UnitTests;
 
-using Cozy.Features.Feed.CreatePost;
-using Cozy.Features.Identity.VerifyOtp;
-using Cozy.Features.Radar.SearchRadar;
-using Cozy.Features.Venues.CreateVenue;
+using Cozy.Application.Feed.CreatePost;
+using Cozy.Application.Identity.VerifyOtp;
+using Cozy.Application.Radar.SearchRadar;
+using Cozy.Application.Venues.CreateVenue;
 using FluentValidation.TestHelper;
 using Xunit;
 
@@ -15,7 +15,7 @@ public sealed class ValidatorTests
     var validator = new CreateVenueValidator();
 
     var result = validator.TestValidate(
-      new CreateVenueRequest("Prow", "Ratchada", 120, 100.5, [Guid.NewGuid()]));
+      new CreateVenueCommand("Prow", "Ratchada", 120, 100.5, [Guid.NewGuid()]));
 
     result.ShouldHaveValidationErrorFor(command => command.Latitude);
   }
@@ -26,7 +26,7 @@ public sealed class ValidatorTests
     var validator = new CreateVenueValidator();
 
     var result = validator.TestValidate(
-      new CreateVenueRequest("Prow", "Ratchada", 13.7, 100.5, []));
+      new CreateVenueCommand("Prow", "Ratchada", 13.7, 100.5, []));
 
     result.ShouldHaveValidationErrorFor(command => command.GenreIds);
   }
@@ -37,7 +37,7 @@ public sealed class ValidatorTests
     var validator = new SearchRadarValidator();
 
     var result = validator.TestValidate(
-      new SearchRadarRequest(13.7, 100.5, 500, null));
+      new SearchRadarQuery(13.7, 100.5, 500, null));
 
     result.ShouldHaveValidationErrorFor(query => query.RadiusKm);
   }
@@ -47,7 +47,7 @@ public sealed class ValidatorTests
   {
     var validator = new VerifyOtpValidator();
 
-    var result = validator.TestValidate(new VerifyOtpRequest("abc", "12", null));
+    var result = validator.TestValidate(new VerifyOtpCommand("abc", "12", null));
 
     result.ShouldHaveValidationErrorFor(command => command.PhoneNumber);
     result.ShouldHaveValidationErrorFor(command => command.OtpCode);
@@ -58,7 +58,7 @@ public sealed class ValidatorTests
   {
     var validator = new CreatePostValidator();
 
-    var result = validator.TestValidate(new CreatePostRequest("", null));
+    var result = validator.TestValidate(new CreatePostCommand("", null));
 
     Assert.False(result.IsValid);
   }

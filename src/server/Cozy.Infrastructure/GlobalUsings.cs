@@ -1,0 +1,12 @@
+global using Cozy.Application.Abstractions;
+global using Cozy.Domain.Artists;
+global using Cozy.Domain.Feed;
+global using Cozy.Domain.Gigs;
+global using Cozy.Domain.Identity;
+global using Cozy.Domain.Marketplace;
+global using Cozy.Domain.Ticketing;
+global using Cozy.Domain.Venues;
+global using Microsoft.EntityFrameworkCore;
+global using Microsoft.EntityFrameworkCore.Metadata.Builders;
+global using Microsoft.Extensions.Configuration;
+global using Microsoft.Extensions.DependencyInjection;

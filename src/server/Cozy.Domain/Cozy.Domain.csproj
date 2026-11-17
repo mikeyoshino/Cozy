@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Cozy</RootNamespace>
+  </PropertyGroup>
+
+  <!-- Entities and invariants only: no references, no packages. -->
+
+</Project>

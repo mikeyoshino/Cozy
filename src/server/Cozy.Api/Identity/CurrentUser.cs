@@ -1,4 +1,4 @@
-namespace Cozy.Identity;
+namespace Cozy.Api.Identity;
 
 using System.Security.Claims;
 

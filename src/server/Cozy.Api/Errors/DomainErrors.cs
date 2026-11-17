@@ -1,11 +1,7 @@
-namespace Cozy.Errors;
+namespace Cozy.Api.Errors;
 
-using Cozy.Features.Gigs;
-using Cozy.Features.Identity;
-using Cozy.Features.Marketplace;
-using Cozy.Features.Ticketing;
-using Cozy.Features.Venues;
-using Cozy.Kernel;
+using Cozy.Application.Abstractions;
+using Cozy.Domain.Common;
 
 /// <summary>
 /// Domain rules throw <see cref="DomainException"/> with a stable string code. This maps those

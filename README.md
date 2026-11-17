@@ -36,9 +36,11 @@ dotnet test Cozy.sln
 ## Layout
 
 ```
-src/server/Cozy.Contracts/Features/<Slice>/<UseCase>/   request + response + route + validator (shared with mobile)
-src/server/Cozy.Api/Features/<Slice>/<UseCase>/      entity + EF mapping + handler + endpoint
-src/server/Cozy.Api/Persistence/                     DbContext, naming convention
+src/server/Cozy.Api/Controllers/                     HTTP layer (thin controllers -> ISender)
+src/server/Cozy.Application/<Slice>/<UseCase>/       Command/Query + handler + validator
+src/server/Cozy.Application/Abstractions/            repository + unit-of-work ports
+src/server/Cozy.Domain/<Slice>/                      entities and invariants (no dependencies)
+src/server/Cozy.Infrastructure/Persistence/          DbContext, configurations, repositories
 ```
 
 Every endpoint answers with the same envelope:

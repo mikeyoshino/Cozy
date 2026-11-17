@@ -3,59 +3,77 @@ namespace Cozy.Architecture.Tests;
 using Xunit;
 
 /// <summary>
-/// Structural guards for the two-project layout: contracts are shared with the mobile apps, the
-/// implementation lives in the API project, and every use case has both halves.
+/// Guards for the four-project layout: each use case has a request, a handler and a controller
+/// action, and handlers stay callable outside HTTP.
 /// </summary>
 public sealed class StructureTests
 {
-  [Fact]
-  public void Every_handler_has_a_matching_contract_folder()
-  {
-    var serverFeatures = Path.Combine(RepositoryRoot.Path, "src", "server", "Cozy.Api", "Features");
-    var contractFeatures = Path.Combine(RepositoryRoot.Path, "src", "server", "Cozy.Contracts", "Features");
+  private static string Application => Path.Combine(RepositoryRoot.Path, "src", "server", "Cozy.Application");
+  private static string Api => Path.Combine(RepositoryRoot.Path, "src", "server", "Cozy.Api");
 
+  [Fact]
+  public void Every_handler_has_a_request_or_command_in_the_same_folder()
+  {
     var missing = Directory
-      .EnumerateFiles(serverFeatures, "*Handler.cs", SearchOption.AllDirectories)
-      .Select(handler => Path.GetRelativePath(serverFeatures, Path.GetDirectoryName(handler)!))
-      .Where(relativeUseCasePath => !Directory.Exists(Path.Combine(contractFeatures, relativeUseCasePath)))
+      .EnumerateFiles(Application, "*Handler.cs", SearchOption.AllDirectories)
+      .Where(handler =>
+      {
+        var folder = Path.GetDirectoryName(handler)!;
+        return !Directory.EnumerateFiles(folder, "*Command.cs").Any()
+               && !Directory.EnumerateFiles(folder, "*Query.cs").Any();
+      })
+      .Select(handler => Path.GetRelativePath(Application, handler))
       .ToList();
 
     Assert.True(
       missing.Count == 0,
-      "Use cases with a handler but no contract folder:" + Environment.NewLine + string.Join(Environment.NewLine, missing));
-  }
-
-  [Fact]
-  public void Every_use_case_has_exactly_one_endpoint()
-  {
-    var serverFeatures = Path.Combine(RepositoryRoot.Path, "src", "server", "Cozy.Api", "Features");
-
-    var duplicates = Directory
-      .EnumerateDirectories(serverFeatures, "*", SearchOption.AllDirectories)
-      .Where(directory => Directory.EnumerateFiles(directory, "*Handler.cs").Any())
-      .Where(directory => Directory.EnumerateFiles(directory, "*Endpoint.cs").Count() != 1)
-      .Select(directory => Path.GetRelativePath(serverFeatures, directory))
-      .ToList();
-
-    Assert.True(
-      duplicates.Count == 0,
-      "Use-case folders without exactly one endpoint:" + Environment.NewLine + string.Join(Environment.NewLine, duplicates));
+      "Handlers without a Command/Query beside them:" + Environment.NewLine + string.Join(Environment.NewLine, missing));
   }
 
   [Fact]
   public void Handlers_do_not_depend_on_http_types()
   {
-    var serverFeatures = Path.Combine(RepositoryRoot.Path, "src", "server", "Cozy.Api", "Features");
-
     var offenders = Directory
-      .EnumerateFiles(serverFeatures, "*Handler.cs", SearchOption.AllDirectories)
+      .EnumerateFiles(Application, "*Handler.cs", SearchOption.AllDirectories)
       .Where(file => File.ReadAllText(file).Contains("Microsoft.AspNetCore", StringComparison.Ordinal))
-      .Select(file => Path.GetRelativePath(RepositoryRoot.Path, file))
+      .Select(file => Path.GetRelativePath(Application, file))
       .ToList();
 
     Assert.True(
       offenders.Count == 0,
-      "Handlers must stay callable outside HTTP (no Microsoft.AspNetCore):" + Environment.NewLine + string.Join(Environment.NewLine, offenders));
+      "Handlers must stay callable outside HTTP:" + Environment.NewLine + string.Join(Environment.NewLine, offenders));
+  }
+
+  [Fact]
+  public void Controllers_are_thin()
+  {
+    var overweight = Directory
+      .EnumerateFiles(Path.Combine(Api, "Controllers"), "*Controller.cs")
+      .Where(file => File.ReadAllText(file).Contains("DbContext", StringComparison.Ordinal))
+      .Select(file => Path.GetFileName(file))
+      .ToList();
+
+    Assert.True(
+      overweight.Count == 0,
+      "Controllers must not touch persistence:" + Environment.NewLine + string.Join(Environment.NewLine, overweight));
+  }
+
+  [Fact]
+  public void Every_use_case_route_is_registered_by_a_controller()
+  {
+    var controllers = string.Concat(
+      Directory.EnumerateFiles(Path.Combine(Api, "Controllers"), "*Controller.cs").Select(File.ReadAllText));
+
+    var unregistered = Directory
+      .EnumerateFiles(Application, "*Command.cs", SearchOption.AllDirectories)
+      .Concat(Directory.EnumerateFiles(Application, "*Query.cs", SearchOption.AllDirectories))
+      .Select(file => Path.GetFileNameWithoutExtension(file))
+      .Where(name => !controllers.Contains(name, StringComparison.Ordinal))
+      .ToList();
+
+    Assert.True(
+      unregistered.Count == 0,
+      "Use cases with no controller action:" + Environment.NewLine + string.Join(Environment.NewLine, unregistered));
   }
 }
 

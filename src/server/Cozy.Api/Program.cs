@@ -1,7 +1,11 @@
 using System.Text;
-using Cozy;
-using Cozy.Identity;
-using Cozy.Seed;
+using Cozy.Api.Errors;
+using Cozy.Api.Identity;
+using Cozy.Application;
+using Cozy.Application.Abstractions;
+using Cozy.Domain.Identity;
+using Cozy.Infrastructure;
+using Cozy.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 
@@ -13,7 +17,11 @@ builder.Logging.ClearProviders();
 builder.Logging.AddSimpleConsole(options => options.SingleLine = true);
 
 builder.Services.AddHttpContextAccessor();
-builder.Services.AddServer(builder.Configuration);
+builder.Services.AddApplication();
+builder.Services.AddInfrastructure(builder.Configuration);
+builder.Services.AddScoped<ICurrentUser, CurrentUser>();
+builder.Services.AddSingleton<ITokenService, TokenService>();
+builder.Services.AddControllers();
 builder.Services.AddExceptionHandler<CozyExceptionHandler>();
 builder.Services.AddProblemDetails();
 builder.Services.AddOpenApi();
@@ -56,7 +64,7 @@ builder.Services
   });
 
 builder.Services.AddAuthorizationBuilder()
-  .AddPolicy("StoreOnly", policy => policy.RequireRole(nameof(Cozy.Features.Identity.UserRole.Store)));
+  .AddPolicy("StoreOnly", policy => policy.RequireRole(nameof(UserRole.Store)));
 
 var app = builder.Build();
 
@@ -67,10 +75,10 @@ app.UseAuthorization();
 if (app.Environment.IsDevelopment())
 {
   app.MapOpenApi();
-  await app.EnsureDatabaseAndSeedAsync();
+  await app.Services.EnsureDatabaseAndSeedAsync();
 }
 
-app.MapEndpoints();
+app.MapControllers();
 app.MapHealthChecks("/health/live");
 app.MapHealthChecks("/health/ready");
 
