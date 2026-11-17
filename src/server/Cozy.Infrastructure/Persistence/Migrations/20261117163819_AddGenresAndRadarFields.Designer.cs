@@ -10,10 +10,10 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
 #nullable disable
 
-namespace Cozy.Persistence.Migrations
+namespace Cozy.Infrastructure.Persistence.Migrations
 {
     [DbContext(typeof(CozyDbContext))]
-    [Migration("20261117161258_AddGenresAndRadarFields")]
+    [Migration("20261117163819_AddGenresAndRadarFields")]
     partial class AddGenresAndRadarFields
     {
         /// <inheritdoc />
