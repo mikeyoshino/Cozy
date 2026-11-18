@@ -24,6 +24,14 @@
     <Color x:Key="CozyChipLine">#E8E8EB</Color>
     <Color x:Key="CozyError">#B3261E</Color>
 
+    <!-- Floating radar chrome: glass capsules over the map + modal/sheet scrims -->
+    <Color x:Key="CozyGlass">#FAFFFFFF</Color>
+    <Color x:Key="CozyGlassLine">#ECECEF</Color>
+    <Color x:Key="CozyScrim">#000000</Color>
+    <Color x:Key="CozySheetScrim">#000000</Color>
+    <Color x:Key="CozySheetSurface">#FFFFFF</Color>
+    <Color x:Key="CozyMapStatus">#F4F3F1</Color>
+
     <!-- Keyless stylized map layer -->
     <Color x:Key="CozyMapBase">#F4F3F1</Color>
     <Color x:Key="CozyMapStreet">#FFFFFF</Color>

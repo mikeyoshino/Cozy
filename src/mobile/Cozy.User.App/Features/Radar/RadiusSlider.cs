@@ -21,6 +21,7 @@ public sealed class RadiusSlider : ContentView
   private double _minimum = 1;
   private double _maximum = 10;
   private double _value = 5;
+  private double _step;
   private double _dragStartValue;
 
   public RadiusSlider()
@@ -33,6 +34,11 @@ public sealed class RadiusSlider : ContentView
     var pan = new PanGestureRecognizer();
     pan.PanUpdated += OnPanUpdated;
     canvas.GestureRecognizers.Add(pan);
+
+    // Tapping the track jumps the thumb there; dragging keeps the continuous gesture.
+    var tap = new TapGestureRecognizer();
+    tap.Tapped += OnTapped;
+    canvas.GestureRecognizers.Add(tap);
 
     RefreshDrawable();
   }
@@ -59,12 +65,21 @@ public sealed class RadiusSlider : ContentView
     }
   }
 
+  /// <summary>
+  /// Optional snapping increment, e.g. 0.5 for the radius modal. Zero keeps the slider continuous.
+  /// </summary>
+  public double Step
+  {
+    get => _step;
+    set => _step = Math.Max(0, value);
+  }
+
   public double Value
   {
     get => _value;
     set
     {
-      var clamped = Math.Clamp(value, _minimum, _maximum);
+      var clamped = Math.Clamp(Snap(value), _minimum, _maximum);
 
       if (Math.Abs(clamped - _value) < 0.0005)
       {
@@ -105,6 +120,27 @@ public sealed class RadiusSlider : ContentView
         break;
     }
   }
+
+  private void OnTapped(object? sender, TappedEventArgs e)
+  {
+    if (sender is not GraphicsView canvas || e.GetPosition(canvas) is not { } point)
+    {
+      return;
+    }
+
+    var travel = Width - (SideInset * 2);
+
+    if (travel <= 0 || _maximum <= _minimum)
+    {
+      return;
+    }
+
+    var fraction = Math.Clamp((point.X - SideInset) / travel, 0, 1);
+    Value = _minimum + (fraction * (_maximum - _minimum));
+  }
+
+  private double Snap(double value) =>
+    _step <= 0 ? value : Math.Round(value / _step, MidpointRounding.AwayFromZero) * _step;
 
   private void RefreshDrawable()
   {

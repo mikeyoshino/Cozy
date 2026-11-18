@@ -25,8 +25,13 @@ public static class MauiProgram
       )
       .ConfigureFonts(fonts =>
       {
-        fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
-        fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
+        // Google Sans Flex (OFL 1.1), instantiated at static weights from the Google Fonts repo:
+        // https://github.com/google/fonts/tree/main/ofl/googlesansflex — see docs/04-mobile-setup.md.
+        // Three aliases so bold headings use the real Bold cut instead of a synthesised one; Thai glyphs
+        // are absent from Google Sans on purpose and fall back to the Android system Thai font.
+        fonts.AddFont("GoogleSans-Regular.ttf", "GoogleSans");
+        fonts.AddFont("GoogleSans-Medium.ttf", "GoogleSansMedium");
+        fonts.AddFont("GoogleSans-Bold.ttf", "GoogleSansBold");
 
         // Line icon set used by the tab bar and every icon button (see Resources/Styles/CozyIcons.xaml).
         fonts.AddFont("MaterialIconsOutlined-Regular.otf", "MaterialIcons");

@@ -29,6 +29,13 @@ else foreach (var post in result.Data!.Posts) { ... }
 - `SecureAuthStore` เก็บ token ใน `SecureStorage` (มี `InMemoryAuthStore` สำหรับ test)
 - DI: `builder.Services.AddCozyMobile(o => o.BaseUrl = "http://10.0.2.2:5080");`
 
+## ฟอนต์
+
+UI ทั้งแอปใช้ **Google Sans** (`Google Sans Flex`, SIL OFL 1.1) — สร้าง static weight Regular/Medium/Bold
+จาก variable font ใน [google/fonts/ofl/googlesansflex](https://github.com/google/fonts/tree/main/ofl/googlesansflex)
+แล้ว register ใน `MauiProgram.ConfigureFonts` (`GoogleSans` / `GoogleSansMedium` / `GoogleSansBold`) และตั้งเป็นค่าเริ่มต้นใน `Resources/Styles/CozyStyles.xaml`
+Google Sans ไม่มี glyph ไทย (เจตนา) ข้อความไทยจึงใช้ Android system fallback (Noto Sans Thai) โดยอัตโนมัติ — ตรวจบน emulator แล้วอ่านได้ปกติ
+
 ## หน้าที่ผูกข้อมูลแล้ว
 
 | หน้า | เรียกใช้อะไร | หมายเหตุ |
