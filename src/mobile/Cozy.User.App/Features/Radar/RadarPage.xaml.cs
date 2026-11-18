@@ -1,5 +1,6 @@
 namespace Cozy.User.App.Features.Radar;
 
+using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Globalization;
@@ -15,12 +16,13 @@ using MapMarker = MPowerKit.GoogleMaps.Pin;
 
 /// <summary>
 /// Radar screen: renders the view model state on a native Google map (artist pins + radius circle)
-/// and hosts the genre/radius filters, the event bottom sheet and the event detail overlay.
+/// when a Maps API key is configured, and on the designed <see cref="FallbackMapView"/> when it is not.
+/// Hosts the radius input, genre chips, the event bottom sheet and the event detail sheet.
 /// </summary>
 /// <remarks>
-/// All map work is deferred until the native map reports <c>NativeMapReady</c>: the view model attaches
-/// itself from the constructor, long before the platform map view exists, so the current center, radius,
-/// pins and selection are stored and replayed once the map is ready.
+/// The page is still the view model's <see cref="IMapSurface"/>: every map operation is applied to the
+/// native map and mirrored to the fallback layer, and a pin tap on either surface raises
+/// <see cref="PinSelected"/> so the view model's selection pipeline is shared.
 /// </remarks>
 public partial class RadarPage : ContentPage, IMapSurface
 {
@@ -31,11 +33,24 @@ public partial class RadarPage : ContentPage, IMapSurface
 
   private const double RadiusCircleStrokeThickness = 2;
 
+  /// <summary>How long to wait for the native map before showing the designed layer instead.</summary>
+  private const int NativeMapFallbackDelayMilliseconds = 4000;
+
+  /// <summary>Share of the map area the event sheet covers; roughly 42% of the page in the mock.</summary>
+  private const double SheetShareOfMapArea = 0.526;
+
+  /// <summary>Handle (13) + "??????????????????" row (44) inside the event sheet.</summary>
+  private const double SheetHeaderHeight = 57;
+
   private readonly RadarViewModel _viewModel;
 
   private readonly MapCircle _radiusCircle;
 
   private readonly Dictionary<Guid, MapMarker> _markers = new();
+
+  private readonly ObservableCollection<RadarEventRow> _rows = [];
+
+  private readonly bool _hasMapApiKey = MapApiKey.IsConfigured();
 
   private Point _center = new(RadarDefaults.Thonglor.Latitude, RadarDefaults.Thonglor.Longitude);
 
@@ -45,6 +60,8 @@ public partial class RadarPage : ContentPage, IMapSurface
 
   private bool _isTrackingViewModel;
 
+  private bool _isSyncingSlider;
+
   private Guid? _selectedEventId;
 
   public RadarPage()
@@ -53,6 +70,13 @@ public partial class RadarPage : ContentPage, IMapSurface
 
     _viewModel = ServiceHelper.Get<RadarViewModel>();
     BindingContext = _viewModel;
+
+    EventList.ItemsSource = _rows;
+
+    RadiusSlider.Minimum = RadarDefaults.MinRadiusKm;
+    RadiusSlider.Maximum = RadarDefaults.MaxRadiusKm;
+    RadiusSlider.Value = _viewModel.RadiusKm;
+    RadiusSlider.ValueChanged += OnRadiusSliderValueChanged;
 
     _radiusCircle = new MapCircle
     {
@@ -68,8 +92,53 @@ public partial class RadarPage : ContentPage, IMapSurface
     MapView.NativeMapReady += OnNativeMapReady;
     MapView.PinClick += OnPinClicked;
 
+    FallbackMap.PinTapped += OnFallbackPinTapped;
+    FallbackMap.SetCenter(_center.X, _center.Y);
+    FallbackMap.SetRadius(_radiusKm);
+    FallbackMap.SetSampleLocation(_viewModel.IsSampleLocation);
+
+    if (_hasMapApiKey)
+    {
+      // A real key is configured: keep the native map and only fall back if it is slower than the delay.
+      FallbackMap.IsVisible = false;
+      _ = ShowFallbackWhenMapIsSlowAsync();
+    }
+    else
+    {
+      // No key: the native map would be an empty beige box, so show the designed layer right away.
+      MapView.IsVisible = false;
+      FallbackMap.IsVisible = true;
+    }
+
     _viewModel.AttachMap(this);
     UpdateListSummary();
+
+    MapArea.SizeChanged += OnMapAreaSizeChanged;
+  }
+
+  private void OnMapAreaSizeChanged(object? sender, EventArgs e)
+  {
+    var height = MapArea.Height;
+
+    if (height <= 0)
+    {
+      return;
+    }
+
+    var sheetHeight = Math.Round(height * SheetShareOfMapArea);
+    var mapHeight = height - sheetHeight;
+
+    if (Math.Abs(MapArea.RowDefinitions[0].Height.Value - mapHeight) < 0.5)
+    {
+      return;
+    }
+
+    MapArea.RowDefinitions[0].Height = new GridLength(mapHeight, GridUnitType.Absolute);
+    MapArea.RowDefinitions[1].Height = new GridLength(sheetHeight, GridUnitType.Absolute);
+
+    // The sheet is a fixed-height slice: the list must be told its exact height or the border would
+    // measure it unconstrained and draw the extra rows over the page below the sheet.
+    EventList.HeightRequest = Math.Max(96, sheetHeight - SheetHeaderHeight);
   }
 
   public event EventHandler<Guid>? PinSelected;
@@ -78,6 +147,7 @@ public partial class RadarPage : ContentPage, IMapSurface
   {
     _center = new Point(latitude, longitude);
     _radiusCircle.Center = _center;
+    FallbackMap.SetCenter(latitude, longitude);
     ApplyCameraIfReady();
   }
 
@@ -85,6 +155,7 @@ public partial class RadarPage : ContentPage, IMapSurface
   {
     _radiusKm = radiusKm;
     _radiusCircle.Radius = radiusKm * MetresPerKilometre;
+    FallbackMap.SetRadius(radiusKm);
     ApplyCameraIfReady();
   }
 
@@ -121,11 +192,14 @@ public partial class RadarPage : ContentPage, IMapSurface
     }
 
     MapView.Pins = markers;
+
+    RebuildDisplayState();
   }
 
   public void SelectPin(Guid? eventId)
   {
     _selectedEventId = eventId;
+    FallbackMap.SetSelected(eventId);
 
     if (!_isMapReady)
     {
@@ -143,6 +217,7 @@ public partial class RadarPage : ContentPage, IMapSurface
     {
       _viewModel.PropertyChanged += OnViewModelPropertyChanged;
       _viewModel.Events.CollectionChanged += OnEventsCollectionChanged;
+      _viewModel.Genres.CollectionChanged += OnGenresCollectionChanged;
       _isTrackingViewModel = true;
     }
 
@@ -150,7 +225,10 @@ public partial class RadarPage : ContentPage, IMapSurface
     // computed with a busy view model and the empty state does not flash on a cold start.
     var loading = _viewModel.OnAppearingAsync();
     UpdateListSummary();
+    SyncDetailChrome();
     await loading;
+
+    RefreshChipStyles();
   }
 
   protected override void OnDisappearing()
@@ -159,6 +237,7 @@ public partial class RadarPage : ContentPage, IMapSurface
     {
       _viewModel.PropertyChanged -= OnViewModelPropertyChanged;
       _viewModel.Events.CollectionChanged -= OnEventsCollectionChanged;
+      _viewModel.Genres.CollectionChanged -= OnGenresCollectionChanged;
       _isTrackingViewModel = false;
     }
 
@@ -167,7 +246,15 @@ public partial class RadarPage : ContentPage, IMapSurface
 
   private void OnNativeMapReady()
   {
+    if (!_hasMapApiKey)
+    {
+      // The blank native map is deliberately hidden; keep the designed layer in charge of the visuals.
+      return;
+    }
+
     _isMapReady = true;
+    MapView.IsVisible = true;
+    FallbackMap.IsVisible = false;
 
     if (_selectedEventId is { } id && _markers.TryGetValue(id, out var marker))
     {
@@ -185,60 +272,170 @@ public partial class RadarPage : ContentPage, IMapSurface
     }
   }
 
-  private async void OnRadiusChanged(object? sender, ValueChangedEventArgs e)
+  private void OnFallbackPinTapped(object? sender, Guid eventId) => PinSelected?.Invoke(this, eventId);
+
+  private async Task ShowFallbackWhenMapIsSlowAsync()
   {
-    // The OneWay RadiusKm binding echoes the view model value back into the slider; only a value that
-    // differs from the view model is a user drag and should reach the API (which also debounces).
-    if (Math.Abs(e.NewValue - _viewModel.RadiusKm) < 0.001)
+    await Task.Delay(NativeMapFallbackDelayMilliseconds);
+
+    if (!_isMapReady)
+    {
+      MapView.IsVisible = false;
+      FallbackMap.IsVisible = true;
+    }
+  }
+
+  private void OnLocateClicked(object? sender, EventArgs e) => _viewModel.LocateCommand.Execute(null);
+
+  private async void OnRadiusSliderValueChanged(object? sender, double value)
+  {
+    if (_isSyncingSlider || Math.Abs(value - _viewModel.RadiusKm) < 0.001)
     {
       return;
     }
 
-    await _viewModel.SetRadiusAsync(e.NewValue);
+    await _viewModel.SetRadiusAsync(value);
   }
 
-  private async void OnGenreSelectionChanged(object? sender, SelectionChangedEventArgs e)
+  private async void OnGenreChipClicked(object? sender, EventArgs e)
   {
-    if (e.CurrentSelection.FirstOrDefault() is not GenreDto genre)
+    if (sender is Button { CommandParameter: GenreDto genre })
     {
-      // Empty selection: raised when the "ทั้งหมด" button clears the chips, which handles the reset.
-      return;
+      await _viewModel.SelectGenreAsync(genre);
     }
-
-    await _viewModel.SelectGenreAsync(genre);
   }
 
-  private async void OnAllGenresClicked(object? sender, EventArgs e)
-  {
-    GenreChips.SelectedItem = null;
-    await _viewModel.SelectGenreAsync(null);
-  }
+  private async void OnAllGenresClicked(object? sender, EventArgs e) => await _viewModel.SelectGenreAsync(null);
+
+  private void OnFilterClicked(object? sender, EventArgs e) =>
+    GenreChipsScroll.IsVisible = !GenreChipsScroll.IsVisible;
 
   private async void OnEventSelectionChanged(object? sender, SelectionChangedEventArgs e)
   {
-    if (e.CurrentSelection.FirstOrDefault() is not RadarEvent radarEvent)
+    if (e.CurrentSelection.FirstOrDefault() is not RadarEventRow row)
     {
       return;
     }
 
-    await _viewModel.SelectEventAsync(radarEvent);
+    await _viewModel.SelectEventAsync(row.Event);
 
     // Let the same row open the detail again after it was closed; this raises another SelectionChanged
     // with an empty selection, which the guard above ignores.
     EventList.SelectedItem = null;
   }
 
-  private async void OnCloseDetailClicked(object? sender, EventArgs e) =>
-    await _viewModel.SelectEventAsync(null);
+  private async void OnCloseDetailClicked(object? sender, EventArgs e) => await _viewModel.SelectEventAsync(null);
 
-  private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e) => UpdateListSummary();
+  private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
+  {
+    switch (e.PropertyName)
+    {
+      case nameof(RadarViewModel.RadiusKm):
+        SyncSliderValue();
+        break;
+      case nameof(RadarViewModel.IsSampleLocation):
+        FallbackMap.SetSampleLocation(_viewModel.IsSampleLocation);
+        break;
+      case nameof(RadarViewModel.SelectedEvent):
+        FallbackMap.SetSelected(_viewModel.SelectedEvent?.Id);
+        SyncDetailChrome();
+        break;
+      case nameof(RadarViewModel.SelectedGenre):
+        RefreshChipStyles();
+        break;
+    }
+
+    UpdateListSummary();
+  }
 
   private void OnEventsCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e) => UpdateListSummary();
 
-  private void UpdateListSummary()
+  private void OnGenresCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e) => RefreshChipStyles();
+
+  private void UpdateListSummary() => EventCountLabel.Text = $"{_viewModel.Events.Count} งาน";
+
+  /// <summary>
+  /// The detail sheet is a full-screen modal in the mock, so the Shell tab bar is hidden while it is
+  /// open and restored when it closes.
+  /// </summary>
+  private void SyncDetailChrome() =>
+    Shell.SetTabBarIsVisible(this, _viewModel.SelectedEvent is null);
+
+  /// <summary>Rebuilds the sheet rows and the fallback photo pins from the current radar results.</summary>
+  private void RebuildDisplayState()
   {
-    EventCountLabel.Text = $"{_viewModel.Events.Count} งาน";
-    EmptyStateView.IsVisible = _viewModel.Events.Count == 0 && !_viewModel.IsBusy && !_viewModel.HasError;
+    _rows.Clear();
+
+    foreach (var radarEvent in _viewModel.Events)
+    {
+      _rows.Add(new RadarEventRow(radarEvent, ResolveGenreName(radarEvent)));
+    }
+
+    FallbackMap.SetPins(_viewModel.Events
+      .Select(radarEvent => new FallbackMapPin(
+        radarEvent.Id,
+        radarEvent.ArtistName,
+        radarEvent.VenueName,
+        FormatPinMeta(radarEvent),
+        radarEvent.ArtistImageUrl,
+        radarEvent.Latitude,
+        radarEvent.Longitude))
+      .ToArray());
+
+    FallbackMap.SetSelected(_viewModel.SelectedEvent?.Id);
+    UpdateListSummary();
+  }
+
+  private string? ResolveGenreName(RadarEvent radarEvent) =>
+    radarEvent.GenreIds
+      .Select(genreId => _viewModel.Genres.FirstOrDefault(genre => genre.Id == genreId)?.Name)
+      .FirstOrDefault(name => name is not null);
+
+  private static string FormatPinMeta(RadarEvent radarEvent) =>
+    $"{radarEvent.StartsAt.ToString("HH:mm", CultureInfo.InvariantCulture)} · "
+    + (radarEvent.PriceFrom is decimal price ? $"฿{price:0}" : "เข้าฟรี");
+
+  private void SyncSliderValue()
+  {
+    if (Math.Abs(RadiusSlider.Value - _viewModel.RadiusKm) < 0.001)
+    {
+      return;
+    }
+
+    _isSyncingSlider = true;
+
+    try
+    {
+      RadiusSlider.Value = _viewModel.RadiusKm;
+    }
+    finally
+    {
+      _isSyncingSlider = false;
+    }
+  }
+
+  private void RefreshChipStyles()
+  {
+    var selected = _viewModel.SelectedGenre;
+    ApplyChipStyle(AllGenresChip, selected is null);
+
+    foreach (var child in GenreChipLayout.Children)
+    {
+      if (child is Button button && button.BindingContext is GenreDto genre)
+      {
+        ApplyChipStyle(button, selected is not null && genre.Id == selected.Id);
+      }
+    }
+  }
+
+  private static void ApplyChipStyle(Button button, bool isSelected)
+  {
+    var key = isSelected ? "ChipButtonSelected" : "ChipButton";
+
+    if (Application.Current?.Resources.TryGetValue(key, out var style) == true && style is Style chipStyle)
+    {
+      button.Style = chipStyle;
+    }
   }
 
   private void ApplyCameraIfReady()
@@ -251,6 +448,37 @@ public partial class RadarPage : ContentPage, IMapSurface
     MapView.MoveCamera(
       CameraUpdateFactory.FromCenterAndRadius(_center, _radiusKm * MetresPerKilometre * CameraFitMargin));
   }
+}
+
+/// <summary>One bottom-sheet row: a radar event with the display strings the mock's row needs.</summary>
+public sealed class RadarEventRow
+{
+  private readonly string? _genreName;
+
+  public RadarEventRow(RadarEvent radarEvent, string? genreName)
+  {
+    Event = radarEvent;
+    _genreName = genreName;
+  }
+
+  public RadarEvent Event { get; }
+
+  public string ArtistName => Event.ArtistName;
+
+  public string? ArtistImageUrl => Event.ArtistImageUrl;
+
+  public string VenueLine => string.IsNullOrWhiteSpace(Event.VenueArea)
+    ? Event.VenueName
+    : $"{Event.VenueName} · {Event.VenueArea}";
+
+  /// <summary>"21:00 น." — the sheet row's third line; the genre follows in secondary ink.</summary>
+  public string TimeText => $"{Event.StartsAt.ToString("HH:mm", CultureInfo.InvariantCulture)} น.";
+
+  public string GenreText => string.IsNullOrWhiteSpace(_genreName) ? string.Empty : $" · {_genreName}";
+
+  public string PriceText => Event.PriceFrom is decimal price ? $"฿{price:0}" : "เข้าฟรี";
+
+  public string DistanceText => $"{Event.DistanceKm:0.0} กม.";
 }
 
 /// <summary>Joins a venue's area onto its name for the "ร้าน · ย่าน" line.</summary>
@@ -272,6 +500,16 @@ public sealed class NotNullConverter : IValueConverter
     throw new NotSupportedException();
 }
 
+/// <summary>True when a bound list has at least one item; hides the empty "ตารางร้าน" block.</summary>
+public sealed class NotEmptyConverter : IValueConverter
+{
+  public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+    value is System.Collections.IEnumerable items && items.Cast<object>().Any();
+
+  public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+    throw new NotSupportedException();
+}
+
 /// <summary>Formats a nullable starting price as a baht amount, or "เข้าฟรี" when there is none.</summary>
 public sealed class PriceTextConverter : IValueConverter
 {
@@ -286,7 +524,22 @@ public sealed class PriceTextConverter : IValueConverter
 public sealed class LocationTextConverter : IValueConverter
 {
   public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
-    value is true ? "ตำแหน่งตัวอย่าง · ทองหล่อ" : "ตำแหน่งของคุณ";
+    value is true ? "ทองหล่อ, กรุงเทพฯ" : "ตำแหน่งของคุณ";
+
+  public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+    throw new NotSupportedException();
+}
+
+/// <summary>
+/// The detail sheet's date line, always in Thai: "พ. 18 พ.ย. · 20:00 น." — the app may run on a device
+/// whose culture is not Thai, so the format is forced rather than following the current culture.
+/// </summary>
+public sealed class ThaiScheduleTextConverter : IValueConverter
+{
+  private static readonly CultureInfo ThaiCulture = CultureInfo.GetCultureInfo("th-TH");
+
+  public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+    value is DateTime startsAt ? startsAt.ToString("ddd d MMM", ThaiCulture) + $" · {startsAt.Hour:00}:{startsAt.Minute:00} น." : string.Empty;
 
   public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
     throw new NotSupportedException();

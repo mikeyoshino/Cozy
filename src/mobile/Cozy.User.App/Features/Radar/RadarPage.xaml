@@ -3,312 +3,325 @@
     x:Class="Cozy.User.App.Features.Radar.RadarPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    xmlns:contracts="clr-namespace:Cozy.Contracts.Features.Radar.SearchRadar;assembly=Cozy.Contracts"
     xmlns:genres="clr-namespace:Cozy.Contracts.Features.Genres.GetGenres;assembly=Cozy.Contracts"
     xmlns:gig="clr-namespace:Cozy.Contracts.Features.Gigs.GetVenueSchedule;assembly=Cozy.Contracts"
     xmlns:gm="clr-namespace:MPowerKit.GoogleMaps;assembly=MPowerKit.GoogleMaps"
     xmlns:radar="clr-namespace:Cozy.User.App.Features.Radar"
     xmlns:vm="clr-namespace:Cozy.Mobile.Core.Radar;assembly=Cozy.Mobile.Core"
     x:DataType="vm:RadarViewModel"
-    Title="Radar">
+    Shell.NavBarIsVisible="False"
+    Title="เรดาร์">
 
     <ContentPage.Resources>
         <radar:LocationTextConverter x:Key="LocationText" />
+        <radar:NotEmptyConverter x:Key="NotEmpty" />
         <radar:NotNullConverter x:Key="NotNull" />
         <radar:PriceTextConverter x:Key="PriceText" />
+        <radar:ThaiScheduleTextConverter x:Key="ThaiSchedule" />
         <radar:VenueSuffixConverter x:Key="VenueSuffix" />
     </ContentPage.Resources>
 
-    <Grid RowDefinitions="Auto,Auto,Auto,*" BackgroundColor="White">
+    <Grid RowDefinitions="Auto,Auto,Auto,*" BackgroundColor="{StaticResource CozyWhite}">
 
-        <!--  Header  -->
+        <!--  Header: bold Thai title + circular filter button  -->
         <Grid
             Grid.Row="0"
-            Padding="20,12,12,2"
+            Padding="22,14,16,0"
             ColumnDefinitions="*,Auto">
             <Label
+                Style="{StaticResource PageTitle}"
                 Text="เรดาร์"
-                FontSize="30"
-                FontAttributes="Bold"
-                TextColor="#161616"
                 VerticalOptions="Center" />
             <Button
                 Grid.Column="1"
-                HeightRequest="36"
-                Padding="14,0"
-                BackgroundColor="#F5F5F7"
-                CornerRadius="18"
-                FontSize="12"
-                Text="ตำแหน่งฉัน"
-                TextColor="#161616"
-                VerticalOptions="Center"
-                Command="{Binding LocateCommand}" />
+                Clicked="OnFilterClicked"
+                Style="{StaticResource IconButton}"
+                Text="{StaticResource IconTune}"
+                VerticalOptions="Center" />
         </Grid>
 
-        <!--  Location + radius  -->
-        <VerticalStackLayout Grid.Row="1" Padding="20,6,20,0" Spacing="2">
+        <!--  Sample/real location + radius, then the thin radius slider  -->
+        <VerticalStackLayout
+            Grid.Row="1"
+            Padding="22,8,22,0"
+            Spacing="2">
             <Grid ColumnDefinitions="*,Auto">
-                <Label
-                    FontSize="12"
-                    TextColor="#737378"
-                    Text="{Binding IsSampleLocation, Converter={StaticResource LocationText}}" />
+                <HorizontalStackLayout Spacing="5" VerticalOptions="Center">
+                    <Label
+                        FontFamily="MaterialIcons"
+                        FontSize="15"
+                        Text="{StaticResource IconPin}"
+                        TextColor="{StaticResource CozySubDeep}"
+                        VerticalOptions="Center" />
+                    <Label
+                        Style="{StaticResource Caption}"
+                        Text="{Binding IsSampleLocation, Converter={StaticResource LocationText}}"
+                        VerticalOptions="Center" />
+                </HorizontalStackLayout>
                 <Label
                     Grid.Column="1"
-                    FontSize="12"
-                    TextColor="#737378"
-                    Text="{Binding RadiusKm, StringFormat='รัศมี {0:0} กม.'}" />
+                    Style="{StaticResource Caption}"
+                    Text="{Binding RadiusKm, StringFormat='รัศมี {0:0.0} กม.'}"
+                    TextColor="{StaticResource CozyInk}"
+                    VerticalOptions="Center" />
             </Grid>
-            <Slider
-                x:Name="RadiusSlider"
-                Minimum="1"
-                Maximum="10"
-                MinimumTrackColor="#161616"
-                MaximumTrackColor="#D9D9DE"
-                ThumbColor="#161616"
-                Value="{Binding RadiusKm, Mode=OneWay}"
-                ValueChanged="OnRadiusChanged" />
+            <radar:RadiusSlider x:Name="RadiusSlider" Margin="0,6,0,0" />
         </VerticalStackLayout>
 
-        <!--  Genre chips  -->
-        <Grid
+        <!--  Genre chips, toggled by the header's filter button  -->
+        <ScrollView
+            x:Name="GenreChipsScroll"
             Grid.Row="2"
-            Padding="16,2,0,8"
-            ColumnDefinitions="Auto,*"
-            ColumnSpacing="8">
-            <Button
-                x:Name="AllGenresButton"
-                HeightRequest="36"
-                Padding="14,0"
-                BackgroundColor="White"
-                BorderColor="#E8E8EB"
-                BorderWidth="1"
-                CornerRadius="18"
-                FontSize="12"
-                Text="ทั้งหมด"
-                TextColor="#202024"
-                VerticalOptions="Center"
-                Clicked="OnAllGenresClicked" />
-            <CollectionView
-                x:Name="GenreChips"
-                Grid.Column="1"
-                HeightRequest="38"
-                BackgroundColor="Transparent"
-                HorizontalScrollBarVisibility="Never"
-                ItemsSource="{Binding Genres}"
-                SelectionMode="Single"
-                SelectionChanged="OnGenreSelectionChanged">
-                <CollectionView.ItemsLayout>
-                    <LinearItemsLayout Orientation="Horizontal" ItemSpacing="8" />
-                </CollectionView.ItemsLayout>
-                <CollectionView.ItemTemplate>
-                    <DataTemplate x:DataType="genres:GenreDto">
-                        <Border
-                            Padding="14,8"
-                            BackgroundColor="White"
-                            Stroke="#E8E8EB"
-                            StrokeShape="RoundRectangle 18"
-                            StrokeThickness="1">
-                            <VisualStateManager.VisualStateGroups>
-                                <VisualStateGroupList>
-                                    <VisualStateGroup Name="CommonStates">
-                                        <VisualState Name="Normal" />
-                                        <VisualState Name="Selected">
-                                            <VisualState.Setters>
-                                                <Setter Property="BackgroundColor" Value="#F0F0F2" />
-                                                <Setter Property="Stroke" Value="#202024" />
-                                            </VisualState.Setters>
-                                        </VisualState>
-                                    </VisualStateGroup>
-                                </VisualStateGroupList>
-                            </VisualStateManager.VisualStateGroups>
-                            <Label
-                                FontSize="12"
-                                TextColor="#202024"
+            HorizontalScrollBarVisibility="Never"
+            Orientation="Horizontal"
+            Padding="22,8,22,6">
+            <HorizontalStackLayout Spacing="8">
+                <Button
+                    x:Name="AllGenresChip"
+                    Clicked="OnAllGenresClicked"
+                    Style="{StaticResource ChipButtonSelected}"
+                    Text="ทั้งหมด" />
+                <HorizontalStackLayout
+                    x:Name="GenreChipLayout"
+                    Spacing="8"
+                    BindableLayout.ItemsSource="{Binding Genres}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="genres:GenreDto">
+                            <Button
+                                Clicked="OnGenreChipClicked"
+                                CommandParameter="{Binding .}"
+                                Style="{StaticResource ChipButton}"
                                 Text="{Binding Name}" />
-                        </Border>
-                    </DataTemplate>
-                </CollectionView.ItemTemplate>
-            </CollectionView>
-        </Grid>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </HorizontalStackLayout>
+            </HorizontalStackLayout>
+        </ScrollView>
 
-        <!--  Map + overlays + bottom sheet  -->
-        <Grid Grid.Row="3">
+        <!--
+            Map area: the map layer fills the whole row while the event sheet takes its bottom share,
+            so the sheet's rounded corners reveal the map behind them exactly like the mock.
+            The row heights are set from the measured area in code so the sheet can never stretch over
+            the map (a star row alone would grow to its list content and swallow the map).
+        -->
+        <Grid
+            x:Name="MapArea"
+            Grid.Row="3"
+            RowDefinitions="*,*">
 
-            <gm:GoogleMap
-                x:Name="MapView"
-                CompassEnabled="False"
-                MapToolbarEnabled="False"
-                Padding="0,0,0,300"
-                ZoomControlsEnabled="False" />
+            <!--  Map layer: native map when a key exists, stylized keyless layer otherwise  -->
+            <Grid Grid.RowSpan="2">
+                <gm:GoogleMap
+                    x:Name="MapView"
+                    CompassEnabled="False"
+                    MapToolbarEnabled="False"
+                    ZoomControlsEnabled="False" />
+                <radar:FallbackMapView x:Name="FallbackMap" IsVisible="False" />
+            </Grid>
 
-            <!--  Loading / error / empty states  -->
-            <ActivityIndicator
-                Margin="0,48,0,0"
-                HorizontalOptions="Center"
-                IsRunning="{Binding IsBusy}"
-                IsVisible="{Binding IsBusy}"
-                VerticalOptions="Start"
-                Color="#161616" />
+            <!--  Overlays sit on the visible part of the map, above the sheet  -->
+            <Grid Grid.Row="0">
 
+                <!--  Honest caption while the centre is the Thonglor sample point  -->
+                <Border
+                    Margin="14,12,0,0"
+                    Padding="10,6"
+                    BackgroundColor="{StaticResource CozyWhite}"
+                    HorizontalOptions="Start"
+                    IsVisible="{Binding IsSampleLocation}"
+                    Stroke="{StaticResource CozyLine}"
+                    StrokeShape="RoundRectangle 14"
+                    StrokeThickness="1"
+                    VerticalOptions="Start">
+                    <HorizontalStackLayout Spacing="5">
+                        <Label
+                            FontFamily="MaterialIcons"
+                            FontSize="14"
+                            Text="{StaticResource IconLocationOn}"
+                            TextColor="{StaticResource CozySubDeep}"
+                            VerticalOptions="Center" />
+                        <Label
+                            Style="{StaticResource Tiny}"
+                            Text="ตำแหน่งตัวอย่าง · ทองหล่อ"
+                            VerticalOptions="Center" />
+                    </HorizontalStackLayout>
+                </Border>
+
+                <!--  Loading  -->
+                <Border
+                    Padding="14,10"
+                    BackgroundColor="{StaticResource CozyWhite}"
+                    HorizontalOptions="Center"
+                    IsVisible="{Binding IsBusy}"
+                    Stroke="{StaticResource CozyLine}"
+                    StrokeShape="RoundRectangle 20"
+                    StrokeThickness="1"
+                    VerticalOptions="Center">
+                    <HorizontalStackLayout Spacing="8">
+                        <ActivityIndicator
+                            HeightRequest="16"
+                            IsRunning="{Binding IsBusy}"
+                            WidthRequest="16" />
+                        <Label
+                            Style="{StaticResource Tiny}"
+                            Text="กำลังค้นหา…"
+                            VerticalOptions="Center" />
+                    </HorizontalStackLayout>
+                </Border>
+
+                <!--  Error: ink banner on a soft surface with a black retry pill  -->
+                <Border
+                    Margin="16,12"
+                    Padding="14"
+                    BackgroundColor="{StaticResource CozySoft}"
+                    IsVisible="{Binding HasError}"
+                    StrokeShape="RoundRectangle 16"
+                    StrokeThickness="0"
+                    VerticalOptions="Start">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                        <VerticalStackLayout Spacing="2" VerticalOptions="Center">
+                            <Label
+                                FontAttributes="Bold"
+                                FontSize="13"
+                                Text="โหลดเรดาร์ไม่สำเร็จ" />
+                            <Label
+                                LineBreakMode="TailTruncation"
+                                MaxLines="2"
+                                Style="{StaticResource Tiny}"
+                                Text="{Binding Error}" />
+                        </VerticalStackLayout>
+                        <Button
+                            Grid.Column="1"
+                            Command="{Binding RefreshCommand}"
+                            CornerRadius="16"
+                            FontSize="12"
+                            HeightRequest="32"
+                            Padding="14,0"
+                            Style="{StaticResource PrimaryButton}"
+                            Text="ลองใหม่"
+                            VerticalOptions="Center" />
+                    </Grid>
+                </Border>
+
+                <!--  Locate FAB  -->
+                <Button
+                    Margin="0,0,16,16"
+                    BackgroundColor="{StaticResource CozyWhite}"
+                    BorderColor="{StaticResource CozyLine}"
+                    BorderWidth="1"
+                    Clicked="OnLocateClicked"
+                    CornerRadius="23"
+                    FontSize="21"
+                    HeightRequest="46"
+                    HorizontalOptions="End"
+                    Style="{StaticResource IconButton}"
+                    Text="{StaticResource IconLocate}"
+                    VerticalOptions="End"
+                    WidthRequest="46" />
+            </Grid>
+
+            <!--  Bottom sheet: events inside the radius  -->
             <Border
-                Margin="24,36,24,0"
-                Padding="20"
-                BackgroundColor="White"
-                HorizontalOptions="Fill"
-                IsVisible="{Binding HasError}"
-                Stroke="#E8E8EB"
-                StrokeShape="RoundRectangle 16"
-                StrokeThickness="1"
-                VerticalOptions="Start">
-                <VerticalStackLayout Spacing="10">
-                    <Label
-                        FontSize="14"
-                        FontAttributes="Bold"
-                        HorizontalTextAlignment="Center"
-                        Text="โหลดเรดาร์ไม่สำเร็จ"
-                        TextColor="#161616" />
-                    <Label
-                        FontSize="12"
-                        HorizontalTextAlignment="Center"
-                        Text="{Binding Error}"
-                        TextColor="#737378" />
-                    <Button
-                        HeightRequest="40"
-                        BackgroundColor="#161616"
-                        CornerRadius="12"
-                        FontSize="13"
-                        Text="ลองใหม่"
-                        TextColor="White"
-                        Command="{Binding RefreshCommand}" />
-                </VerticalStackLayout>
-            </Border>
-
-            <Border
-                x:Name="EmptyStateView"
-                Margin="32,48,32,0"
-                Padding="20"
-                BackgroundColor="#F5F5F7"
-                HorizontalOptions="Fill"
-                IsVisible="False"
-                StrokeShape="RoundRectangle 16"
-                StrokeThickness="0"
-                VerticalOptions="Start">
-                <Label
-                    FontSize="13"
-                    HorizontalTextAlignment="Center"
-                    Text="ไม่มีอีเวนต์ในรัศมีนี้ ลองขยายรัศมี"
-                    TextColor="#737378" />
-            </Border>
-
-            <!--  Bottom sheet: events in the radius  -->
-            <Border
-                Padding="0,8,0,0"
-                BackgroundColor="White"
-                HeightRequest="300"
-                StrokeShape="RoundRectangle 24,24,0,0"
-                StrokeThickness="0"
-                VerticalOptions="End">
+                x:Name="EventSheet"
+                Grid.Row="1"
+                Style="{StaticResource Sheet}">
+                <Border.Shadow>
+                    <Shadow
+                        Brush="#14000000"
+                        Offset="0,-4"
+                        Radius="24" />
+                </Border.Shadow>
                 <Grid RowDefinitions="Auto,Auto,*">
                     <BoxView
                         Grid.Row="0"
-                        WidthRequest="34"
-                        HeightRequest="4"
-                        CornerRadius="2"
-                        Color="#D5D5D9"
-                        HorizontalOptions="Center" />
+                        Margin="0,9,0,0"
+                        HorizontalOptions="Center"
+                        Style="{StaticResource Handle}" />
                     <Grid
                         Grid.Row="1"
-                        Padding="20,10,20,6"
+                        Padding="22,12,22,6"
                         ColumnDefinitions="*,Auto">
                         <Label
-                            FontSize="16"
-                            FontAttributes="Bold"
-                            Text="เสียงเพลงรอบตัวคุณ"
-                            TextColor="#161616" />
+                            Style="{StaticResource SectionTitle}"
+                            Text="เสียงเพลงรอบตัวคุณ" />
                         <Label
                             x:Name="EventCountLabel"
                             Grid.Column="1"
-                            FontSize="11"
-                            TextColor="#88888D"
+                            Style="{StaticResource Tiny}"
                             VerticalOptions="Center" />
                     </Grid>
                     <CollectionView
                         x:Name="EventList"
                         Grid.Row="2"
-                        ItemsSource="{Binding Events}"
                         SelectionMode="Single"
                         SelectionChanged="OnEventSelectionChanged">
+                        <CollectionView.EmptyView>
+                            <VerticalStackLayout
+                                Padding="32,24"
+                                Spacing="6">
+                                <Label
+                                    FontAttributes="Bold"
+                                    FontSize="14"
+                                    HorizontalTextAlignment="Center"
+                                    Text="ยังไม่มีงานในระยะนี้" />
+                                <Label
+                                    HorizontalTextAlignment="Center"
+                                    Style="{StaticResource Caption}"
+                                    Text="ลองเพิ่มรัศมีหรือเปลี่ยนแนวเพลง" />
+                            </VerticalStackLayout>
+                        </CollectionView.EmptyView>
                         <CollectionView.ItemTemplate>
-                            <DataTemplate x:DataType="contracts:RadarEvent">
-                                <Border
-                                    Padding="16,8"
-                                    BackgroundColor="Transparent"
-                                    StrokeThickness="0">
-                                    <VisualStateManager.VisualStateGroups>
-                                        <VisualStateGroupList>
-                                            <VisualStateGroup Name="CommonStates">
-                                                <VisualState Name="Normal" />
-                                                <VisualState Name="Selected">
-                                                    <VisualState.Setters>
-                                                        <Setter Property="BackgroundColor" Value="#F7F7F8" />
-                                                    </VisualState.Setters>
-                                                </VisualState>
-                                            </VisualStateGroup>
-                                        </VisualStateGroupList>
-                                    </VisualStateManager.VisualStateGroups>
-                                    <Grid ColumnDefinitions="64,*,Auto" ColumnSpacing="12">
-                                        <Border
-                                            WidthRequest="64"
-                                            HeightRequest="74"
-                                            BackgroundColor="#252529"
-                                            StrokeShape="RoundRectangle 10"
-                                            StrokeThickness="0">
-                                            <Image Aspect="AspectFill" Source="{Binding ArtistImageUrl}" />
-                                        </Border>
-                                        <VerticalStackLayout
-                                            Grid.Column="1"
-                                            Spacing="2"
-                                            VerticalOptions="Center">
-                                            <Label
-                                                FontSize="14"
-                                                FontAttributes="Bold"
-                                                LineBreakMode="TailTruncation"
-                                                Text="{Binding ArtistName}"
-                                                TextColor="#161616" />
-                                            <HorizontalStackLayout Spacing="0">
-                                                <Label
-                                                    FontSize="12"
-                                                    LineBreakMode="TailTruncation"
-                                                    Text="{Binding VenueName}"
-                                                    TextColor="#737378" />
-                                                <Label
-                                                    FontSize="12"
-                                                    LineBreakMode="TailTruncation"
-                                                    Text="{Binding VenueArea, Converter={StaticResource VenueSuffix}}"
-                                                    TextColor="#737378" />
-                                            </HorizontalStackLayout>
+                            <DataTemplate x:DataType="radar:RadarEventRow">
+                                <Grid
+                                    Padding="22,9"
+                                    ColumnDefinitions="56,*,Auto"
+                                    ColumnSpacing="12">
+                                    <Border
+                                        BackgroundColor="#252529"
+                                        HeightRequest="56"
+                                        StrokeShape="RoundRectangle 10"
+                                        StrokeThickness="0"
+                                        WidthRequest="56">
+                                        <Image Aspect="AspectFill" Source="{Binding ArtistImageUrl}" />
+                                    </Border>
+                                    <VerticalStackLayout
+                                        Grid.Column="1"
+                                        Spacing="1"
+                                        VerticalOptions="Center">
+                                        <Label
+                                            FontAttributes="Bold"
+                                            FontSize="15"
+                                            LineBreakMode="TailTruncation"
+                                            Text="{Binding ArtistName}" />
+                                        <Label
+                                            LineBreakMode="TailTruncation"
+                                            Style="{StaticResource Caption}"
+                                            Text="{Binding VenueLine}" />
+                                        <HorizontalStackLayout Spacing="0">
                                             <Label
                                                 FontSize="12"
-                                                Text="{Binding StartsAt, StringFormat='{0:HH:mm} น.'}"
-                                                TextColor="#161616" />
-                                        </VerticalStackLayout>
-                                        <VerticalStackLayout
-                                            Grid.Column="2"
-                                            Spacing="4"
-                                            VerticalOptions="Center">
+                                                Text="{Binding TimeText}"
+                                                TextColor="{StaticResource CozyInk}" />
                                             <Label
                                                 FontSize="12"
-                                                HorizontalTextAlignment="End"
-                                                Text="{Binding PriceFrom, Converter={StaticResource PriceText}}"
-                                                TextColor="#161616" />
-                                            <Label
-                                                FontSize="11"
-                                                HorizontalTextAlignment="End"
-                                                Text="{Binding DistanceKm, StringFormat='{0:0.0} กม.'}"
-                                                TextColor="#88888D" />
-                                        </VerticalStackLayout>
-                                    </Grid>
-                                </Border>
+                                                Style="{StaticResource Caption}"
+                                                Text="{Binding GenreText}" />
+                                        </HorizontalStackLayout>
+                                    </VerticalStackLayout>
+                                    <VerticalStackLayout
+                                        Grid.Column="2"
+                                        Spacing="4"
+                                        VerticalOptions="Center">
+                                        <Label
+                                            FontSize="12"
+                                            HorizontalTextAlignment="End"
+                                            Text="{Binding PriceText}" />
+                                        <Label
+                                            HorizontalTextAlignment="End"
+                                            Style="{StaticResource Tiny}"
+                                            Text="{Binding DistanceText}" />
+                                    </VerticalStackLayout>
+                                </Grid>
                             </DataTemplate>
                         </CollectionView.ItemTemplate>
                     </CollectionView>
@@ -316,107 +329,137 @@
             </Border>
         </Grid>
 
-        <!--  Event detail overlay  -->
+        <!--  Event detail, styled like the mock's bottom sheet  -->
         <Grid
             x:Name="DetailOverlay"
             Grid.RowSpan="4"
-            RowDefinitions="Auto,*"
-            BackgroundColor="White"
-            IsVisible="{Binding SelectedEvent, Converter={StaticResource NotNull}}">
-            <Grid
-                Padding="16,12,12,4"
-                ColumnDefinitions="*,Auto">
-                <Label
-                    FontSize="18"
-                    FontAttributes="Bold"
-                    Text="รายละเอียดงาน"
-                    TextColor="#161616"
-                    VerticalOptions="Center" />
-                <Button
-                    Grid.Column="1"
-                    HeightRequest="36"
-                    Padding="14,0"
-                    BackgroundColor="#F5F5F7"
-                    CornerRadius="18"
-                    FontSize="12"
-                    Text="ปิด"
-                    TextColor="#161616"
-                    VerticalOptions="Center"
-                    Clicked="OnCloseDetailClicked" />
-            </Grid>
-            <ScrollView Grid.Row="1">
-                <VerticalStackLayout Padding="20,4,20,28" Spacing="14">
-                    <Border
-                        HeightRequest="200"
-                        BackgroundColor="#27272A"
-                        StrokeShape="RoundRectangle 18"
-                        StrokeThickness="0">
-                        <Image Aspect="AspectFill" Source="{Binding SelectedEvent.ArtistImageUrl}" />
-                    </Border>
-                    <Label
-                        FontSize="26"
-                        FontAttributes="Bold"
-                        Text="{Binding SelectedEvent.ArtistName}"
-                        TextColor="#161616" />
-                    <HorizontalStackLayout Spacing="0">
-                        <Label
-                            FontSize="14"
-                            Text="{Binding SelectedEvent.VenueName}"
-                            TextColor="#161616" />
-                        <Label
-                            FontSize="14"
-                            Text="{Binding SelectedEvent.VenueArea, Converter={StaticResource VenueSuffix}}"
-                            TextColor="#161616" />
-                    </HorizontalStackLayout>
-                    <Label
-                        FontSize="13"
-                        Text="{Binding SelectedEvent.StartsAt, StringFormat='{0:ddd d MMM · HH:mm} น.'}"
-                        TextColor="#737378" />
-                    <HorizontalStackLayout Spacing="12">
-                        <Label
-                            FontSize="16"
-                            FontAttributes="Bold"
-                            Text="{Binding SelectedEvent.PriceFrom, Converter={StaticResource PriceText}}"
-                            TextColor="#161616" />
-                        <Label
-                            FontSize="12"
-                            Text="{Binding SelectedEvent.DistanceKm, StringFormat='ห่าง {0:0.0} กม.'}"
-                            TextColor="#88888D"
-                            VerticalOptions="Center" />
-                    </HorizontalStackLayout>
-                    <BoxView HeightRequest="1" Color="#EEEEEF" />
-                    <Label
-                        FontSize="15"
-                        FontAttributes="Bold"
-                        Text="ตารางร้าน"
-                        TextColor="#161616" />
-                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding DetailSchedule}" Spacing="8">
-                        <BindableLayout.ItemTemplate>
-                            <DataTemplate x:DataType="gig:ScheduleGig">
-                                <Border
-                                    Padding="12"
-                                    BackgroundColor="#F5F5F7"
-                                    StrokeShape="RoundRectangle 12"
-                                    StrokeThickness="0">
-                                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
-                                        <Label
-                                            FontSize="13"
-                                            FontAttributes="Bold"
-                                            Text="{Binding StartsAt, StringFormat='{0:HH:mm}'}"
-                                            TextColor="#161616" />
-                                        <Label
-                                            Grid.Column="1"
-                                            FontSize="13"
-                                            LineBreakMode="TailTruncation"
-                                            Text="{Binding Title}"
-                                            TextColor="#161616" />
-                                    </Grid>
-                                </Border>
-                            </DataTemplate>
-                        </BindableLayout.ItemTemplate>
+            BackgroundColor="#66000000"
+            IsVisible="{Binding SelectedEvent, Converter={StaticResource NotNull}}"
+            RowDefinitions="0.1*,0.9*">
+            <Border
+                x:Name="DetailSheet"
+                Grid.Row="1"
+                StrokeThickness="0"
+                Style="{StaticResource Sheet}">
+                <Border.Shadow>
+                    <Shadow
+                        Brush="#24000000"
+                        Offset="0,-4"
+                        Radius="28" />
+                </Border.Shadow>
+                <Grid RowDefinitions="Auto,*">
+                    <VerticalStackLayout
+                        Grid.Row="0"
+                        Padding="22,9,22,4"
+                        Spacing="10">
+                        <BoxView HorizontalOptions="Center" Style="{StaticResource Handle}" />
+                        <Grid ColumnDefinitions="*,Auto">
+                            <Label
+                                FontAttributes="Bold"
+                                FontSize="18"
+                                Text="รายละเอียดงาน"
+                                VerticalOptions="Center" />
+                            <Button
+                                Grid.Column="1"
+                                BackgroundColor="{StaticResource CozySoft}"
+                                Clicked="OnCloseDetailClicked"
+                                CornerRadius="16"
+                                FontSize="16"
+                                HeightRequest="32"
+                                Style="{StaticResource IconButton}"
+                                Text="{StaticResource IconClose}"
+                                WidthRequest="32" />
+                        </Grid>
                     </VerticalStackLayout>
-                </VerticalStackLayout>
-            </ScrollView>
+                    <ScrollView Grid.Row="1">
+                        <VerticalStackLayout Padding="22,6,22,28" Spacing="14">
+                            <Border
+                                BackgroundColor="#27272A"
+                                HeightRequest="200"
+                                StrokeShape="RoundRectangle 17"
+                                StrokeThickness="0">
+                                <Grid>
+                                    <Image Aspect="AspectFill" Source="{Binding SelectedEvent.ArtistImageUrl}" />
+                                    <Grid>
+                                        <Grid.Background>
+                                            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                                <GradientStop Offset="0.25" Color="#00000000" />
+                                                <GradientStop Offset="1" Color="#E00B0B0D" />
+                                            </LinearGradientBrush>
+                                        </Grid.Background>
+                                    </Grid>
+                                    <Label
+                                        Padding="18,0,18,14"
+                                        CharacterSpacing="-0.8"
+                                        FontAttributes="Bold"
+                                        FontSize="30"
+                                        Text="{Binding SelectedEvent.ArtistName}"
+                                        TextColor="White"
+                                        VerticalOptions="End" />
+                                </Grid>
+                            </Border>
+
+                            <HorizontalStackLayout Spacing="0">
+                                <Label
+                                    FontSize="14"
+                                    Text="{Binding SelectedEvent.VenueName}" />
+                                <Label
+                                    FontSize="14"
+                                    Text="{Binding SelectedEvent.VenueArea, Converter={StaticResource VenueSuffix}}" />
+                            </HorizontalStackLayout>
+
+                            <Label
+                                Style="{StaticResource Caption}"
+                                Text="{Binding SelectedEvent.StartsAt, Converter={StaticResource ThaiSchedule}}" />
+
+                            <HorizontalStackLayout Spacing="12">
+                                <Label
+                                    FontAttributes="Bold"
+                                    FontSize="16"
+                                    Text="{Binding SelectedEvent.PriceFrom, Converter={StaticResource PriceText}}" />
+                                <Label
+                                    Style="{StaticResource Tiny}"
+                                    Text="{Binding SelectedEvent.DistanceKm, StringFormat='ห่าง {0:0.0} กม.'}"
+                                    VerticalOptions="Center" />
+                            </HorizontalStackLayout>
+
+                            <BoxView Style="{StaticResource Hairline}" />
+
+                            <VerticalStackLayout
+                                IsVisible="{Binding DetailSchedule, Converter={StaticResource NotEmpty}}"
+                                Spacing="10">
+                                <Label
+                                    FontAttributes="Bold"
+                                    FontSize="15"
+                                    Text="ตารางร้าน" />
+                                <VerticalStackLayout BindableLayout.ItemsSource="{Binding DetailSchedule}" Spacing="8">
+                                    <BindableLayout.ItemTemplate>
+                                        <DataTemplate x:DataType="gig:ScheduleGig">
+                                            <Border
+                                                BackgroundColor="{StaticResource CozySoft}"
+                                                Padding="12,10"
+                                                StrokeShape="RoundRectangle 12"
+                                                StrokeThickness="0">
+                                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                                                    <Label
+                                                        FontAttributes="Bold"
+                                                        FontSize="13"
+                                                        Text="{Binding StartsAt, StringFormat='{0:HH:mm}'}" />
+                                                    <Label
+                                                        Grid.Column="1"
+                                                        FontSize="13"
+                                                        LineBreakMode="TailTruncation"
+                                                        Text="{Binding Title}" />
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </BindableLayout.ItemTemplate>
+                                </VerticalStackLayout>
+                            </VerticalStackLayout>
+                        </VerticalStackLayout>
+                    </ScrollView>
+                </Grid>
+            </Border>
         </Grid>
     </Grid>
 

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+
+    <!--
+        Cozy design tokens, taken from docs/cozy-mobile-mock.html (:root and the refinement block).
+        ink   = text primary          sub   = secondary text
+        line  = hairlines             soft  = chips / surfaces
+        green = the single accent, used sparingly
+    -->
+
+    <Color x:Key="CozyInk">#161616</Color>
+    <Color x:Key="CozyInkSoft">#252528</Color>
+    <Color x:Key="CozySub">#88888D</Color>
+    <Color x:Key="CozySubDeep">#737378</Color>
+    <Color x:Key="CozyLine">#F0F0F2</Color>
+    <Color x:Key="CozySoft">#F5F5F7</Color>
+    <Color x:Key="CozySoftDeep">#EDEDF0</Color>
+    <Color x:Key="CozyWhite">#FFFFFF</Color>
+    <Color x:Key="CozyGreen">#267D55</Color>
+    <Color x:Key="CozyField">#FAFAFB</Color>
+    <Color x:Key="CozyFieldLine">#E5E5E9</Color>
+    <Color x:Key="CozyChipLine">#E8E8EB</Color>
+    <Color x:Key="CozyError">#B3261E</Color>
+
+    <!-- Keyless stylized map layer -->
+    <Color x:Key="CozyMapBase">#F4F3F1</Color>
+    <Color x:Key="CozyMapStreet">#FFFFFF</Color>
+    <Color x:Key="CozyMapBlock">#E4E7DF</Color>
+    <Color x:Key="CozyMapLabel">#9B9B98</Color>
+    <Color x:Key="CozyMapRadius">#888A8F</Color>
+    <Color x:Key="CozyMapPinBorder">#FFFFFF</Color>
+
+</ResourceDictionary>

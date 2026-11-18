@@ -29,8 +29,17 @@ public sealed class ProfileViewModel : BaseViewModel
   public string? DisplayName
   {
     get => _displayName;
-    private set => SetProperty(ref _displayName, value);
+    private set
+    {
+      if (SetProperty(ref _displayName, value))
+      {
+        OnPropertyChanged(nameof(DisplayNameText));
+      }
+    }
   }
+
+  /// <summary>The name shown under the avatar, with a friendly fallback while signed out.</summary>
+  public string DisplayNameText => string.IsNullOrWhiteSpace(DisplayName) ? "ผู้ใช้ Cozy" : DisplayName;
 
   public bool IsSignedIn
   {

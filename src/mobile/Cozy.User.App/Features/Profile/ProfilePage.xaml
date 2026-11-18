@@ -5,27 +5,238 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:vm="clr-namespace:Cozy.User.App.Features.Profile"
     x:DataType="vm:ProfileViewModel"
-    Title="Profile">
+    Shell.NavBarIsVisible="False"
+    Title="โปรไฟล์">
 
     <ScrollView>
-        <VerticalStackLayout Padding="16" Spacing="12">
+        <VerticalStackLayout Padding="0,0,0,26" Spacing="0">
+
+            <!--  Title + settings  -->
+            <Grid
+                Padding="22,14,16,2"
+                ColumnDefinitions="*,Auto">
+                <Label Style="{StaticResource PageTitle}" Text="โปรไฟล์" VerticalOptions="Center" />
+                <Button
+                    Grid.Column="1"
+                    Style="{StaticResource IconButton}"
+                    Text="{StaticResource IconSettings}"
+                    VerticalOptions="Center" />
+            </Grid>
+
+            <!--  Editorial cover band, like the mock  -->
+            <Border
+                Margin="0,4,0,0"
+                HeightRequest="98"
+                BackgroundColor="#E8E7E5"
+                StrokeShape="Rectangle"
+                StrokeThickness="0">
+                <Label
+                    CharacterSpacing="-0.6"
+                    FontAttributes="Bold"
+                    FontSize="27"
+                    Margin="12,26,0,0"
+                    Rotation="-8"
+                    Text="cozy nights, good company."
+                    TextColor="#D1D0CE"
+                    VerticalOptions="Start" />
+            </Border>
+
+            <!--  Avatar overlapping the cover  -->
+            <Grid
+                Margin="22,-32,22,0"
+                ColumnDefinitions="*,Auto">
+                <Border
+                    BackgroundColor="#EAE7E2"
+                    HeightRequest="72"
+                    HorizontalOptions="Start"
+                    Stroke="White"
+                    StrokeShape="RoundRectangle 36"
+                    StrokeThickness="4"
+                    WidthRequest="72">
+                    <Label
+                        FontAttributes="Bold"
+                        FontSize="25"
+                        HorizontalOptions="Center"
+                        Text="Co"
+                        TextColor="#4C4845"
+                        VerticalOptions="Center" />
+                </Border>
+                <Label
+                    Grid.Column="1"
+                    CharacterSpacing="0.4"
+                    FontSize="11"
+                    IsVisible="{Binding IsSignedIn}"
+                    Text="เข้าสู่ระบบแล้ว"
+                    TextColor="{StaticResource CozyGreen}"
+                    VerticalOptions="Center" />
+            </Grid>
+
+            <!--  Identity  -->
+            <VerticalStackLayout Padding="22,12,22,0" Spacing="4">
+                <Label
+                    CharacterSpacing="-0.8"
+                    FontAttributes="Bold"
+                    FontSize="25"
+                    Text="{Binding DisplayNameText}" />
+                <Label
+                    FontSize="12"
+                    Text="Indie music, good company."
+                    TextColor="{StaticResource CozySub}" />
+            </VerticalStackLayout>
+
+            <!--  Stats, as in the mock  -->
+            <HorizontalStackLayout Padding="22,18,22,0" Spacing="26">
+                <VerticalStackLayout Spacing="1">
+                    <Label FontAttributes="Bold" FontSize="19" Text="0" />
+                    <Label FontSize="11" Text="งานที่จอง" TextColor="{StaticResource CozySub}" />
+                </VerticalStackLayout>
+                <VerticalStackLayout Spacing="1">
+                    <Label FontAttributes="Bold" FontSize="19" Text="0" />
+                    <Label FontSize="11" Text="กำลังติดตาม" TextColor="{StaticResource CozySub}" />
+                </VerticalStackLayout>
+                <VerticalStackLayout Spacing="1">
+                    <Label FontAttributes="Bold" FontSize="19" Text="0" />
+                    <Label FontSize="11" Text="ปาร์ตี้" TextColor="{StaticResource CozySub}" />
+                </VerticalStackLayout>
+            </HorizontalStackLayout>
+
+            <!--  Music taste  -->
+            <HorizontalStackLayout Padding="22,20,22,0" Spacing="8">
+                <Label
+                    FontAttributes="Bold"
+                    FontSize="17"
+                    Text="Music taste"
+                    VerticalOptions="Center" />
+            </HorizontalStackLayout>
+            <HorizontalStackLayout Padding="22,10,22,0" Spacing="8">
+                <Border
+                    Padding="14,7"
+                    Stroke="{StaticResource CozyChipLine}"
+                    StrokeShape="RoundRectangle 18"
+                    StrokeThickness="1">
+                    <Label FontSize="12" Text="Indie" />
+                </Border>
+                <Border
+                    Padding="14,7"
+                    Stroke="{StaticResource CozyChipLine}"
+                    StrokeShape="RoundRectangle 18"
+                    StrokeThickness="1">
+                    <Label FontSize="12" Text="Jazz" />
+                </Border>
+            </HorizontalStackLayout>
+
+            <!--  Sign in (signed out)  -->
+            <Border
+                Margin="22,20,22,0"
+                IsVisible="{Binding IsSignedOut}"
+                Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="10">
+                    <Label
+                        FontAttributes="Bold"
+                        FontSize="12"
+                        Text="เบอร์โทร" />
+                    <Border Style="{StaticResource FieldBorder}">
+                        <Entry
+                            Keyboard="Telephone"
+                            Placeholder="+66812345678"
+                            Text="{Binding PhoneNumber}" />
+                    </Border>
+                    <Label
+                        FontSize="12"
+                        IsVisible="{Binding HasError}"
+                        Text="{Binding Error}"
+                        TextColor="{StaticResource CozyError}" />
+                    <Button
+                        Command="{Binding SignInCommand}"
+                        Style="{StaticResource PrimaryButton}"
+                        Text="เข้าสู่ระบบ" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!--  Signed-in confirmation  -->
+            <Border
+                Margin="22,20,22,0"
+                IsVisible="{Binding IsSignedIn}"
+                Style="{StaticResource SoftCard}">
+                <HorizontalStackLayout Spacing="10">
+                    <Label
+                        FontFamily="MaterialIcons"
+                        FontSize="20"
+                        Text="{StaticResource IconMusic}"
+                        TextColor="{StaticResource CozyGreen}"
+                        VerticalOptions="Center" />
+                    <Label
+                        FontSize="12"
+                        Text="คุณเข้าสู่ระบบแล้ว — ฟีดและเรดาร์จะปรับตามรสนิยมของคุณ"
+                        TextColor="{StaticResource CozyInk}"
+                        VerticalOptions="Center" />
+                </HorizontalStackLayout>
+            </Border>
+
+            <!--  Menu rows, matching the mock's grouped list  -->
+            <Border
+                Margin="22,20,22,0"
+                Padding="0"
+                BackgroundColor="{StaticResource CozySoft}"
+                StrokeShape="RoundRectangle 16"
+                StrokeThickness="0">
+                <VerticalStackLayout Spacing="0">
+                    <Grid Padding="16,14" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                        <Label
+                            FontFamily="MaterialIcons"
+                            FontSize="20"
+                            Text="{StaticResource IconTicket}"
+                            VerticalOptions="Center" />
+                        <Label Grid.Column="1" FontSize="14" Text="บัตรของฉัน" VerticalOptions="Center" />
+                        <Label
+                            Grid.Column="2"
+                            FontFamily="MaterialIcons"
+                            FontSize="18"
+                            Text="{StaticResource IconChevronRight}"
+                            TextColor="{StaticResource CozySub}"
+                            VerticalOptions="Center" />
+                    </Grid>
+                    <BoxView Margin="16,0" Style="{StaticResource Hairline}" />
+                    <Grid Padding="16,14" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                        <Label
+                            FontFamily="MaterialIcons"
+                            FontSize="20"
+                            Text="{StaticResource IconBookmark}"
+                            VerticalOptions="Center" />
+                        <Label Grid.Column="1" FontSize="14" Text="สิ่งที่บันทึกไว้" VerticalOptions="Center" />
+                        <Label
+                            Grid.Column="2"
+                            FontFamily="MaterialIcons"
+                            FontSize="18"
+                            Text="{StaticResource IconChevronRight}"
+                            TextColor="{StaticResource CozySub}"
+                            VerticalOptions="Center" />
+                    </Grid>
+                    <BoxView Margin="16,0" Style="{StaticResource Hairline}" />
+                    <Grid Padding="16,14" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                        <Label
+                            FontFamily="MaterialIcons"
+                            FontSize="20"
+                            Text="{StaticResource IconPeople}"
+                            VerticalOptions="Center" />
+                        <Label Grid.Column="1" FontSize="14" Text="ปาร์ตี้และเพื่อน" VerticalOptions="Center" />
+                        <Label
+                            Grid.Column="2"
+                            FontFamily="MaterialIcons"
+                            FontSize="18"
+                            Text="{StaticResource IconChevronRight}"
+                            TextColor="{StaticResource CozySub}"
+                            VerticalOptions="Center" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
 
             <Label
-                Text="{Binding Error}"
-                TextColor="#B00020"
-                IsVisible="{Binding HasError}" />
-
-            <VerticalStackLayout Spacing="4" IsVisible="{Binding IsSignedIn}">
-                <Label Text="{Binding DisplayName}" FontSize="20" FontAttributes="Bold" />
-                <Label Text="เข้าสู่ระบบแล้ว" FontSize="12" TextColor="Gray" />
-            </VerticalStackLayout>
-
-            <VerticalStackLayout Spacing="8" IsVisible="{Binding IsSignedOut}">
-                <Label Text="เบอร์โทร" FontSize="12" TextColor="Gray" />
-                <Entry Text="{Binding PhoneNumber}" Keyboard="Telephone" Placeholder="+66812345678" />
-                <Button Text="เข้าสู่ระบบ" Command="{Binding SignInCommand}" />
-            </VerticalStackLayout>
-
+                Margin="0,26,0,0"
+                FontSize="11"
+                HorizontalTextAlignment="Center"
+                Text="cozy. — made for your kind of night."
+                TextColor="{StaticResource CozySub}" />
         </VerticalStackLayout>
     </ScrollView>
 

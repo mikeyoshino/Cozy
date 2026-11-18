@@ -27,6 +27,9 @@ public static class MauiProgram
       {
         fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
         fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
+
+        // Line icon set used by the tab bar and every icon button (see Resources/Styles/CozyIcons.xaml).
+        fonts.AddFont("MaterialIconsOutlined-Regular.otf", "MaterialIcons");
       });
 
     builder.Services.AddCozyMobile(options =>

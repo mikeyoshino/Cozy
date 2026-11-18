@@ -3,19 +3,67 @@
     x:Class="Cozy.User.App.AppShell"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-       xmlns:feed="clr-namespace:Cozy.User.App.Features.Feed"
-       xmlns:radar="clr-namespace:Cozy.User.App.Features.Radar"
-       xmlns:community="clr-namespace:Cozy.User.App.Features.Community"
-       xmlns:marketplace="clr-namespace:Cozy.User.App.Features.Marketplace"
-       xmlns:profile="clr-namespace:Cozy.User.App.Features.Profile"
-    Shell.FlyoutBehavior="Disabled">
+    xmlns:feed="clr-namespace:Cozy.User.App.Features.Feed"
+    xmlns:radar="clr-namespace:Cozy.User.App.Features.Radar"
+    xmlns:community="clr-namespace:Cozy.User.App.Features.Community"
+    xmlns:marketplace="clr-namespace:Cozy.User.App.Features.Marketplace"
+    xmlns:profile="clr-namespace:Cozy.User.App.Features.Profile"
+    Shell.BackgroundColor="{StaticResource CozyWhite}"
+    Shell.FlyoutBehavior="Disabled"
+    Shell.ForegroundColor="{StaticResource CozyInk}"
+    Shell.NavBarIsVisible="False"
+    Shell.TabBarBackgroundColor="{StaticResource CozyWhite}"
+    Shell.TabBarForegroundColor="{StaticResource CozyInk}"
+    Shell.TabBarTitleColor="{StaticResource CozyInk}"
+    Shell.TabBarUnselectedColor="{StaticResource CozySub}"
+    Shell.TitleColor="{StaticResource CozyInk}">
 
     <TabBar>
-    <ShellContent Title="Feed" ContentTemplate="{DataTemplate feed:FeedPage}" Route="feed" />
-    <ShellContent Title="Radar" ContentTemplate="{DataTemplate radar:RadarPage}" Route="radar" />
-    <ShellContent Title="Community" ContentTemplate="{DataTemplate community:CommunityPage}" Route="community" />
-    <ShellContent Title="Marketplace" ContentTemplate="{DataTemplate marketplace:MarketplacePage}" Route="marketplace" />
-    <ShellContent Title="Profile" ContentTemplate="{DataTemplate profile:ProfilePage}" Route="profile" />
+        <ShellContent Title="ฟีด" ContentTemplate="{DataTemplate feed:FeedPage}" Route="feed">
+            <ShellContent.Icon>
+                <FontImageSource
+                    FontFamily="MaterialIcons"
+                    Glyph="&#xE88A;"
+                    Color="{StaticResource CozyInk}"
+                    Size="24" />
+            </ShellContent.Icon>
+        </ShellContent>
+        <ShellContent Title="เรดาร์" ContentTemplate="{DataTemplate radar:RadarPage}" Route="radar">
+            <ShellContent.Icon>
+                <FontImageSource
+                    FontFamily="MaterialIcons"
+                    Glyph="&#xE55F;"
+                    Color="{StaticResource CozyInk}"
+                    Size="24" />
+            </ShellContent.Icon>
+        </ShellContent>
+        <ShellContent Title="สังคม" ContentTemplate="{DataTemplate community:CommunityPage}" Route="community">
+            <ShellContent.Icon>
+                <FontImageSource
+                    FontFamily="MaterialIcons"
+                    Glyph="&#xE7EF;"
+                    Color="{StaticResource CozyInk}"
+                    Size="24" />
+            </ShellContent.Icon>
+        </ShellContent>
+        <ShellContent Title="ตลาด" ContentTemplate="{DataTemplate marketplace:MarketplacePage}" Route="marketplace">
+            <ShellContent.Icon>
+                <FontImageSource
+                    FontFamily="MaterialIcons"
+                    Glyph="&#xEA12;"
+                    Color="{StaticResource CozyInk}"
+                    Size="24" />
+            </ShellContent.Icon>
+        </ShellContent>
+        <ShellContent Title="โปรไฟล์" ContentTemplate="{DataTemplate profile:ProfilePage}" Route="profile">
+            <ShellContent.Icon>
+                <FontImageSource
+                    FontFamily="MaterialIcons"
+                    Glyph="&#xE7FD;"
+                    Color="{StaticResource CozyInk}"
+                    Size="24" />
+            </ShellContent.Icon>
+        </ShellContent>
     </TabBar>
 
 </Shell>
