@@ -15,18 +15,20 @@ public sealed class Venue : AggregateRoot<VenueId>
 
   private Venue(VenueId id, string name, string addressLine, double latitude, double longitude, Guid ownerUserId) : base(id)
   {
-    Name = name;
-    AddressLine = addressLine;
-    Latitude = latitude;
-    Longitude = longitude;
-    OwnerUserId = ownerUserId;
+    Name = Guard.NotEmpty(name, nameof(name)).Trim();
+    AddressLine = Guard.NotEmpty(addressLine, nameof(addressLine)).Trim();
+    Latitude = Guard.Latitude(latitude, nameof(latitude));
+    Longitude = Guard.Longitude(longitude, nameof(longitude));
+    OwnerUserId = Guard.NotEmpty(ownerUserId, nameof(ownerUserId));
   }
 
   public string Name { get; private set; }
 
   public string AddressLine { get; private set; }
 
-  /// <summary>Optional neighbourhood label (e.g. "ทองหล่อ") shown next to the venue name.</summary>
+  public string? VenueType { get; private set; }
+
+  /// <summary>Optional neighbourhood label (e.g. "Thonglor") shown next to the venue name.</summary>
   public string? Area { get; private set; }
 
   public double Latitude { get; private set; }
@@ -34,6 +36,8 @@ public sealed class Venue : AggregateRoot<VenueId>
   public double Longitude { get; private set; }
 
   public Guid OwnerUserId { get; private set; }
+
+  public string TimeZoneId { get; private set; } = "Asia/Bangkok";
 
   public bool IsActive { get; private set; } = true;
 
@@ -49,19 +53,29 @@ public sealed class Venue : AggregateRoot<VenueId>
     double longitude,
     Guid ownerUserId,
     IEnumerable<Guid>? genreIds = null,
-    string? area = null)
+    string? area = null,
+    string timeZoneId = "Asia/Bangkok")
   {
-    var venue = new Venue(
-      new VenueId(Guid.NewGuid()),
-      Guard.NotEmpty(name, nameof(name)).Trim(),
-      Guard.NotEmpty(addressLine, nameof(addressLine)).Trim(),
-      Guard.Latitude(latitude, nameof(latitude)),
-      Guard.Longitude(longitude, nameof(longitude)),
-      Guard.NotEmpty(ownerUserId, nameof(ownerUserId)));
+    var venue = new Venue(new VenueId(Guid.NewGuid()), name, addressLine, latitude, longitude, ownerUserId);
 
     venue.ChangeGenres(genreIds);
     venue.Area = TrimToNull(area);
+
+    if (!TimeZoneInfo.TryFindSystemTimeZoneById(timeZoneId, out var zone))
+    {
+      throw new DomainException("venue_zone_invalid", "Unknown venue time zone.");
+    }
+
+    venue.TimeZoneId = zone.HasIanaId || !TimeZoneInfo.TryConvertWindowsIdToIanaId(zone.Id, out var ianaId) ? zone.Id : ianaId;
     return venue;
+  }
+
+  public static Venue Register(string name, string venueType, string address, double latitude, double longitude, Guid ownerId)
+  {
+    return new Venue(new VenueId(Guid.NewGuid()), name, address, latitude, longitude, ownerId)
+    {
+      VenueType = venueType
+    };
   }
 
   public void UpdateDetails(string name, string addressLine, double latitude, double longitude)

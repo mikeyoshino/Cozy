@@ -1,0 +1,14 @@
+@inherits CozyStringFieldControl
+
+<CozyField Id="@Id" Label="@Label" Error="@Error">
+    <span class="@(ShowToggle ? "password-wrap" : "input-wrap")">
+        <input id="@Id" type="@(ShowToggle && revealed ? "text" : Type)" aria-invalid="@AriaInvalid" aria-describedby="@DescribedBy"
+               @attributes="Attributes" @bind:get="Value" @bind:set="ValueChanged.InvokeAsync" @bind:event="oninput" />
+        @if (ShowToggle)
+        {
+            <button type="button" aria-controls="@Id" aria-label="@ToggleLabel" @onclick="ToggleVisibility">
+                @L[revealed ? "Hide" : "Show"]
+            </button>
+        }
+    </span>
+</CozyField>

@@ -1,0 +1,8 @@
+@page "/studio/inventory"
+@rendermode InteractiveServer
+
+<PageTitle>โต๊ะ โซน และรอบขาย — Hosey</PageTitle>
+<CozyPageHeader Title="โต๊ะ โซน และรอบขาย" Subtitle="จัดการราคาขายและช่วงเวลาที่เปิดให้จองในแต่ละสาขา" />
+<StudioVenueContext Required="ClubPermission.InventoryManage" Context="venue">
+  <InventoryEditor Venue="@venue" @key="venue.Id" />
+</StudioVenueContext>

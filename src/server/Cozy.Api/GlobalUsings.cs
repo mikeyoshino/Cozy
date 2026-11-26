@@ -1,4 +1,4 @@
-global using Cozy.Api.Controllers;
+global using Cozy.Api.Shared.Controllers;
 global using Cozy.Application.Abstractions;
 global using Cozy.Contracts.Common;
 global using Cozy.Contracts.Features.Gigs;

@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="PageTitle" xml:space="preserve"><value>ลงทะเบียนร้าน — Hosey</value></data>
+  <data name="Home" xml:space="preserve"><value>กลับหน้าแรก</value></data>
+  <data name="ArtEyebrow" xml:space="preserve"><value>YOUR NEXT CHAPTER STARTS HERE</value></data>
+  <data name="ArtLine1" xml:space="preserve"><value>ร้านของคุณ.</value></data>
+  <data name="ArtLine2" xml:space="preserve"><value>ค่ำคืนของคุณ.</value></data>
+  <data name="ArtLine3" xml:space="preserve"><value>เริ่มต้นได้ง่าย ๆ</value></data>
+  <data name="ArtDescription1" xml:space="preserve"><value>ทุกโต๊ะ ทุกการจอง ทุกโชว์</value></data>
+  <data name="ArtDescription2" xml:space="preserve"><value>เชื่อมต่อกันที่ Hosey</value></data>
+  <data name="RegistrationSteps" xml:space="preserve"><value>ขั้นตอนลงทะเบียน</value></data>
+  <data name="AccountStep" xml:space="preserve"><value>สร้างบัญชี</value></data>
+  <data name="VenueStep" xml:space="preserve"><value>รายละเอียดร้าน</value></data>
+  <data name="AccountEyebrow" xml:space="preserve"><value>WELCOME TO HOSEY</value></data>
+  <data name="VenueEyebrow" xml:space="preserve"><value>LET’S MEET YOUR VENUE</value></data>
+  <data name="AccountTitle" xml:space="preserve"><value>เริ่มต้นด้วยบัญชีของคุณ</value></data>
+  <data name="VenueTitle" xml:space="preserve"><value>เล่าให้เรารู้จักร้านคุณ</value></data>
+  <data name="AccountSubtitle" xml:space="preserve"><value>อีกไม่กี่ขั้นตอน ก็พร้อมจัดการร้านของคุณ</value></data>
+  <data name="VenueSubtitle" xml:space="preserve"><value>ใส่รายละเอียดเพื่อให้ลูกค้าหาร้านของคุณเจอ</value></data>
+  <data name="Email" xml:space="preserve"><value>อีเมล</value></data>
+  <data name="Password" xml:space="preserve"><value>รหัสผ่าน</value></data>
+  <data name="ConfirmPassword" xml:space="preserve"><value>ยืนยันรหัสผ่าน</value></data>
+  <data name="PasswordPlaceholder" xml:space="preserve"><value>อย่างน้อย 8 ตัวอักษร</value></data>
+  <data name="ConfirmPlaceholder" xml:space="preserve"><value>กรอกรหัสผ่านอีกครั้ง</value></data>
+  <data name="PasswordHint" xml:space="preserve"><value>ใช้รหัสผ่านยาว ๆ ที่เดายาก ผสมตัวอักษร ตัวเลข หรือสัญลักษณ์</value></data>
+  <data name="Strength" xml:space="preserve"><value>ความปลอดภัยของรหัสผ่าน</value></data>
+  <data name="Weak" xml:space="preserve"><value>ง่าย</value></data>
+  <data name="Medium" xml:space="preserve"><value>ปานกลาง</value></data>
+  <data name="Secure" xml:space="preserve"><value>ปลอดภัย</value></data>
+  <data name="Show" xml:space="preserve"><value>แสดง</value></data>
+  <data name="Hide" xml:space="preserve"><value>ซ่อน</value></data>
+  <data name="ShowField" xml:space="preserve"><value>แสดง{0}</value></data>
+  <data name="HideField" xml:space="preserve"><value>ซ่อน{0}</value></data>
+  <data name="Next" xml:space="preserve"><value>ถัดไป</value></data>
+  <data name="VenueName" xml:space="preserve"><value>ชื่อร้าน</value></data>
+  <data name="VenueType" xml:space="preserve"><value>ประเภทร้าน</value></data>
+  <data name="VenuePlaceholder" xml:space="preserve"><value>เช่น Midnight Social</value></data>
+  <data name="Address" xml:space="preserve"><value>ที่อยู่ร้าน</value></data>
+  <data name="SelectVenueType" xml:space="preserve"><value>เลือกประเภทร้าน</value></data>
+  <data name="Nightclub" xml:space="preserve"><value>ผับ / ไนท์คลับ</value></data>
+  <data name="Bar" xml:space="preserve"><value>บาร์</value></data>
+  <data name="LiveMusic" xml:space="preserve"><value>ร้านดนตรีสด</value></data>
+  <data name="Other" xml:space="preserve"><value>อื่น ๆ</value></data>
+  <data name="Back" xml:space="preserve"><value>ย้อนกลับ</value></data>
+  <data name="Register" xml:space="preserve"><value>ลงทะเบียนร้าน</value></data>
+  <data name="Submitting" xml:space="preserve"><value>กำลังลงทะเบียน…</value></data>
+  <data name="AlreadyRegistered" xml:space="preserve"><value>มีบัญชีอยู่แล้ว?</value></data>
+  <data name="SignIn" xml:space="preserve"><value>เข้าสู่ระบบ</value></data>
+  <data name="InvalidEmail" xml:space="preserve"><value>กรอกอีเมลให้ถูกต้องและไม่เกิน 254 ตัวอักษร</value></data>
+  <data name="InvalidPassword" xml:space="preserve"><value>ใช้รหัสผ่านความยาว 8–128 ตัวอักษร</value></data>
+  <data name="InvalidConfirmPassword" xml:space="preserve"><value>กรอกรหัสผ่านทั้งสองช่องให้ตรงกัน</value></data>
+  <data name="InvalidVenueName" xml:space="preserve"><value>กรอกชื่อร้านไม่เกิน 160 ตัวอักษร</value></data>
+  <data name="InvalidVenueType" xml:space="preserve"><value>เลือกประเภทร้าน</value></data>
+  <data name="InvalidAddress" xml:space="preserve"><value>เลือกตำแหน่งร้านและกรอกที่อยู่ไม่เกิน 500 ตัวอักษร</value></data>
+  <data name="DuplicateEmail" xml:space="preserve"><value>อีเมลนี้ลงทะเบียนไว้แล้ว โปรดเข้าสู่ระบบหรือใช้อีเมลอื่น</value></data>
+  <data name="Rejected" xml:space="preserve"><value>ระบบรับข้อมูลไม่ได้ กรุณาตรวจสอบข้อมูลทั้งสองขั้นตอนแล้วลองอีกครั้ง</value></data>
+  <data name="RateLimited" xml:space="preserve"><value>ลองลงทะเบียนหลายครั้งเกินไป กรุณารอสักครู่แล้วลองอีกครั้ง</value></data>
+  <data name="Unavailable" xml:space="preserve"><value>ระบบยังยืนยันการลงทะเบียนไม่ได้ กรุณาลองอีกครั้ง</value></data>
+</root>

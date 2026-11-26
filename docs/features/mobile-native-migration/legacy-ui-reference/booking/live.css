@@ -1,0 +1,138 @@
+.dates {
+  overscroll-behavior-x: contain;
+}
+.date {
+  flex-shrink: 0;
+}
+.choices-head .steps,
+.booking-controls .guest {
+  margin-top: 0;
+}
+.booking-controls:empty {
+  display: none;
+}
+.floor.live-floor {
+  height: 323px;
+  padding: 0;
+  overflow: hidden;
+}
+.live-floor .table,
+.live-floor .furniture {
+  position: absolute;
+  transform: translate(-50%, -50%);
+}
+.live-floor .table {
+  padding: 1px 6px;
+}
+.live-floor .table small {
+  display: block;
+  font-size: 8px;
+  opacity: .7;
+  margin-top: 2px;
+}
+.furniture:not(.stage) {
+  color: #a899a1;
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  border: 1px solid #ffffff19;
+  border-radius: 5px;
+  display: grid;
+  place-items: center;
+}
+.furniture.stage {
+  margin: 0;
+  display: grid;
+  place-items: center;
+  text-transform: uppercase;
+}
+.furniture.bar, .furniture.entry {
+  color: #62606b;
+  border: 0;
+  border-top: 1px solid #ffffff13;
+  border-radius: 0;
+}
+.table-list {
+  font-size: 11px;
+  color: var(--muted);
+  margin: 14px 0;
+}
+.table-list summary {
+  padding: 9px 0;
+  cursor: pointer;
+}
+.table-list button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  min-height: 48px;
+  border-bottom: 1px solid var(--line);
+}
+.artist-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+}
+.artist-time small {
+  white-space: normal;
+}
+.lineup .artist > :nth-child(2) {
+  min-width: 0;
+}
+.qr {
+  width: min(200px, 100%);
+  margin: 14px auto;
+  display: block;
+}
+.code {
+  font: 12px monospace;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+.summary-grid strong {
+  overflow-wrap: anywhere;
+}
+.live-msg {
+  color: #f3b7bc;
+  font-size: 12px;
+  line-height: 1.5;
+  margin: 10px 0;
+}
+.venue-info .settings {
+  margin: 18px 0 0;
+}
+.secondary {
+  cursor: pointer;
+}
+.wide {
+  width: 100%;
+}
+.roomy {
+  padding: 20px;
+}
+.notice {
+  white-space: pre-line;
+}
+.ticket-event select {
+  width: 100%;
+}
+.empty-state .text-button {
+  margin-top: 10px;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.device {
+  padding-top: max(40px, env(safe-area-inset-top));
+}
+.deal-body > .helper { margin: 0 0 15px; }
+.pass-body .demo-stamp { width: 100%; text-align: center; }
+.pass-body > .amount-line {
+  border-top: 1px solid #ffffff13;
+  padding-top: 13px;
+}

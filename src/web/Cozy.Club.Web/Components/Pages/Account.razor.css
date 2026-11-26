@@ -1,0 +1,5 @@
+.account-page { width:min(calc(100% - 2rem),32rem); margin:8vh auto; }
+.account-page h1 { margin-bottom:1rem; }
+.account-page ::deep form { margin:1.25rem 0; }
+.account-page ::deep .field { margin-bottom:.75rem; }
+.account-page a { color:var(--accent); }

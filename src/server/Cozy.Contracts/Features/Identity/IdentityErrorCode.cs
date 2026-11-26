@@ -3,7 +3,7 @@ namespace Cozy.Contracts.Features.Identity;
 
 public enum IdentityErrorCode
 {
-  [ApiError(404, "ไม่พบผู้ใช้นี้")] UserNotFound = 1000,
-  [ApiError(422, "เบอร์โทรไม่ถูกต้อง")] PhoneInvalid = 1001,
-  [ApiError(422, "รหัส OTP ไม่ถูกต้อง")] OtpInvalid = 1002
+  [ApiError(404, "User not found.")] UserNotFound = 1000,
+  [ApiError(422, "The phone number is invalid.")] PhoneInvalid = 1001,
+  [ApiError(422, "The one-time password is invalid.")] OtpInvalid = 1002
 }

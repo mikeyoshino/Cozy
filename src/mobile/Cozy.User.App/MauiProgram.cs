@@ -1,5 +1,7 @@
 using Cozy.Mobile.Core.Radar;
 using Cozy.Mobile.Shared;
+using System.Globalization;
+using System.Reflection;
 using Cozy.User.App.Features.Feed;
 using Cozy.User.App.Features.Profile;
 using Microsoft.Extensions.DependencyInjection;
@@ -12,6 +14,9 @@ public static class MauiProgram
 {
   public static MauiApp CreateMauiApp()
   {
+    var culture = CultureInfo.GetCultureInfo("th-TH");
+    CultureInfo.DefaultThreadCurrentCulture = CultureInfo.CurrentCulture = culture;
+    CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.CurrentUICulture = culture;
     var builder = MauiApp.CreateBuilder();
 
     builder
@@ -20,7 +25,8 @@ public static class MauiProgram
       // The Android build reads its API key from AndroidManifest.xml; only the iOS build takes it here.
       .UseMPowerKitGoogleMaps(
 #if IOS
-        "REPLACE_WITH_GOOGLE_MAPS_API_KEY"
+        typeof(MauiProgram).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>()
+          .FirstOrDefault(value => value.Key == "CozyIosMapsKey")?.Value ?? "REPLACE_WITH_GOOGLE_MAPS_API_KEY"
 #endif
       )
       .ConfigureFonts(fonts =>
@@ -40,7 +46,8 @@ public static class MauiProgram
     builder.Services.AddCozyMobile(options =>
     {
       // Android emulator reaches the host machine through 10.0.2.2.
-      options.BaseUrl = "http://10.0.2.2:5080";
+      options.BaseUrl = typeof(MauiProgram).Assembly.GetCustomAttributes<System.Reflection.AssemblyMetadataAttribute>()
+        .FirstOrDefault(x => x.Key == "CozyApiBaseUrl")?.Value ?? "http://10.0.2.2:5080";
     });
 
     builder.Services.AddTransient<FeedViewModel>();

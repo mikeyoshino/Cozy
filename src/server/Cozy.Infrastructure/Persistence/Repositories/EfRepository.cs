@@ -9,6 +9,9 @@ public sealed class EfRepository<TEntity>(CozyDbContext dbContext) : IRepository
 {
   public IQueryable<TEntity> Query() => dbContext.Set<TEntity>();
 
+  public ValueTask<TEntity?> FindByKeyAsync(object?[] key, CancellationToken cancellationToken = default) =>
+    dbContext.Set<TEntity>().FindAsync(key, cancellationToken);
+
   public Task<TEntity?> FindAsync(
     Expression<Func<TEntity, bool>> predicate,
     CancellationToken cancellationToken = default) =>
@@ -20,6 +23,8 @@ public sealed class EfRepository<TEntity>(CozyDbContext dbContext) : IRepository
     dbContext.Set<TEntity>().Where(predicate).ToListAsync(cancellationToken);
 
   public void Add(TEntity entity) => dbContext.Set<TEntity>().Add(entity);
+
+  public void AddRange(params TEntity[] entities) => dbContext.Set<TEntity>().AddRange(entities);
 
   public void Remove(TEntity entity) => dbContext.Set<TEntity>().Remove(entity);
 }

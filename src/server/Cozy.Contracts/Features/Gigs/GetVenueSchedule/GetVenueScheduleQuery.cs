@@ -1,5 +1,7 @@
 namespace Cozy.Contracts.Features.Gigs.GetVenueSchedule;
 
+using Cozy.Contracts.Features.Promotions;
+
 public sealed record GetVenueScheduleQuery(Guid VenueId, DateOnly? From, DateOnly? To)
   : IRequest<Result<GetVenueScheduleResponse>>
 {
@@ -9,7 +11,8 @@ public sealed record GetVenueScheduleQuery(Guid VenueId, DateOnly? From, DateOnl
   public string Path => $"api/v1/venues/{VenueId}/schedule";
 }
 
-public sealed record GetVenueScheduleResponse(Guid VenueId, string VenueName, IReadOnlyList<ScheduleGig> Gigs);
+public sealed record GetVenueScheduleResponse(Guid VenueId, string VenueName, IReadOnlyList<ScheduleGig> Gigs,
+  IReadOnlyList<PublicOffer>? Offers = null);
 
 public sealed record ScheduleGig(
   Guid Id,
@@ -18,9 +21,16 @@ public sealed record ScheduleGig(
   TimeOnly EndsAt,
   bool EndsNextDay,
   string Title,
-  IReadOnlyList<ScheduleArtist> Artists);
+  IReadOnlyList<ScheduleArtist> Artists,
+  string Status = "Published",
+  string? StageName = null,
+  string? ImageUrl = null,
+  string? CustomerMessage = null,
+  IReadOnlyList<Guid>? GenreIds = null,
+  bool StartsNextDay = false,
+  bool IsMainStage = false);
 
-public sealed record ScheduleArtist(Guid Id, string Name);
+public sealed record ScheduleArtist(Guid Id, string Name, string? ImageUrl = null);
 
 public sealed class GetVenueScheduleValidator : AbstractValidator<GetVenueScheduleQuery>
 {

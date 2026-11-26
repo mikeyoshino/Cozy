@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+ <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+ <resheader name="version"><value>2.0</value></resheader>
+ <data name="Filters" xml:space="preserve"><value>Venue filters</value></data>
+ <data name="Radius" xml:space="preserve"><value>Search radius</value></data>
+ <data name="Distance" xml:space="preserve"><value>{0:0.0} km</value></data>
+ <data name="Genres" xml:space="preserve"><value>Music genres</value></data>
+ <data name="All" xml:space="preserve"><value>All</value></data>
+ <data name="Nearby" xml:space="preserve"><value>Nearby venues</value></data>
+ <data name="VenueCount" xml:space="preserve"><value>● {0} venues in this radius</value></data>
+</root>

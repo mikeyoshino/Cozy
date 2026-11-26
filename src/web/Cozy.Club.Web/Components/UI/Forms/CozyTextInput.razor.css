@@ -1,0 +1,15 @@
+.input-wrap { display: contents; }
+.password-wrap { display: block; position: relative; }
+.password-wrap input { padding-inline-end: 5rem; }
+.password-wrap button {
+  position: absolute;
+  inset-inline-end: .45rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+  background: none;
+  border: 0;
+  font-size: .76rem;
+  padding: .35rem .5rem;
+  min-block-size: 1.75rem;
+}

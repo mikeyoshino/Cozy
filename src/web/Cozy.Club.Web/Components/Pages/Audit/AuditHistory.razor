@@ -1,0 +1,21 @@
+@inherits StudioPanel
+
+<StudioFeedback Busy="Busy" Error="@Error" Notice="@Notice" Reload="ReloadAsync" />
+@if (Loaded)
+{
+  <section class="card">
+    <div class="studio-record"><h2>รายการล่าสุด</h2><button disabled="@Busy" @onclick="ReloadAsync">โหลดล่าสุด</button></div>
+    @if (Records.Length == 0) { <p class="empty">ยังไม่มีประวัติการเปลี่ยนแปลง</p> }
+    @foreach (var entry in Records)
+    {
+      <details class="audit-entry" @key="entry.Id">
+        <summary><strong>@entry.Action</strong> · @Venue.Local(entry.At).ToString("dd/MM/yyyy HH:mm:ss") (@Venue.TimeZoneId)</summary>
+        <p class="sub">ผู้ดำเนินการ @entry.ActorId<br />รหัสรายการ @entry.EntityId</p>
+        <div class="field-grid">
+          <div><h3>ก่อนแก้ไข</h3><pre>@(entry.Before ?? "—")</pre></div>
+          <div><h3>หลังแก้ไข</h3><pre>@(entry.After ?? "—")</pre></div>
+        </div>
+      </details>
+    }
+  </section>
+}

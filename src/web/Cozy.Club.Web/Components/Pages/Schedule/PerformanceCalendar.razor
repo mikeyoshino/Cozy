@@ -1,0 +1,230 @@
+@inherits SchedulePanel
+@implements IDisposable
+
+<CozyPageHeader Title="@L["CalendarTitle"]" Subtitle="@(CanSchedule ? L["CalendarSubtitle"].Value : null)">
+    @if (CanSchedule && Data != null && PeriodEnd >= Today)
+    {
+        <CozyButton Class="primary" Icon="plus" disabled="@Busy" @onclick="() => Open(PeriodStart < Today ? Today : PeriodStart)">@L["AddArtist"]</CozyButton>
+    }
+</CozyPageHeader>
+@if (!ShowEditor && Error != null)
+{
+    <p role="alert" class="notice">@Error <CozyButton @onclick="Reload" disabled="@Busy">@L["Reload"]</CozyButton></p>
+}
+@if (Notice != null) { <p role="status" class="notice">@Notice</p> }
+@if (Data != null)
+{
+    <section class="section-card" aria-labelledby="calendar-period">
+        <header class="section-top calendar-heading">
+            <div><div class="eyebrow">@L["CalendarLabel"]</div><h2 id="calendar-period" aria-live="polite">@PeriodLabel</h2></div>
+            <div class="calendar-nav">
+                <CozyButton Class="calendar-previous" Icon="chevron" aria-label="@L["Previous"]" disabled="@Busy" @onclick="() => Move(-1)" />
+                <CozyButton disabled="@Busy" @onclick="GoToToday">@L[Month ? "ThisMonth" : "ThisWeek"]</CozyButton>
+                <CozyButton Icon="chevron" aria-label="@L["Next"]" disabled="@Busy" @onclick="() => Move(1)" />
+            </div>
+        </header>
+        <div class="calendar-scroll" role="region" aria-label="@L["CalendarLabel"]" tabindex="0">
+            <div class="calendar-weekdays" aria-hidden="true">
+                @for (var i = 0; i < 7; i++) { <div>@GridStart.AddDays(i).ToString("dddd")</div> }
+            </div>
+            <div class="calendar-grid">
+                @foreach (var day in Days)
+                {
+                    var past = day < Today;
+                    <article @key="day" class="calendar-day @(day < PeriodStart || day > PeriodEnd ? "outside" : "") @(past ? "past" : day == Today ? "today" : "")" aria-label="@(past ? L["ReadOnlyDay", day.ToString("D")].Value : day.ToString("D"))">
+                        <div class="calendar-day-head">
+                            <time datetime="@IsoDate(day)" aria-current="@(day == Today ? "date" : null)">@day.Day</time>
+                            @if (past)
+                            {
+                                <span class="day-lock" aria-hidden="true" title="@L["PastDayHint"]"><CozyIcon Name="lock" /></span>
+                            }
+                            else if (CanSchedule)
+                            {
+                                <button type="button" class="calendar-add" aria-label="@L["AddOn", day.ToString("D")]" disabled="@Busy" @onclick="() => Open(day)">+</button>
+                            }
+                        </div>
+                        <div class="calendar-cards">
+                            @foreach (var gig in ShowsOn(day))
+                            {
+                                <button type="button" @key="gig.Id" class="calendar-card" style="@CardStyle(ColorFor(gig.ArtistIds, gig.Color))" aria-label="@CardDescription(gig)" title="@CardDescription(gig)" disabled="@Busy" @onclick="() => Open(day, gig)">
+                                    <strong>@Lineup(gig)</strong>
+                                    <small>@Time(gig.StartsAt) · @L["Minutes", Duration(gig)]</small>
+                                </button>
+                            }
+                        </div>
+                        @if (CanSchedule && !past)
+                        {
+                            <button type="button" class="calendar-add-overlay" aria-label="@L["AddOn", day.ToString("D")]" disabled="@Busy" @onclick="() => Open(day)">+</button>
+                        }
+                    </article>
+                }
+            </div>
+        </div>
+    </section>
+    <details class="calendar-advanced">
+        <summary>@L["CalendarOptions"]</summary>
+        <div class="calendar-tools">
+            <CozyCheckbox Label="@L["WeekView"]" @bind-Checked:get="!Month" @bind-Checked:set="SwitchWeekView" disabled="@Busy" />
+            <CozyField Id="calendar-jump" Label="@L["JumpDate"]"><input id="calendar-jump" type="date" min="1900-01-01" max="9900-12-31" @bind="Anchor" @bind:after="Reload" disabled="@Busy" /></CozyField>
+            <CozyButton disabled="@Busy" @onclick="Reload">@L["Reload"]</CozyButton>
+            <span class="sub">@Data.TimeZoneId</span>
+        </div>
+        @if (Cancelled.Any())
+        {
+            <h3>@L["CancelledShows"]</h3>
+            <ul>
+                @foreach (var gig in Cancelled)
+                {
+                    <li><CozyButton disabled="@Busy" @onclick="() => Open(StartDay(gig), gig)">@StartDay(gig).ToString("d") · @Time(gig.StartsAt) · @Lineup(gig)</CozyButton></li>
+                }
+            </ul>
+        }
+        @if (Archived.Any())
+        {
+            <h3>@L["ArchivedShows"]</h3>
+            <ul>
+                @foreach (var gig in Archived)
+                {
+                    <li><CozyButton disabled="@Busy" @onclick="() => Open(StartDay(gig), gig)">@StartDay(gig).ToString("d") · @Time(gig.StartsAt) · @Lineup(gig)</CozyButton></li>
+                }
+            </ul>
+        }
+        @if (CanSchedule)
+        {
+            <h3>@L["CopyWeek"]</h3>
+            <div class="calendar-tools">
+                <CozyField Id="source-week" Label="@L["SourceWeek"]"><input type="date" id="source-week" @bind="CopyFrom" /></CozyField>
+                <CozyField Id="target-week" Label="@L["TargetWeek"]"><input type="date" id="target-week" @bind="CopyTo" /></CozyField>
+                <CozyButton disabled="@Busy" @onclick="CloneWeek">@L["Copy"]</CozyButton>
+            </div>
+        }
+        @if (Venue.Has(ClubPermission.StagesManage))
+        {
+            <div class="calendar-tools">
+                <CozyTextInput Id="new-stage" Label="@L["StageName"]" @bind-Value="NewStage" maxlength="100" />
+                <CozyButton disabled="@(Busy || string.IsNullOrWhiteSpace(NewStage))" @onclick="CreateStage">@L["AddStage"]</CozyButton>
+            </div>
+        }
+    </details>
+
+    @if (ShowEditor)
+    {
+        <dialog class="modal performance-editor" aria-labelledby="performance-heading" @ref="Dialog">
+            <header class="modal-head">
+                <h2 id="performance-heading">@L[Editing == null ? "NewShow" : CanEdit ? "EditShow" : "ShowDetails"]</h2>
+                <CozyButton Icon="close" aria-label="@L["Close"]" data-dialog-cancel disabled="@Busy" @onclick="Close" />
+            </header>
+            <div class="modal-body">
+                <div class="performance-date">
+                    <span>@EditorStart?.ToString("D")</span>
+                    @if (Editing != null) { <span>@L[Editing.Status]</span> }
+                </div>
+                @if (Error != null) { <p class="notice" role="alert">@Error</p> }
+                <form novalidate @onsubmit="Save" @onsubmit:preventDefault>
+                    @if (Attempted && PastStart)
+                    {
+                        <CozyValidationMessage Message="@L["PastDayHint"]" />
+                    }
+                    <fieldset disabled="@(Busy || !CanEdit)">
+                        <CozyArtistPicker Id="performance-artists" Label="@L["ArtistLabel"]" Options="@Data.Artists" @bind-Selected="Artists" Error="@ArtistError" />
+                        <div class="field-grid time-fields">
+                            <CozyShowTimeInput Id="performance-start" Label="@L["Start"]" @bind-Value="StartValue" Error="@StartError" />
+                            <CozyDurationInput Id="performance-duration" Label="@L["Duration"]" @bind-Value="MinutesValue" Error="@MinutesError" />
+                        </div>
+                        <CozyValidationMessage Id="performance-overlap" Message="@OverlapError" />
+                        @if (EditorEnd is { } end)
+                        {
+                            <p class="sub ends-at" aria-live="polite">@L["EndsAt", end.ToString("g")]</p>
+                        }
+                        @if (Data.Stages.Count > 1)
+                        {
+                            <CozyDropdown Id="performance-stage" Label="@L["Stage"]" Options="@StageOptions" @bind-Value="StageValue" />
+                        }
+                        @if (Artists.Count > 0)
+                        {
+                            <div class="calendar-card performance-preview" style="@CardStyle(EditorColor)">
+                                @if (PreviewImage != null) { <img src="@PreviewImage" alt="" width="44" height="44" /> }
+                                <div><strong>@PreviewTitle</strong><small>@(StartsAt is { } time ? Time(time) : "") · @L["Minutes", MinutesValue ?? ""]</small>
+                                    @if (PreviewGenres.Length > 0) { <small>@PreviewGenres</small> }
+                                </div>
+                            </div>
+                        }
+                        <details class="editor-options">
+                            <summary>@L["MoreDetails"]</summary>
+                            <CozyTextInput Type="date" Id="performance-date" Label="@L["ServiceDate"]" min="@IsoDate(MinServiceDate(NextDay))" @bind-Value="DateValue" Error="@DateError" />
+                            <CozyCheckbox Label="@L["NextDayStart"]" @bind-Checked="NextDay" />
+                            <CozyColorPicker Id="show-color" Label="@L["CardColor"]" Value="@EditorColor" ValueChanged="value => ColorOverride = value" />
+                            @if (ColorOverride != null)
+                            {
+                                <CozyButton @onclick="() => ColorOverride = null">@L["UseArtistColor"]</CozyButton>
+                            }
+                            <CozyTextInput Id="show-title" Label="@L["ShowTitle"]" @bind-Value="Title" maxlength="200" />
+                            <CozyTextInput Id="show-image" Type="url" Label="@L["Image"]" @bind-Value="ImageUrl" maxlength="500" Error="@ImageError" />
+                            <CozyField Id="show-message" Label="@L["CustomerMessage"]"><textarea id="show-message" maxlength="2000" @bind="Message"></textarea></CozyField>
+                            <CozyField Id="show-note" Label="@L["InternalNote"]"><textarea id="show-note" maxlength="2000" @bind="Note"></textarea></CozyField>
+                            <fieldset><legend>@L["Genres"]</legend>
+                                <div class="check-options">
+                                    @foreach (var genre in Data.Genres)
+                                    {
+                                        <CozyCheckbox @key="genre.Id" Label="@genre.Name" Checked="@Genres.Contains(genre.Id)" CheckedChanged="value => Toggle(Genres, genre.Id, value)" />
+                                    }
+                                </div>
+                            </fieldset>
+                            @if (Editing == null)
+                            {
+                                <CozyCheckbox Label="@L["Weekly"]" @bind-Checked="Recurring" />
+                                @if (Recurring)
+                                {
+                                    <CozyField Id="repeat-through" Label="@L["RepeatThrough"]" Error="@RepeatError"><input type="date" id="repeat-through" @bind="RepeatThrough" /></CozyField>
+                                }
+                            }
+                            @if (Editing?.SeriesId != null)
+                            {
+                                <CozyCheckbox Label="@L["Following"]" @bind-Checked="Following" @bind-Checked:after="LoadOccurrences" />
+                                @if (Following && Occurrences != null) { <span>@L["Occurrences", Occurrences.Length]</span> }
+                            }
+                        </details>
+                        @if (CanEdit)
+                        {
+                            <div class="modal-foot">
+                                <CozyButton Class="primary" type="submit" disabled="@Busy">@L["Save"]</CozyButton>
+                            </div>
+                        }
+                    </fieldset>
+                </form>
+                @if (CanCancel)
+                {
+                    @if (ConfirmRemoval)
+                    {
+                        <div class="removal-confirm" role="group" aria-label="@L["Confirm"]">
+                            <p>@L["ConfirmCancel"]</p>
+                            <CozyButton Class="danger" disabled="@Busy" @onclick="Cancel">@L["CancelShow"]</CozyButton>
+                            <CozyButton disabled="@Busy" @onclick="() => ConfirmRemoval = false">@L["KeepShow"]</CozyButton>
+                        </div>
+                    }
+                    else
+                    {
+                        <CozyButton Class="danger" Icon="trash" disabled="@Busy" @onclick="() => ConfirmRemoval = true">@L["CancelShow"]</CozyButton>
+                    }
+                }
+                @if (Editing is { Status: "Cancelled" } && Venue.Has(ClubPermission.ScheduleCancel))
+                {
+                    <CozyButton disabled="@Busy" @onclick="LoadFollowUps">@L["CheckBookings"]</CozyButton>
+                    @if (FollowUps != null)
+                    {
+                        @if (FollowUps.Length == 0) { <p>@L["NoBookings"]</p> }
+                        @foreach (var item in FollowUps) { <p>@L["Booking", item.ReservationId, item.UserId]</p> }
+                    }
+                }
+                @if (Editing is { Status: not "Archived" } && CanSchedule)
+                {
+                    <details class="editor-options">
+                        <summary>@L["CopyShow"]</summary>
+                        <CozyField Id="copy-date" Label="@L["CopyDate"]" Error="@(CopyDate < MinServiceDate(Editing.StartsNextDay) ? L["PastDayHint"].Value : null)"><input type="date" id="copy-date" min="@IsoDate(MinServiceDate(Editing.StartsNextDay))" @bind="CopyDate" /></CozyField>
+                        <CozyButton disabled="@(Busy || CopyDate < MinServiceDate(Editing.StartsNextDay))" @onclick="Copy">@L["Copy"]</CozyButton>
+                    </details>
+                }
+            </div>
+        </dialog>
+    }
+}

@@ -1,0 +1,45 @@
+@page "/account"
+@layout AccountLayout
+@attribute [ExcludeFromInteractiveRouting]
+@inject IStringLocalizer<SharedResource> L
+
+
+<PageTitle>Cozy Club</PageTitle>
+
+<main class="account-page">
+    <h1>@L["VenueAccount"]</h1>
+    @if (Context.User.Identity is { IsAuthenticated: true } account)
+    {
+        <p>@AccountEmail</p>
+        @if (Venues.Length > 0)
+        {
+            <EditForm Model="Branch" FormName="account-branch" OnSubmit="ApplyBranchAsync">
+                <CozyDropdown Id="studio-branch" name="Input.VenueId" Label="@L["ManagedVenue"]"
+                              Value="@Branch.VenueId" Options="@Options" Error="@BranchError" />
+                <CozyButton type="submit" Class="primary">@L["UseBranch"]</CozyButton>
+            </EditForm>
+        }
+        else
+        {
+            <p role="status">@(BranchError ?? L["NoVenues"].Value)</p>
+        }
+        <p><a href="@ClubSignIn.StudioHome">@L["ClubOpenStudio"]</a></p>
+        <form method="post" action="/account/logout">
+            <AntiforgeryToken />
+            <button type="submit">@L["SignOut"]</button>
+        </form>
+    }
+    else
+    {
+        @if (Access == "denied")
+        {
+            <p role="alert">This account does not have access to Cozy Club.</p>
+        }
+        <p><a href="@SignInUrl("/account/sign-in")" data-enhance-nav="false">@L["ClubPasswordSignIn"]</a></p>
+        @if (!string.IsNullOrWhiteSpace(Configuration["ClubAuth:Authority"]))
+        {
+            <p><a href="@SignInUrl("/account/login")" data-enhance-nav="false">@L["ClubOrganizationSignIn"]</a></p>
+        }
+        <p><a href="/onboarding" data-enhance-nav="false">@L["LandingRegister"]</a></p>
+    }
+</main>

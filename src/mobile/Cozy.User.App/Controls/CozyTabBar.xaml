@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView
+    x:Class="Cozy.User.App.Controls.CozyTabBar"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    HorizontalOptions="Fill"
+    VerticalOptions="End">
+
+    <!--
+        The app's custom floating bottom navigation. It replaces the stock Shell tab bar: a dark
+        capsule with a hairline border and a soft elevation, five equal tap columns, and a charcoal
+        pill that slides between the active item. The outer grid is input-transparent so taps land on
+        the page behind it outside this control's own bounds (the bar is only as tall as itself, the
+        page content is never covered by a full-screen overlay).
+    -->
+    <ContentView.Resources>
+
+        <Style x:Key="TabIcon" TargetType="Label">
+            <Setter Property="FontFamily" Value="MaterialIcons" />
+            <Setter Property="FontSize" Value="23" />
+            <Setter Property="HorizontalTextAlignment" Value="Center" />
+            <Setter Property="TextColor" Value="{StaticResource CozySub}" />
+            <Setter Property="VerticalOptions" Value="Center" />
+        </Style>
+
+        <Style x:Key="TabLabel" TargetType="Label">
+            <Setter Property="FontFamily" Value="GoogleSansMedium" />
+            <Setter Property="FontSize" Value="10.5" />
+            <Setter Property="HorizontalTextAlignment" Value="Center" />
+            <Setter Property="TextColor" Value="{StaticResource CozySub}" />
+        </Style>
+
+    </ContentView.Resources>
+
+    <Grid
+        Margin="15,0,15,12"
+        CascadeInputTransparent="False"
+        InputTransparent="True"
+        VerticalOptions="End">
+
+        <Border
+            x:Name="Bar"
+            Padding="6,0"
+            BackgroundColor="{StaticResource CozyNavigation}"
+            HeightRequest="64"
+            Stroke="{StaticResource CozyLine}"
+            StrokeShape="RoundRectangle 24"
+            StrokeThickness="1">
+
+            <Border.Shadow>
+                <Shadow
+                    Brush="#000000"
+                    Offset="0,8"
+                    Opacity="0.12"
+                    Radius="24" />
+            </Border.Shadow>
+
+            <Grid>
+
+                <!--  The sliding active pill, positioned in code from the measured item width.  -->
+                <AbsoluteLayout x:Name="PillLayer" InputTransparent="True">
+                    <Border
+                        x:Name="ActivePill"
+                        BackgroundColor="{StaticResource CozySoftDeep}"
+                        StrokeShape="RoundRectangle 16"
+                        StrokeThickness="0" />
+                </AbsoluteLayout>
+
+                <!--  Five equal tap columns, icon above label.  -->
+                <Grid x:Name="Items" ColumnDefinitions="*,*,*,*,*">
+
+                    <Grid
+                        x:Name="FeedItem"
+                        Grid.Column="0"
+                        BackgroundColor="Transparent">
+                        <Grid.GestureRecognizers>
+                            <TapGestureRecognizer CommandParameter="feed" Tapped="OnItemTapped" />
+                        </Grid.GestureRecognizers>
+                        <VerticalStackLayout
+                            HorizontalOptions="Center"
+                            Spacing="2"
+                            VerticalOptions="Center">
+                            <Label
+                                x:Name="FeedIcon"
+                                Style="{StaticResource TabIcon}"
+                                Text="{StaticResource IconHome}" />
+                            <Label
+                                x:Name="FeedLabel"
+                                Style="{StaticResource TabLabel}"
+                                Text="ฟีด" />
+                        </VerticalStackLayout>
+                    </Grid>
+
+                    <Grid
+                        x:Name="RadarItem"
+                        Grid.Column="1"
+                        BackgroundColor="Transparent">
+                        <Grid.GestureRecognizers>
+                            <TapGestureRecognizer CommandParameter="radar" Tapped="OnItemTapped" />
+                        </Grid.GestureRecognizers>
+                        <VerticalStackLayout
+                            HorizontalOptions="Center"
+                            Spacing="2"
+                            VerticalOptions="Center">
+                            <Label
+                                x:Name="RadarIcon"
+                                Style="{StaticResource TabIcon}"
+                                Text="{StaticResource IconPin}" />
+                            <Label
+                                x:Name="RadarLabel"
+                                Style="{StaticResource TabLabel}"
+                                Text="เรดาร์" />
+                        </VerticalStackLayout>
+                    </Grid>
+
+                    <Grid
+                        x:Name="CommunityItem"
+                        Grid.Column="2"
+                        BackgroundColor="Transparent">
+                        <Grid.GestureRecognizers>
+                            <TapGestureRecognizer CommandParameter="community" Tapped="OnItemTapped" />
+                        </Grid.GestureRecognizers>
+                        <VerticalStackLayout
+                            HorizontalOptions="Center"
+                            Spacing="2"
+                            VerticalOptions="Center">
+                            <Label
+                                x:Name="CommunityIcon"
+                                Style="{StaticResource TabIcon}"
+                                Text="{StaticResource IconPeople}" />
+                            <Label
+                                x:Name="CommunityLabel"
+                                Style="{StaticResource TabLabel}"
+                                Text="สังคม" />
+                        </VerticalStackLayout>
+                    </Grid>
+
+                    <Grid
+                        x:Name="MarketplaceItem"
+                        Grid.Column="3"
+                        BackgroundColor="Transparent">
+                        <Grid.GestureRecognizers>
+                            <TapGestureRecognizer CommandParameter="marketplace" Tapped="OnItemTapped" />
+                        </Grid.GestureRecognizers>
+                        <VerticalStackLayout
+                            HorizontalOptions="Center"
+                            Spacing="2"
+                            VerticalOptions="Center">
+                            <Label
+                                x:Name="MarketplaceIcon"
+                                Style="{StaticResource TabIcon}"
+                                Text="{StaticResource IconStorefront}" />
+                            <Label
+                                x:Name="MarketplaceLabel"
+                                Style="{StaticResource TabLabel}"
+                                Text="ตลาด" />
+                        </VerticalStackLayout>
+                    </Grid>
+
+                    <Grid
+                        x:Name="ProfileItem"
+                        Grid.Column="4"
+                        BackgroundColor="Transparent">
+                        <Grid.GestureRecognizers>
+                            <TapGestureRecognizer CommandParameter="profile" Tapped="OnItemTapped" />
+                        </Grid.GestureRecognizers>
+                        <VerticalStackLayout
+                            HorizontalOptions="Center"
+                            Spacing="2"
+                            VerticalOptions="Center">
+                            <Label
+                                x:Name="ProfileIcon"
+                                Style="{StaticResource TabIcon}"
+                                Text="{StaticResource IconPerson}" />
+                            <Label
+                                x:Name="ProfileLabel"
+                                Style="{StaticResource TabLabel}"
+                                Text="โปรไฟล์" />
+                        </VerticalStackLayout>
+                    </Grid>
+
+                </Grid>
+            </Grid>
+        </Border>
+    </Grid>
+
+</ContentView>

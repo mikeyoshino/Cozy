@@ -1,0 +1,23 @@
+@page "/admin/login"
+@layout AccountLayout
+@inject IStringLocalizer<AdminResource> L
+
+  <PageTitle>@L["Text001"] Cozy</PageTitle>
+  <main class="admin-shell admin-login">
+    <span class="eyebrow">COZY / PLATFORM</span>
+    <h1>@L["Text002"]</h1>
+    <p>@L["Text003"]</p>
+    @if (Error is not null)
+    {
+      <p role="alert">@L["Text004"]</p>
+    }
+    <form method="post" action="/admin/sign-in">
+      <AntiforgeryToken />
+      <label>@L["Text005"]<input name="phoneNumber" autocomplete="username" required maxlength="20" />
+      </label>
+      <label>@L["Text006"]<input name="password" type="password" autocomplete="current-password" required maxlength="1024" />
+      </label>
+      <CozyButton type="submit">@L["Text007"]</CozyButton>
+    </form>
+    <a href="/">@L["Text008"]</a>
+  </main>

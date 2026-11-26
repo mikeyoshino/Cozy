@@ -14,14 +14,18 @@ public sealed class FeedController(ISender sender) : ApiControllerBase
   public async Task<IActionResult> Get(
     [FromQuery] int? page,
     [FromQuery] int? pageSize,
-    CancellationToken cancellationToken) =>
-    ToActionResult(await sender.Send(new GetFeedQuery(page ?? 1, pageSize ?? 20), cancellationToken));
+    CancellationToken cancellationToken)
+  {
+    return ToActionResult(await sender.Send(new GetFeedQuery(page ?? 1, pageSize ?? 20), cancellationToken));
+  }
 
   [HttpPost(CreatePostCommand.RouteTemplate)]
   [EndpointName(CreatePostCommand.RouteName)]
   [Authorize]
   public async Task<IActionResult> Create(
     [FromBody] CreatePostCommand command,
-    CancellationToken cancellationToken) =>
-    ToActionResult(await sender.Send(command, cancellationToken));
+    CancellationToken cancellationToken)
+  {
+    return ToActionResult(await sender.Send(command, cancellationToken));
+  }
 }

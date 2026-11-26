@@ -1,0 +1,273 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+  <data name="Text001" xml:space="preserve">
+    <value>Platform administrator sign in ·</value>
+  </data>
+  <data name="Text002" xml:space="preserve">
+    <value>Platform administrators</value>
+  </data>
+  <data name="Text003" xml:space="preserve">
+    <value>Sign in to manage community posts, reports, and media.</value>
+  </data>
+  <data name="Text004" xml:space="preserve">
+    <value>Sign in failed. Check your credentials and try again.</value>
+  </data>
+  <data name="Text005" xml:space="preserve">
+    <value>Phone number</value>
+  </data>
+  <data name="Text006" xml:space="preserve">
+    <value>Password</value>
+  </data>
+  <data name="Text007" xml:space="preserve">
+    <value>Sign in</value>
+  </data>
+  <data name="Text008" xml:space="preserve">
+    <value>Back to home</value>
+  </data>
+  <data name="Text009" xml:space="preserve">
+    <value>Community moderation</value>
+  </data>
+  <data name="Text010" xml:space="preserve">
+    <value>Post text</value>
+  </data>
+  <data name="Text011" xml:space="preserve">
+    <value>Posts</value>
+  </data>
+  <data name="Text012" xml:space="preserve">
+    <value>No posts found</value>
+  </data>
+  <data name="Text013" xml:space="preserve">
+    <value>Reports</value>
+  </data>
+  <data name="Text014" xml:space="preserve">
+    <value>No reports found</value>
+  </data>
+  <data name="Text015" xml:space="preserve">
+    <value>Media jobs</value>
+  </data>
+  <data name="Text016" xml:space="preserve">
+    <value>No media jobs found</value>
+  </data>
+  <data name="Text017" xml:space="preserve">
+    <value>Review details</value>
+  </data>
+  <data name="Text018" xml:space="preserve">
+    <value>Post image</value>
+  </data>
+  <data name="Text019" xml:space="preserve">
+    <value>Enter a reason for the audit history</value>
+  </data>
+  <data name="Text020" xml:space="preserve">
+    <value>Platform administrators only</value>
+  </data>
+  <data name="Text021" xml:space="preserve">
+    <value>All</value>
+  </data>
+  <data name="Text022" xml:space="preserve">
+    <value>Search</value>
+  </data>
+  <data name="Text023" xml:space="preserve">
+    <value>Unassigned</value>
+  </data>
+  <data name="Text024" xml:space="preserve">
+    <value>Review details</value>
+  </data>
+  <data name="Text025" xml:space="preserve">
+    <value>Restore post</value>
+  </data>
+  <data name="Text026" xml:space="preserve">
+    <value>Remove post</value>
+  </data>
+  <data name="Text027" xml:space="preserve">
+    <value>Dismiss report</value>
+  </data>
+  <data name="Text028" xml:space="preserve">
+    <value>Community moderation ·</value>
+  </data>
+  <data name="Text029" xml:space="preserve">
+    <value>Administrator sign in</value>
+  </data>
+  <data name="Text030" xml:space="preserve">
+    <value>Community moderation</value>
+  </data>
+  <data name="Text031" xml:space="preserve">
+    <value>Review posts, reports, and media processing.</value>
+  </data>
+  <data name="Text032" xml:space="preserve">
+    <value>Sign out</value>
+  </data>
+  <data name="Text033" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="Text034" xml:space="preserve">
+    <value>Search / Refresh</value>
+  </data>
+  <data name="Text035" xml:space="preserve">
+    <value>Loading…</value>
+  </data>
+  <data name="Text036" xml:space="preserve">
+    <value>Author / Content</value>
+  </data>
+  <data name="Text037" xml:space="preserve">
+    <value>Published</value>
+  </data>
+  <data name="Text038" xml:space="preserve">
+    <value>Actions</value>
+  </data>
+  <data name="Text039" xml:space="preserve">
+    <value>Review</value>
+  </data>
+  <data name="Text040" xml:space="preserve">
+    <value>Reason</value>
+  </data>
+  <data name="Text041" xml:space="preserve">
+    <value>Status / Reviewer</value>
+  </data>
+  <data name="Text042" xml:space="preserve">
+    <value>Reported</value>
+  </data>
+  <data name="Text043" xml:space="preserve">
+    <value>Media ID / Owner</value>
+  </data>
+  <data name="Text044" xml:space="preserve">
+    <value>Attempts / Error</value>
+  </data>
+  <data name="Text045" xml:space="preserve">
+    <value>Retry</value>
+  </data>
+  <data name="Text046" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="Text047" xml:space="preserve">
+    <value>Venue:</value>
+  </data>
+  <data name="Text048" xml:space="preserve">
+    <value>Reporter:</value>
+  </data>
+  <data name="Text049" xml:space="preserve">
+    <value>Reviewer:</value>
+  </data>
+  <data name="Text050" xml:space="preserve">
+    <value>Decision:</value>
+  </data>
+  <data name="Text051" xml:space="preserve">
+    <value>Media</value>
+  </data>
+  <data name="Text052" xml:space="preserve">
+    <value>Action reason</value>
+  </data>
+  <data name="Text053" xml:space="preserve">
+    <value>Assign to me</value>
+  </data>
+  <data name="Text054" xml:space="preserve">
+    <value>Decision</value>
+  </data>
+  <data name="Text055" xml:space="preserve">
+    <value>Confirm decision</value>
+  </data>
+  <data name="Text056" xml:space="preserve">
+    <value>Confirm processing retry</value>
+  </data>
+  <data name="Text057" xml:space="preserve">
+    <value>Audit history</value>
+  </data>
+  <data name="Text058" xml:space="preserve">
+    <value>No audit history yet</value>
+  </data>
+  <data name="Text059" xml:space="preserve">
+    <value>Actor:</value>
+  </data>
+  <data name="Text060" xml:space="preserve">
+    <value>Cannot connect to the service. Please try again.</value>
+  </data>
+  <data name="Text061" xml:space="preserve">
+    <value>Action saved.</value>
+  </data>
+  <data name="Text062" xml:space="preserve">
+    <value>Processing retry requested.</value>
+  </data>
+  <data name="Text063" xml:space="preserve">
+    <value>Changes recorded</value>
+  </data>
+  <data name="Text064" xml:space="preserve">
+    <value>Processing service unavailable</value>
+  </data>
+  <data name="Text065" xml:space="preserve">
+    <value>Invalid image file</value>
+  </data>
+  <data name="Text066" xml:space="preserve">
+    <value>Uploaded</value>
+  </data>
+  <data name="Text067" xml:space="preserve">
+    <value>Expired</value>
+  </data>
+  <data name="Text068" xml:space="preserve">
+    <value>Manage report</value>
+  </data>
+  <data name="Text069" xml:space="preserve">
+    <value>Moderate post</value>
+  </data>
+  <data name="Text070" xml:space="preserve">
+    <value>Dismiss report</value>
+  </data>
+  <data name="Text071" xml:space="preserve">
+    <value>Published</value>
+  </data>
+  <data name="Text072" xml:space="preserve">
+    <value>Awaiting media</value>
+  </data>
+  <data name="Text073" xml:space="preserve">
+    <value>Failed</value>
+  </data>
+  <data name="Text074" xml:space="preserve">
+    <value>Removed</value>
+  </data>
+  <data name="Text075" xml:space="preserve">
+    <value>Deleted</value>
+  </data>
+  <data name="Text076" xml:space="preserve">
+    <value>Open</value>
+  </data>
+  <data name="Text077" xml:space="preserve">
+    <value>Assigned</value>
+  </data>
+  <data name="Text078" xml:space="preserve">
+    <value>Resolved</value>
+  </data>
+  <data name="Text079" xml:space="preserve">
+    <value>Pending</value>
+  </data>
+  <data name="Text080" xml:space="preserve">
+    <value>Processing</value>
+  </data>
+  <data name="Text081" xml:space="preserve">
+    <value>Ready</value>
+  </data>
+  <data name="Text082" xml:space="preserve">
+    <value>Harassment</value>
+  </data>
+  <data name="Text083" xml:space="preserve">
+    <value>Hate</value>
+  </data>
+  <data name="Text084" xml:space="preserve">
+    <value>Spam</value>
+  </data>
+  <data name="Text085" xml:space="preserve">
+    <value>Privacy violation</value>
+  </data>
+  <data name="Text086" xml:space="preserve">
+    <value>Other</value>
+  </data>
+  <data name="Text087" xml:space="preserve">
+    <value>Session expired. Please sign in again.</value>
+  </data>
+  <data name="Text088" xml:space="preserve">
+    <value>The record changed. Refresh before trying again.</value>
+  </data>
+  <data name="Text089" xml:space="preserve">
+    <value>Unable to complete this action. Check your access and try again.</value>
+  </data>
+  <data name="Text090" xml:space="preserve">
+    <value>No data found</value>
+  </data>
+</root>

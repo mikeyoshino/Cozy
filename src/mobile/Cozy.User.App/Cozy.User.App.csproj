@@ -47,12 +47,21 @@
 		<TargetPlatformMinVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</TargetPlatformMinVersion>
 	</PropertyGroup>
 
+	<PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">
+		<CozyAndroidMapsKey>$(COZY_ANDROID_MAPS_API_KEY)</CozyAndroidMapsKey>
+		<CozyAndroidMapsKey Condition="'$(CozyAndroidMapsKey)' == '' and Exists('$(MSBuildProjectDirectory)/.env.android-maps')">$([System.IO.File]::ReadAllText('$(MSBuildProjectDirectory)/.env.android-maps').Trim())</CozyAndroidMapsKey>
+		<CozyAndroidMapsKey Condition="'$(CozyAndroidMapsKey)' == ''">REPLACE_WITH_GOOGLE_MAPS_API_KEY</CozyAndroidMapsKey>
+		<AndroidManifestPlaceholders>$(AndroidManifestPlaceholders);cozyAndroidMapsKey=$(CozyAndroidMapsKey)</AndroidManifestPlaceholders>
+	</PropertyGroup>
+
 	<ItemGroup>
+		<AssemblyMetadata Include="CozyIosMapsKey" Value="$(COZY_IOS_MAPS_API_KEY)" Condition="'$(COZY_IOS_MAPS_API_KEY)' != ''" />
+		<AssemblyMetadata Include="CozyApiBaseUrl" Value="$(CozyApiBaseUrl)" Condition="'$(CozyApiBaseUrl)' != ''" />
 		<!-- App Icon -->
-		<MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#512BD4" />
+		<MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\Splash\splash.svg" ForegroundScale="0.65" Color="#080609" />
 
 		<!-- Splash Screen -->
-		<MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#512BD4" BaseSize="128,128" />
+		<MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#080609" BaseSize="134,134" />
 
 		<!-- Images -->
 		<MauiImage Include="Resources\Images\*" />
@@ -69,6 +78,7 @@
 	<ItemGroup>
 		<PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
 		<PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="10.0.0" />
+		<PackageReference Include="QRCoder" Version="1.9.0" />
 		<PackageReference Include="MPowerKit.GoogleMaps" Version="4.0.0" />
 	</ItemGroup>
 

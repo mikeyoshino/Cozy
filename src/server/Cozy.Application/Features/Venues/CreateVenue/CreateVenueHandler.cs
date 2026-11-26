@@ -23,7 +23,8 @@ public sealed class CreateVenueHandler(
       command.Latitude,
       command.Longitude,
       currentUser.UserId,
-      command.GenreIds);
+      command.GenreIds,
+      timeZoneId: command.TimeZoneId);
 
     venues.Add(venue);
     await unitOfWork.SaveChangesAsync(cancellationToken);

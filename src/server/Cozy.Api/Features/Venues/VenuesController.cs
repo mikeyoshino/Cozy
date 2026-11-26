@@ -1,26 +1,26 @@
 namespace Cozy.Api.Features.Venues;
 
-using Cozy.Contracts.Features.Venues.CreateVenue;
 using Cozy.Contracts.Features.Venues.GetVenue;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http.Extensions;
 using Microsoft.AspNetCore.Mvc;
 
 [ApiController]
 public sealed class VenuesController(ISender sender) : ApiControllerBase
 {
-  [HttpPost(CreateVenueCommand.RouteTemplate)]
-  [EndpointName(CreateVenueCommand.RouteName)]
-  [Authorize]
-  public async Task<IActionResult> Create(
-    [FromBody] CreateVenueCommand command,
-    CancellationToken cancellationToken) =>
-    ToActionResult(await sender.Send(command, cancellationToken));
-
   [HttpGet(GetVenueQuery.RouteTemplate)]
   [EndpointName(GetVenueQuery.RouteName)]
   [AllowAnonymous]
   public async Task<IActionResult> Get(
     [FromRoute] Guid venueId,
-    CancellationToken cancellationToken) =>
-    ToActionResult(await sender.Send(new GetVenueQuery(venueId), cancellationToken));
+    CancellationToken cancellationToken)
+  {
+    var result = await sender.Send(new GetVenueQuery(venueId), cancellationToken);
+    if (result.Value is { CoverImageUrl: { } cover } venue && cover.StartsWith("/media/artists/", StringComparison.Ordinal))
+    {
+      var url = UriHelper.BuildAbsolute(Request.Scheme, Request.Host, Request.PathBase, cover);
+      return ToActionResult<GetVenueResponse>(venue with { CoverImageUrl = url });
+    }
+    return ToActionResult(result);
+  }
 }

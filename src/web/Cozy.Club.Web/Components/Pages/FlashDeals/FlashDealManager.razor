@@ -1,0 +1,106 @@
+@inherits StudioPanel
+
+<StudioFeedback Busy="Busy" Error="@Error" Notice="@Notice" Reload="ReloadAsync" />
+@if (Loaded)
+{
+  <fieldset disabled="@Busy" class="studio-fields">
+    @if (CanFlash || CanStandard)
+    {
+      <section class="card">
+        <h2>เปิดข้อเสนอ</h2>
+        @if (Templates.Length == 0)
+        {
+          <p class="empty">ยังไม่มีโปรโมชั่นที่เตรียมไว้</p>
+          @if (CanStandard) { <a class="studio-link" href="@($"/studio/promotions?venue={Venue.Id}")">สร้างโปรโมชั่นของร้าน</a> }
+        }
+        else
+        {
+          <div class="field-grid">
+            <CozyField Id="deal-template" Label="โปรโมชั่น">
+              <select id="deal-template" value="@Current?.Id" @onchange="SelectAsync">
+                @foreach (var template in Templates) { <option value="@template.Id">@template.Details.Name</option> }
+              </select>
+            </CozyField>
+            <CozyField Id="offer-format" Label="ประเภทการเปิดใช้">
+              <select id="offer-format" @bind="OfferFormat" @bind:after="PreviewAsync">
+                @if (CanFlash) { <option value="flash">Flash Deal</option> }
+                @if (CanStandard) { <option value="regular">โปรโมชั่นปกติ</option> }
+              </select>
+            </CozyField>
+          </div>
+          @if (Current is { Details: var p })
+          {
+            <div class="notice neutral">
+              <strong>@p.Description</strong><br />
+              @p.Terms
+              <p>รับสิทธิ์ @Time(p.ClaimFrom) – @Time(p.ClaimUntil)<br />ใช้สิทธิ์ @Time(p.UseFrom) – @Time(p.UseUntil)</p>
+              <p>@Benefit(p) · @Scope(p) · จำกัด @p.PerAccount สิทธิ์ต่อบัญชี</p>
+            </div>
+            <div class="field-grid">
+              <CozyField Id="deal-quota" Label="จำนวนสิทธิ์ (เว้นว่างถ้าไม่จำกัด)">
+                <input id="deal-quota" type="number" min="1" @bind="Quota" @bind:after="PreviewAsync"
+                       aria-describedby="quota-issue" aria-invalid="@FieldErrors.ContainsKey("quota").ToString().ToLowerInvariant()" />
+                @if (FieldErrors.TryGetValue("quota", out var issues))
+                {
+                  <small id="quota-issue" role="alert">@string.Join(" · ", issues)</small>
+                }
+              </CozyField>
+              <CozyField Id="deal-end" Label="@($"สิ้นสุดการรับสิทธิ์ · {Venue.TimeZoneId}")">
+                <input id="deal-end" type="datetime-local" required @bind="EndTime" @bind:after="PreviewAsync"
+                       aria-describedby="end-issue" aria-invalid="@FieldErrors.ContainsKey("endsAt").ToString().ToLowerInvariant()" />
+                @if (FieldErrors.TryGetValue("endsAt", out var endIssues))
+                {
+                  <small id="end-issue" role="alert">@string.Join(" · ", endIssues)</small>
+                }
+              </CozyField>
+            </div>
+            @if (Checking) { <p role="status">กำลังตรวจสอบข้อเสนอ…</p> }
+            else if (PreviewError is not null)
+            {
+              <div class="notice neutral" role="alert">
+                @if (FieldErrors.Count == 0) { <span>@PreviewError</span> }
+                @foreach (var field in FieldErrors.Where(f => f.Key is not ("quota" or "endsAt")))
+                {
+                  <p><strong>@FieldLabel(field.Key)</strong> · @string.Join(" · ", field.Value)</p>
+                }
+                <button @onclick="PreviewAsync">ตรวจสอบอีกครั้ง</button>
+              </div>
+            }
+            else if (Preview is { } result)
+            {
+              <p role="status">พร้อมเปิด · โควตา @Count(result.Remaining) · @(p.TicketTypeId is null ? "โต๊ะที่เข้าเงื่อนไข" : "ตั๋วที่เข้าเงื่อนไข") @result.Available</p>
+            }
+            <button class="primary" disabled="@(Checking || Preview is null)" @onclick="ActivateAsync">@(IsFlash ? "เปิด Flash Deal" : "เปิดโปรโมชั่น")</button>
+          }
+        }
+      </section>
+    }
+    <section class="card">
+      <div class="studio-record"><h2>ข้อเสนอของสาขา</h2><button @onclick="ReloadAsync">โหลดล่าสุด</button></div>
+      @if (Deals.Length == 0) { <p class="empty">ยังไม่มีข้อเสนอที่เปิดใช้</p> }
+      @foreach (var deal in Deals)
+      {
+        <div class="studio-record" @key="deal.Id">
+          <div><strong>@deal.Name</strong> · @(deal.IsFlash ? "Flash Deal" : "โปรโมชั่นปกติ")
+            <p class="sub">@StateLabel(deal.State) · สิ้นสุด @Time(deal.EndsAt)</p>
+            <p class="sub">โควตาคงเหลือ @Count(deal.Remaining) · จำนวนที่พร้อมขาย @deal.Available</p>
+          </div>
+          <div class="row">
+            @if (deal.State == DealState.Paused && CanActivate(deal))
+            {
+              <button @onclick='() => TransitionAsync(deal, "resume")'>เปิดต่อ</button>
+            }
+            @if (deal.State is DealState.Active or DealState.SoldOut && CanStop(deal))
+            {
+              <button @onclick='() => TransitionAsync(deal, "pause")'>หยุดชั่วคราว</button>
+            }
+            @if (deal.State != DealState.Ended && CanStop(deal))
+            {
+              <button @onclick='() => TransitionAsync(deal, "end")'>สิ้นสุด</button>
+            }
+          </div>
+        </div>
+      }
+    </section>
+  </fieldset>
+}

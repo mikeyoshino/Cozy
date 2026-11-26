@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="PageTitle" xml:space="preserve"><value>Register your venue — Hosey</value></data>
+  <data name="Home" xml:space="preserve"><value>Back to home</value></data>
+  <data name="ArtEyebrow" xml:space="preserve"><value>YOUR NEXT CHAPTER STARTS HERE</value></data>
+  <data name="ArtLine1" xml:space="preserve"><value>Your venue.</value></data>
+  <data name="ArtLine2" xml:space="preserve"><value>Your night.</value></data>
+  <data name="ArtLine3" xml:space="preserve"><value>Start here.</value></data>
+  <data name="ArtDescription1" xml:space="preserve"><value>Every table, every booking, every show.</value></data>
+  <data name="ArtDescription2" xml:space="preserve"><value>Connected with Hosey.</value></data>
+  <data name="RegistrationSteps" xml:space="preserve"><value>Registration steps</value></data>
+  <data name="AccountStep" xml:space="preserve"><value>Create account</value></data>
+  <data name="VenueStep" xml:space="preserve"><value>Venue details</value></data>
+  <data name="AccountEyebrow" xml:space="preserve"><value>WELCOME TO HOSEY</value></data>
+  <data name="VenueEyebrow" xml:space="preserve"><value>LET’S MEET YOUR VENUE</value></data>
+  <data name="AccountTitle" xml:space="preserve"><value>Start with your account</value></data>
+  <data name="VenueTitle" xml:space="preserve"><value>Tell us about your venue</value></data>
+  <data name="AccountSubtitle" xml:space="preserve"><value>You’re a few steps away from opening your venue studio.</value></data>
+  <data name="VenueSubtitle" xml:space="preserve"><value>Add the details guests need to find your venue.</value></data>
+  <data name="Email" xml:space="preserve"><value>Email</value></data>
+  <data name="Password" xml:space="preserve"><value>Password</value></data>
+  <data name="ConfirmPassword" xml:space="preserve"><value>Confirm password</value></data>
+  <data name="PasswordPlaceholder" xml:space="preserve"><value>At least 8 characters</value></data>
+  <data name="ConfirmPlaceholder" xml:space="preserve"><value>Enter your password again</value></data>
+  <data name="PasswordHint" xml:space="preserve"><value>Use a long password with a mix of letters, numbers or symbols.</value></data>
+  <data name="Strength" xml:space="preserve"><value>Password strength</value></data>
+  <data name="Weak" xml:space="preserve"><value>Weak</value></data>
+  <data name="Medium" xml:space="preserve"><value>Medium</value></data>
+  <data name="Secure" xml:space="preserve"><value>Secure</value></data>
+  <data name="Show" xml:space="preserve"><value>Show</value></data>
+  <data name="Hide" xml:space="preserve"><value>Hide</value></data>
+  <data name="ShowField" xml:space="preserve"><value>Show {0}</value></data>
+  <data name="HideField" xml:space="preserve"><value>Hide {0}</value></data>
+  <data name="Next" xml:space="preserve"><value>Next</value></data>
+  <data name="VenueName" xml:space="preserve"><value>Venue name</value></data>
+  <data name="VenueType" xml:space="preserve"><value>Venue type</value></data>
+  <data name="VenuePlaceholder" xml:space="preserve"><value>e.g. Midnight Social</value></data>
+  <data name="Address" xml:space="preserve"><value>Venue address</value></data>
+  <data name="SelectVenueType" xml:space="preserve"><value>Choose a venue type</value></data>
+  <data name="Nightclub" xml:space="preserve"><value>Pub / Nightclub</value></data>
+  <data name="Bar" xml:space="preserve"><value>Bar</value></data>
+  <data name="LiveMusic" xml:space="preserve"><value>Live music venue</value></data>
+  <data name="Other" xml:space="preserve"><value>Other</value></data>
+  <data name="Back" xml:space="preserve"><value>Back</value></data>
+  <data name="Register" xml:space="preserve"><value>Register venue</value></data>
+  <data name="Submitting" xml:space="preserve"><value>Registering…</value></data>
+  <data name="AlreadyRegistered" xml:space="preserve"><value>Already have an account?</value></data>
+  <data name="SignIn" xml:space="preserve"><value>Sign in</value></data>
+  <data name="InvalidEmail" xml:space="preserve"><value>Enter a valid email address of up to 254 characters.</value></data>
+  <data name="InvalidPassword" xml:space="preserve"><value>Use a password between 8 and 128 characters.</value></data>
+  <data name="InvalidConfirmPassword" xml:space="preserve"><value>Enter the same password in both fields.</value></data>
+  <data name="InvalidVenueName" xml:space="preserve"><value>Enter a venue name of up to 160 characters.</value></data>
+  <data name="InvalidVenueType" xml:space="preserve"><value>Select a venue type.</value></data>
+  <data name="InvalidAddress" xml:space="preserve"><value>Select your venue’s location and enter an address of up to 500 characters.</value></data>
+  <data name="DuplicateEmail" xml:space="preserve"><value>This email is already registered. Sign in or use another email.</value></data>
+  <data name="Rejected" xml:space="preserve"><value>We couldn’t accept these details. Check both steps and try again.</value></data>
+  <data name="RateLimited" xml:space="preserve"><value>Too many attempts. Please wait a moment and try again.</value></data>
+  <data name="Unavailable" xml:space="preserve"><value>We couldn’t confirm your registration. Please try again.</value></data>
+</root>

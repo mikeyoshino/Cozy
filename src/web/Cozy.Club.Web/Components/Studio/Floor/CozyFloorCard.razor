@@ -1,0 +1,38 @@
+<div class="floor-card">
+    <div class="floor-toolbar">
+        <div class="row">
+            <CozyDropdown aria-label="โซน" Value="ทุกโซน" Options="@Zones" />
+            <span class="tiny muted status-label">คืนดนตรีสด</span>
+        </div>
+        <div class="row">
+            <span class="badge success">เปิดรับจอง</span>
+            <button class="ghost icon-btn" title="เปิดหรือหยุดรับจองออนไลน์"><CozyIcon Name="settings" /></button>
+        </div>
+    </div>
+    <div class="floor-canvas" id="map-area">
+        <CozyFloorMap />
+    </div>
+    <div class="floor-footer">
+        <div class="legend">
+            <span class="legend-item"><i class="dot" style="background:#92b49f"></i>ว่าง</span>
+            <span class="legend-item"><i class="dot" style="background:#d3bd8e"></i>จองแล้ว</span>
+            <span class="legend-item"><i class="dot" style="background:#a8bad4"></i>มีลูกค้านั่ง</span>
+            <span class="legend-item"><i class="dot" style="background:#a9aeae"></i>รอเก็บโต๊ะ</span>
+        </div>
+        <div class="row" style="gap:3px">
+            <button class="ghost small" title="ย่อ"><CozyIcon Name="minus" /></button>
+            <span id="zoom-label" style="min-width:38px;text-align:center">100%</span>
+            <button class="ghost small" title="ขยาย"><CozyIcon Name="plus" /></button>
+            <button class="ghost small">พอดี</button>
+        </div>
+    </div>
+</div>
+
+@code {
+    private static readonly CozySelectOption[] Zones =
+    [
+        new("ทุกโซน", "ทุกโซน"),
+        new("VIP", "VIP"),
+        new("Main floor", "Main floor"),
+    ];
+}

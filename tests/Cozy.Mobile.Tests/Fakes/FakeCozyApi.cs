@@ -1,18 +1,23 @@
 namespace Cozy.Mobile.Tests.Fakes;
 
+using Cozy.Contracts.Features.Media;
+
+using Cozy.Contracts.Features.Feed.V2;
+
+using System.Text.Json;
+
 using Cozy.Contracts.Features.Feed.CreatePost;
+using Cozy.Contracts.Features.Bookings;
 using Cozy.Contracts.Features.Feed.GetFeed;
 using Cozy.Contracts.Features.Genres.GetGenres;
-using Cozy.Contracts.Features.Gigs.CreateGig;
 using Cozy.Contracts.Features.Gigs.GetVenueSchedule;
 using Cozy.Contracts.Features.Identity.GetMe;
 using Cozy.Contracts.Features.Identity.VerifyOtp;
 using Cozy.Contracts.Features.Marketplace.BuyListing;
 using Cozy.Contracts.Features.Marketplace.CreateListing;
 using Cozy.Contracts.Features.Radar.SearchRadar;
-using Cozy.Contracts.Features.Ticketing.CheckInTicket;
+using Cozy.Contracts.Features.Promotions;
 using Cozy.Contracts.Features.Ticketing.PurchaseTicket;
-using Cozy.Contracts.Features.Venues.CreateVenue;
 using Cozy.Contracts.Features.Venues.GetVenue;
 using Cozy.Mobile.Core.Api;
 
@@ -23,6 +28,13 @@ using Cozy.Mobile.Core.Api;
 /// </summary>
 public sealed class FakeCozyApi : ICozyApi
 {
+  public Func<FeedQuery, CancellationToken, Task<ApiResult<CursorPage<PostDetails>>>> FeedPage { get; set; } =
+    (_, _) => Task.FromResult(ApiResult<CursorPage<PostDetails>>.Ok(new([], null, false)));
+
+  public Task<ApiResult<CursorPage<PostDetails>>> GetFeedPageAsync(FeedQuery query, CancellationToken ct = default) =>
+    FeedPage(query, ct);
+
+
   private readonly List<SearchRadarQuery> _searchRadarQueries = [];
   private readonly List<GetVenueScheduleQuery> _scheduleQueries = [];
 
@@ -38,11 +50,16 @@ public sealed class FakeCozyApi : ICozyApi
   public ApiResult<GetVenueScheduleResponse> ScheduleResult { get; set; } =
     ApiResult<GetVenueScheduleResponse>.Ok(new GetVenueScheduleResponse(Guid.Empty, string.Empty, []));
 
+  public Func<Guid, Task<ApiResult<GetVenueResponse>>> VenueHandler { get; set; } =
+    id => Task.FromResult(ApiResult<GetVenueResponse>.Ok(new(id, "Venue", "", 0, 0, [])));
+
   /// <summary>
   /// When set, radar searches wait for this source before returning, so a test can hold a search
   /// open and prove that another user action is not dropped while it is in flight.
   /// </summary>
   public TaskCompletionSource<bool>? SearchGate { get; set; }
+  public TaskCompletionSource<bool>? ScheduleGate { get; set; }
+  public TaskCompletionSource<bool>? GenreGate { get; set; }
 
   /// <summary>Snapshot of every radar query the view model sent, in call order.</summary>
   public IReadOnlyList<SearchRadarQuery> SearchRadarQueries
@@ -68,8 +85,14 @@ public sealed class FakeCozyApi : ICozyApi
     }
   }
 
-  public Task<ApiResult<GetGenresResponse>> GetGenresAsync(CancellationToken cancellationToken = default) =>
-    Task.FromResult(GenresResult);
+  public async Task<ApiResult<GetGenresResponse>> GetGenresAsync(CancellationToken cancellationToken = default)
+  {
+    if (GenreGate is not null)
+    {
+      await GenreGate.Task.WaitAsync(cancellationToken);
+    }
+    return GenresResult;
+  }
 
   public async Task<ApiResult<SearchRadarResponse>> SearchRadarAsync(SearchRadarQuery query, CancellationToken cancellationToken = default)
   {
@@ -87,21 +110,29 @@ public sealed class FakeCozyApi : ICozyApi
     return SearchRadarHandler(query);
   }
 
-  public Task<ApiResult<GetVenueScheduleResponse>> GetVenueScheduleAsync(GetVenueScheduleQuery query, CancellationToken cancellationToken = default)
+  public async Task<ApiResult<GetVenueScheduleResponse>> GetVenueScheduleAsync(GetVenueScheduleQuery query, CancellationToken cancellationToken = default)
   {
     lock (_scheduleQueries)
     {
       _scheduleQueries.Add(query);
     }
 
-    return Task.FromResult(ScheduleResult);
+    var result = ScheduleResult;
+    if (ScheduleGate is not null)
+    {
+      await ScheduleGate.Task.ConfigureAwait(false);
+    }
+
+    return result;
   }
 
   public Task<ApiResult<VerifyOtpResponse>> VerifyOtpAsync(VerifyOtpCommand command, CancellationToken cancellationToken = default) =>
     throw new NotSupportedException(nameof(VerifyOtpAsync));
 
+  public ApiResult<GetMeResponse> MeResult { get; set; } = ApiResult<GetMeResponse>.Fail(401, "Unauthorized", httpStatus: 401);
+
   public Task<ApiResult<GetMeResponse>> GetMeAsync(CancellationToken cancellationToken = default) =>
-    throw new NotSupportedException(nameof(GetMeAsync));
+    Task.FromResult(MeResult);
 
   public Task<ApiResult<GetFeedResponse>> GetFeedAsync(GetFeedQuery query, CancellationToken cancellationToken = default) =>
     throw new NotSupportedException(nameof(GetFeedAsync));
@@ -110,23 +141,157 @@ public sealed class FakeCozyApi : ICozyApi
     throw new NotSupportedException(nameof(CreatePostAsync));
 
   public Task<ApiResult<GetVenueResponse>> GetVenueAsync(GetVenueQuery query, CancellationToken cancellationToken = default) =>
-    throw new NotSupportedException(nameof(GetVenueAsync));
-
-  public Task<ApiResult<CreateVenueResponse>> CreateVenueAsync(CreateVenueCommand command, CancellationToken cancellationToken = default) =>
-    throw new NotSupportedException(nameof(CreateVenueAsync));
-
-  public Task<ApiResult<CreateGigResponse>> CreateGigAsync(CreateGigCommand command, CancellationToken cancellationToken = default) =>
-    throw new NotSupportedException(nameof(CreateGigAsync));
+    VenueHandler(query.VenueId);
 
   public Task<ApiResult<PurchaseTicketResponse>> PurchaseTicketAsync(PurchaseTicketCommand command, CancellationToken cancellationToken = default) =>
     throw new NotSupportedException(nameof(PurchaseTicketAsync));
-
-  public Task<ApiResult<CheckInTicketResponse>> CheckInTicketAsync(CheckInTicketCommand command, CancellationToken cancellationToken = default) =>
-    throw new NotSupportedException(nameof(CheckInTicketAsync));
 
   public Task<ApiResult<CreateListingResponse>> CreateListingAsync(CreateListingCommand command, CancellationToken cancellationToken = default) =>
     throw new NotSupportedException(nameof(CreateListingAsync));
 
   public Task<ApiResult<BuyListingResponse>> BuyListingAsync(BuyListingCommand command, CancellationToken cancellationToken = default) =>
     throw new NotSupportedException(nameof(BuyListingAsync));
+
+  public Task<ApiResult<PublicOffer[]>> GetOffersAsync(Guid venueId, CancellationToken cancellationToken = default) =>
+    throw new NotSupportedException();
+
+  public Task<ApiResult<BookingItem>> HoldAsync(HoldInput hold, CancellationToken cancellationToken = default) =>
+    throw new NotSupportedException();
+
+  public Task<ApiResult<BookingItem>> CheckoutAsync(Guid bookingId, CancellationToken cancellationToken = default) =>
+    throw new NotSupportedException();
+
+  public Task<ApiResult<BookingCalendar>> BookingCalendarAsync(Guid venue, DateOnly? from = null, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+  public Task<ApiResult<BookingOptions>> BookingOptionsAsync(Guid venue, DateOnly date, int? party, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+  public Task<ApiResult<BookingItem>> GetBookingAsync(Guid id, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+  public Task<ApiResult<BookingItem>> CheckoutAsync(Guid id, BookingCheckoutInput input, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+  public Task<ApiResult<BookingItem>> ReleaseAsync(Guid id, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+
+  public Task<ApiResult<BookingItem[]>> GetBookingsAsync(CancellationToken cancellationToken = default) =>
+    throw new NotSupportedException();
+
+  public List<Guid> Impressions { get; } = [];
+  public Task<ApiResult<bool>> RecordEngagementAsync(Guid dealId, EngagementInput engagement, CancellationToken cancellationToken = default)
+  {
+    if (engagement.Kind == EngagementKind.Impression)
+    {
+      Impressions.Add(dealId);
+    }
+
+    return Task.FromResult(ApiResult<bool>.Ok(true));
+  }
+
+
+  public Task<ApiResult<OfferTable[]>> GetTablesAsync(Guid venueId, CancellationToken cancellationToken = default) =>
+    throw new NotSupportedException();
+
+  public Task<ApiResult<TicketOption[]>> GetTicketsAsync(Guid venueId, CancellationToken cancellationToken = default) =>
+    throw new NotSupportedException();
+
+  public Task<ApiResult<NotificationPreference>> GetNotificationPreferenceAsync(Guid venueId, CancellationToken cancellationToken = default) =>
+    throw new NotSupportedException();
+
+  public Task<ApiResult<NotificationPreference>> SetNotificationPreferenceAsync(Guid venueId, SetNotificationPreference preference, CancellationToken cancellationToken = default) =>
+    throw new NotSupportedException();
+
+  public Task<ApiResult<BookingNotification[]>> GetBookingNotificationsAsync(CancellationToken cancellationToken = default) =>
+    throw new NotSupportedException();
+
+  public Task<ApiResult<BookingNotification>> ReadBookingNotificationAsync(Guid id, CancellationToken cancellationToken = default) =>
+    throw new NotSupportedException();
+
+  public Task<ApiResult<PostDetails>> GetFeedPostAsync(Guid id, CancellationToken ct = default) =>
+    throw new NotSupportedException();
+
+  public Task<ApiResult<PostState>> PublishFeedPostAsync(CreateFeedPost input, string key, CancellationToken ct = default) =>
+    throw new NotSupportedException();
+
+  public Task<ApiResult<PostState>> GetFeedPostStatusAsync(Guid id, CancellationToken ct = default) =>
+    throw new NotSupportedException();
+
+  public Task<ApiResult<PostState>> RetryFeedPostAsync(Guid id, VersionInput input, CancellationToken ct = default) =>
+    throw new NotSupportedException();
+
+  public Task<ApiResult<bool>> DeleteFeedPostAsync(Guid id, long version, CancellationToken ct = default) =>
+    throw new NotSupportedException();
+
+  public Task<ApiResult<CursorPage<PublicProfile>>> FindFeedPeopleAsync(string? query, string? cursor, CancellationToken ct = default) =>
+    throw new NotSupportedException();
+
+  public Task<ApiResult<CursorPage<VenueSummary>>> FindFeedVenuesAsync(string? query, string? cursor, CancellationToken ct = default) =>
+    throw new NotSupportedException();
+
+  public Task<ApiResult<CursorPage<PublicProfile>>> GetFeedLikesAsync(Guid id, string? cursor, CancellationToken ct = default) =>
+    throw new NotSupportedException();
+
+  public Task<ApiResult<CursorPage<CommentDetails>>> GetFeedCommentsAsync(Guid id, string? cursor, CancellationToken ct = default) =>
+    throw new NotSupportedException();
+
+  public Task<ApiResult<CursorPage<CommentDetails>>> GetFeedRepliesAsync(Guid id, string? cursor, CancellationToken ct = default) =>
+    throw new NotSupportedException();
+
+  public Task<ApiResult<CursorPage<PostDetails>>> GetFeedProfilePostsAsync(Guid id, string? cursor, CancellationToken ct = default) =>
+    throw new NotSupportedException();
+
+  public Task<ApiResult<CursorPage<PostDetails>>> GetSavedFeedPostsAsync(FeedQuery query, CancellationToken ct = default) =>
+    throw new NotSupportedException();
+
+  public Task<ApiResult<PublicProfile>> GetFeedProfileAsync(Guid id, CancellationToken ct = default) =>
+    throw new NotSupportedException();
+
+  public Task<ApiResult<PublicProfile>> GetOwnFeedProfileAsync(CancellationToken ct = default) =>
+    throw new NotSupportedException();
+
+  public Task<ApiResult<ReactionState>> SetFeedLikeAsync(Guid id, bool enabled, CancellationToken ct = default) =>
+    throw new NotSupportedException();
+
+  public Task<ApiResult<ReactionState>> SetFeedCommentLikeAsync(Guid id, bool enabled, CancellationToken ct = default) =>
+    throw new NotSupportedException();
+
+  public Task<ApiResult<bool>> SetFeedSaveAsync(Guid id, bool enabled, CancellationToken ct = default) =>
+    throw new NotSupportedException();
+
+  public Task<ApiResult<RelationshipState>> SetFeedFollowAsync(Guid id, bool enabled, CancellationToken ct = default) =>
+    throw new NotSupportedException();
+
+  public Task<ApiResult<bool>> HideFeedPostAsync(Guid id, CancellationToken ct = default) =>
+    throw new NotSupportedException();
+
+  public Task<ApiResult<bool>> MuteFeedProfileAsync(Guid id, CancellationToken ct = default) =>
+    throw new NotSupportedException();
+
+  public Task<ApiResult<JsonElement>> ReportFeedPostAsync(Guid id, ReportInput input, string key, CancellationToken ct = default) =>
+    throw new NotSupportedException();
+
+  public Task<ApiResult<CommentDetails>> AddFeedCommentAsync(Guid id, CreateFeedComment input, string key, CancellationToken ct = default) =>
+    throw new NotSupportedException();
+
+  public Task<ApiResult<NotificationPage>> GetFeedNotificationsAsync(string? cursor, CancellationToken ct = default) =>
+    throw new NotSupportedException();
+
+  public Task<ApiResult<JsonElement>> ReadFeedNotificationAsync(Guid id, CancellationToken ct = default) =>
+    throw new NotSupportedException();
+
+  public Task<ApiResult<JsonElement>> ReadAllFeedNotificationsAsync(ReadAllInput input, CancellationToken ct = default) =>
+    throw new NotSupportedException();
+
+  public Task<ApiResult<MediaUploadSession>> CreateMediaUploadAsync(CreateMediaUpload input, string key, CancellationToken ct = default) =>
+    throw new NotSupportedException();
+
+  public Task<ApiResult<bool>> UploadFeedMediaAsync(Guid id, StreamContent content, CancellationToken ct = default) =>
+    throw new NotSupportedException();
+
+  public Task<ApiResult<MediaStatusDetails>> CompleteFeedMediaAsync(Guid id, CancellationToken ct = default) =>
+    throw new NotSupportedException();
+
+  public Task<ApiResult<MediaStatusDetails>> GetFeedMediaStatusAsync(Guid id, CancellationToken ct = default) =>
+    throw new NotSupportedException();
+
+  public Task<ApiResult<bool>> DeleteFeedMediaAsync(Guid id, CancellationToken ct = default) =>
+    throw new NotSupportedException();
+
+  public Task PrefetchFeedImageAsync(string path, CancellationToken ct = default) => Task.CompletedTask;
+
+  public Task<Stream> OpenFeedImageAsync(string relativePath, CancellationToken ct = default) =>
+    throw new NotSupportedException();
 }

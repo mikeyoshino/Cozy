@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 736 1000" preserveAspectRatio="none" aria-hidden="true">
+<defs>
+<pattern id="blocks" width="76" height="66" patternTransform="rotate(-15)" patternUnits="userSpaceOnUse">
+<rect width="76" height="66" fill="#101010"/>
+<rect x="5" y="5" width="29" height="23" fill="#191919"/>
+<rect x="39" y="4" width="31" height="25" fill="#171717"/>
+<rect x="5" y="34" width="23" height="27" fill="#181818"/>
+<rect x="34" y="35" width="36" height="26" fill="#1b1b1b"/>
+</pattern>
+</defs>
+<rect width="736" height="1000" fill="url(#blocks)"/>
+<path d="M30 160 150 190 110 280 0 245ZM540 630l150-50 40 180-140 30Z" fill="#242424" opacity=".75"/>
+<g fill="none" stroke="#323232">
+<path d="M120 1010 330 0" stroke-width="19"/>
+<path d="M650 1020 610 0" stroke-width="15"/>
+<path d="M-10 900 800 650" stroke-width="17"/>
+<path d="M130 680 650 510M180 510 640 382M220 340 630 251M250 210 615 132" stroke-width="11"/>
+<path d="m400 180 60 260-35 150m70-410 45 242-16 90M150 680 70 350m80 300 170 240M320 650l-60 90 160 200" stroke-width="6"/>
+</g>
+
+</svg>

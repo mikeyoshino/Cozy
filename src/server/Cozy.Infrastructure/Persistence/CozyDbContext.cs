@@ -1,6 +1,7 @@
 namespace Cozy.Infrastructure.Persistence;
 
 using Cozy.Application.Abstractions;
+using Cozy.Infrastructure.Persistence.Repositories;
 
 /// <summary>
 /// One context for the whole product (module privacy is a namespace rule, not an assembly rule —
@@ -27,6 +28,45 @@ public sealed class CozyDbContext(DbContextOptions<CozyDbContext> options) : DbC
   public DbSet<Ticket> Tickets => Set<Ticket>();
 
   public DbSet<Listing> Listings => Set<Listing>();
+
+  public IRepository<TEntity> Repository<TEntity>() where TEntity : class => new EfRepository<TEntity>(this);
+
+  public Task<TResult> ExecuteInTransactionAsync<TResult>(
+    Func<Task<TResult>> operation,
+    CancellationToken cancellationToken,
+    Func<TResult, bool>? shouldCommit = null)
+  {
+    if (ChangeTracker.HasChanges())
+    {
+      throw new InvalidOperationException("Save pending changes first, or stage them inside the transaction callback.");
+    }
+
+    return Database.CreateExecutionStrategy().ExecuteAsync(async ct =>
+    {
+      // Each retry must reload the rows protected by its new transaction and locks.
+      ChangeTracker.Clear();
+      await using var transaction = await Database.BeginTransactionAsync(ct);
+      try
+      {
+        var result = await operation();
+        if (shouldCommit is null || shouldCommit(result))
+        {
+          await transaction.CommitAsync(ct);
+        }
+        else
+        {
+          ChangeTracker.Clear();
+        }
+
+        return result;
+      }
+      catch
+      {
+        ChangeTracker.Clear();
+        throw;
+      }
+    }, cancellationToken);
+  }
 
   protected override void OnModelCreating(ModelBuilder modelBuilder)
   {

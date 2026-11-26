@@ -1,0 +1,23 @@
+@inherits CozyStringFieldControl
+@implements IAsyncDisposable
+@inject IStringLocalizer<SharedResource> L
+
+<CozyField Id="@Id" Label="@Label" Error="@Error">
+    <div class="color-picker" @ref="root">
+        <div class="swatches">
+            @foreach (var swatch in ArtistColors.Palette)
+            {
+                <button type="button" class="swatch" data-swatch="@swatch" style="--swatch:@swatch"
+                        aria-label="@L["CalendarSelectColor", swatch]" aria-pressed="@(Color == swatch ? "true" : "false")"></button>
+            }
+            <input type="color" id="@Id" value="@Color" @onchange="Changed" aria-invalid="@AriaInvalid"
+                   aria-describedby="@DescribedBy" aria-label="@L["CalendarMoreColors"]" />
+        </div>
+        <div class="tone-pad" data-pad aria-hidden="true"><i></i></div>
+        <label class="hue-label" for="@(Id + "-hue")">@L["CalendarHue"]</label>
+        <div class="hue-row">
+            <input id="@(Id + "-hue")" type="range" min="0" max="360" step="1" data-hue />
+            <output data-hex>@Color</output>
+        </div>
+    </div>
+</CozyField>

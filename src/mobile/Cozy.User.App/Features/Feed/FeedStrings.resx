@@ -1,0 +1,297 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms</value>
+  </resheader>
+  <data name="NetworkError" xml:space="preserve">
+    <value>เชื่อมต่อไม่สำเร็จ กรุณาลองอีกครั้ง</value>
+  </data>
+  <data name="AccountChanged" xml:space="preserve">
+    <value>บัญชีเปลี่ยนแล้ว กรุณาเปิดฟีดใหม่</value>
+  </data>
+  <data name="LoginRequired" xml:space="preserve">
+    <value>กรุณาเข้าสู่ระบบก่อน</value>
+  </data>
+  <data name="ImageTooLarge" xml:space="preserve">
+    <value>รูปภาพต้องไม่เกิน 6 MB</value>
+  </data>
+  <data name="UnsupportedImage" xml:space="preserve">
+    <value>ไม่รองรับรูปภาพนี้</value>
+  </data>
+  <data name="Unavailable" xml:space="preserve">
+    <value>เนื้อหานี้ไม่พร้อมใช้งานแล้ว</value>
+  </data>
+  <data name="Processing" xml:space="preserve">
+    <value>กำลังเตรียมรูปภาพ</value>
+  </data>
+  <data name="Pending" xml:space="preserve">
+    <value>รออัปโหลด</value>
+  </data>
+  <data name="Uploading" xml:space="preserve">
+    <value>กำลังอัปโหลด</value>
+  </data>
+  <data name="Uploaded" xml:space="preserve">
+    <value>อัปโหลดแล้ว</value>
+  </data>
+  <data name="Ready" xml:space="preserve">
+    <value>พร้อมแล้ว</value>
+  </data>
+  <data name="Failed" xml:space="preserve">
+    <value>ไม่สำเร็จ</value>
+  </data>
+  <data name="Published" xml:space="preserve">
+    <value>เผยแพร่แล้ว</value>
+  </data>
+  <data name="PublishFailed" xml:space="preserve">
+    <value>เผยแพร่ไม่สำเร็จ</value>
+  </data>
+  <data name="Home" xml:space="preserve">
+    <value>หน้าแรก</value>
+  </data>
+  <data name="Radar" xml:space="preserve">
+    <value>เรดาร์</value>
+  </data>
+  <data name="Saved" xml:space="preserve">
+    <value>บันทึก</value>
+  </data>
+  <data name="Tickets" xml:space="preserve">
+    <value>การจอง</value>
+  </data>
+  <data name="You" xml:space="preserve">
+    <value>ฉัน</value>
+  </data>
+  <data name="Navigation" xml:space="preserve">
+    <value>เมนูหลัก</value>
+  </data>
+  <data name="CreatePost" xml:space="preserve">
+    <value>สร้างโพสต์</value>
+  </data>
+  <data name="Search" xml:space="preserve">
+    <value>ค้นหา</value>
+  </data>
+  <data name="Notifications" xml:space="preserve">
+    <value>การแจ้งเตือน</value>
+  </data>
+  <data name="SavedPosts" xml:space="preserve">
+    <value>โพสต์ที่บันทึก</value>
+  </data>
+  <data name="Back" xml:space="preserve">
+    <value>กลับ</value>
+  </data>
+  <data name="EmptySaved" xml:space="preserve">
+    <value>บันทึกโพสต์ที่ถูกใจ แล้วกลับมาดูได้ที่นี่</value>
+  </data>
+  <data name="EmptyFeed" xml:space="preserve">
+    <value>ยังไม่มีโพสต์ในตอนนี้</value>
+  </data>
+  <data name="CaughtUp" xml:space="preserve">
+    <value>คุณดูครบแล้ว คืนดี ๆ มีได้ด้วยกัน</value>
+  </data>
+  <data name="Retry" xml:space="preserve">
+    <value>ลองอีกครั้ง</value>
+  </data>
+  <data name="RetryImage" xml:space="preserve">
+    <value>โหลดรูปอีกครั้ง</value>
+  </data>
+  <data name="LoadMore" xml:space="preserve">
+    <value>ดูเพิ่มเติม</value>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>ปิด</value>
+  </data>
+  <data name="Everyone" xml:space="preserve">
+    <value>ทุกคน</value>
+  </data>
+  <data name="More" xml:space="preserve">
+    <value>ตัวเลือกเพิ่มเติม</value>
+  </data>
+  <data name="Photo" xml:space="preserve">
+    <value>รูปภาพ</value>
+  </data>
+  <data name="Like" xml:space="preserve">
+    <value>ถูกใจ</value>
+  </data>
+  <data name="Unlike" xml:space="preserve">
+    <value>เลิกถูกใจ</value>
+  </data>
+  <data name="Likes" xml:space="preserve">
+    <value>คนที่ถูกใจ</value>
+  </data>
+  <data name="Reply" xml:space="preserve">
+    <value>ตอบกลับ</value>
+  </data>
+  <data name="Comments" xml:space="preserve">
+    <value>ความคิดเห็น</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>บันทึกโพสต์</value>
+  </data>
+  <data name="Unsave" xml:space="preserve">
+    <value>เลิกบันทึก</value>
+  </data>
+  <data name="ComposePlaceholder" xml:space="preserve">
+    <value>คืนนี้จะพาคุณไปที่ไหน?</value>
+  </data>
+  <data name="PostText" xml:space="preserve">
+    <value>ข้อความโพสต์</value>
+  </data>
+  <data name="MentionHint" xml:space="preserve">
+    <value>แท็กเพื่อนด้วย @</value>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>นำออก</value>
+  </data>
+  <data name="Photos" xml:space="preserve">
+    <value>รูปภาพ</value>
+  </data>
+  <data name="CheckIn" xml:space="preserve">
+    <value>เช็กอิน</value>
+  </data>
+  <data name="Emoji" xml:space="preserve">
+    <value>อีโมจิ</value>
+  </data>
+  <data name="Mention" xml:space="preserve">
+    <value>แท็กเพื่อน</value>
+  </data>
+  <data name="Publish" xml:space="preserve">
+    <value>โพสต์ลงฟีด</value>
+  </data>
+  <data name="PhotoLimits" xml:space="preserve">
+    <value>สูงสุด 4 รูป · รูปละไม่เกิน 6 MB</value>
+  </data>
+  <data name="SearchVenues" xml:space="preserve">
+    <value>ค้นหาสถานที่</value>
+  </data>
+  <data name="NoResults" xml:space="preserve">
+    <value>ไม่พบผลลัพธ์</value>
+  </data>
+  <data name="Loading" xml:space="preserve">
+    <value>กำลังโหลด…</value>
+  </data>
+  <data name="ReplyPlaceholder" xml:space="preserve">
+    <value>เพิ่มความคิดเห็น…</value>
+  </data>
+  <data name="Send" xml:space="preserve">
+    <value>ส่ง</value>
+  </data>
+  <data name="ViewReplies" xml:space="preserve">
+    <value>ดูคำตอบ</value>
+  </data>
+  <data name="EmptyComments" xml:space="preserve">
+    <value>เริ่มบทสนทนาแรกได้เลย</value>
+  </data>
+  <data name="ReplyingTo" xml:space="preserve">
+    <value>กำลังตอบ</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>ยกเลิก</value>
+  </data>
+  <data name="PostOptions" xml:space="preserve">
+    <value>ตัวเลือกโพสต์</value>
+  </data>
+  <data name="Hide" xml:space="preserve">
+    <value>ซ่อนโพสต์นี้</value>
+  </data>
+  <data name="Mute" xml:space="preserve">
+    <value>ปิดเสียงผู้ใช้นี้</value>
+  </data>
+  <data name="Report" xml:space="preserve">
+    <value>รายงานโพสต์</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>ลบโพสต์</value>
+  </data>
+  <data name="DeleteConfirm" xml:space="preserve">
+    <value>ต้องการลบโพสต์นี้หรือไม่? การลบไม่สามารถย้อนกลับได้</value>
+  </data>
+  <data name="Reason_harassment" xml:space="preserve">
+    <value>การคุกคามหรือกลั่นแกล้ง</value>
+  </data>
+  <data name="Reason_hate" xml:space="preserve">
+    <value>ถ้อยคำแสดงความเกลียดชัง</value>
+  </data>
+  <data name="Reason_spam" xml:space="preserve">
+    <value>สแปมหรือหลอกลวง</value>
+  </data>
+  <data name="Reason_privacy" xml:space="preserve">
+    <value>ละเมิดความเป็นส่วนตัว</value>
+  </data>
+  <data name="Reason_other" xml:space="preserve">
+    <value>เหตุผลอื่น</value>
+  </data>
+  <data name="SendReport" xml:space="preserve">
+    <value>ส่งรายงาน</value>
+  </data>
+  <data name="ReportSent" xml:space="preserve">
+    <value>ส่งรายงานและซ่อนโพสต์แล้ว</value>
+  </data>
+  <data name="Profile" xml:space="preserve">
+    <value>โปรไฟล์</value>
+  </data>
+  <data name="Followers" xml:space="preserve">
+    <value>ผู้ติดตาม</value>
+  </data>
+  <data name="Following" xml:space="preserve">
+    <value>กำลังติดตาม</value>
+  </data>
+  <data name="Follow" xml:space="preserve">
+    <value>ติดตาม</value>
+  </data>
+  <data name="Account" xml:space="preserve">
+    <value>บัญชีของฉัน</value>
+  </data>
+  <data name="ReadAll" xml:space="preserve">
+    <value>อ่านทั้งหมด</value>
+  </data>
+  <data name="EmptyNotifications" xml:space="preserve">
+    <value>ยังไม่มีการแจ้งเตือน</value>
+  </data>
+  <data name="Notice_Like" xml:space="preserve">
+    <value>ถูกใจโพสต์ของคุณ</value>
+  </data>
+  <data name="Notice_Comment" xml:space="preserve">
+    <value>แสดงความคิดเห็นในโพสต์ของคุณ</value>
+  </data>
+  <data name="Notice_Reply" xml:space="preserve">
+    <value>ตอบกลับความคิดเห็นของคุณ</value>
+  </data>
+  <data name="Notice_Mention" xml:space="preserve">
+    <value>กล่าวถึงคุณ</value>
+  </data>
+  <data name="Notice_Follow" xml:space="preserve">
+    <value>เริ่มติดตามคุณ</value>
+  </data>
+  <data name="SearchPosts" xml:space="preserve">
+    <value>ค้นหาโพสต์</value>
+  </data>
+  <data name="All" xml:space="preserve">
+    <value>ทั้งหมด</value>
+  </data>
+  <data name="Nearby" xml:space="preserve">
+    <value>ใกล้ฉัน</value>
+  </data>
+  <data name="LocationDenied" xml:space="preserve">
+    <value>เปิดตำแหน่งเพื่อดูโพสต์ใกล้คุณ หรือค้นหาและดูโพสต์ทั้งหมดได้</value>
+  </data>
+  <data name="Conflict">
+    <value>ข้อมูลเปลี่ยนแล้ว กรุณาโหลดใหม่และลองอีกครั้ง</value>
+  </data>
+  <data name="RateLimited">
+    <value>ทำรายการบ่อยเกินไป กรุณารอสักครู่</value>
+  </data>
+  <data name="LikedBy">
+    <value>ถูกใจโดย</value>
+  </data>
+  <data name="AndOthers">
+    <value>และคนอื่น ๆ</value>
+  </data>
+</root>

@@ -1,7 +1,7 @@
 namespace Cozy.Mobile.Core.Mvvm;
 
 /// <summary>Shared loading/error state and a safe async runner for every screen.</summary>
-public abstract class BaseViewModel : ObservableObject
+public abstract class BaseViewModel : CommunityToolkit.Mvvm.ComponentModel.ObservableObject
 {
   private bool _isBusy;
   private string? _error;

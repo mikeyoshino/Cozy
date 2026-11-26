@@ -13,6 +13,9 @@ public partial class ProfilePage : ContentPage
     BindingContext = _viewModel;
   }
 
+  private async void OnBookingsTapped(object? sender, TappedEventArgs e) =>
+    await Navigation.PushAsync(new Cozy.User.App.Features.Bookings.BookingsPage());
+
   protected override async void OnAppearing()
   {
     base.OnAppearing();

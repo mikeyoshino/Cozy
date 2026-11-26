@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="@System.Globalization.CultureInfo.CurrentUICulture.Name">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <base href="/" />
+    <meta name="theme-color" content="#09090b" />
+    <link rel="stylesheet" href="@Assets["theme.css"]" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    @if (IsLanding)
+    {
+        <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+        <link rel="stylesheet" href="@Assets["landing.css"]" />
+    }
+    else
+    {
+        <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;450;500;600&family=Inter:wght@400;500;550;600;650;700&display=swap" rel="stylesheet" />
+        <ResourcePreloader />
+        <link rel="stylesheet" href="@Assets["app.css"]" />
+        <link rel="stylesheet" href="@Assets["admin.css"]" />
+        <link rel="stylesheet" href="@Assets["Cozy.Club.Web.styles.css"]" />
+        <ImportMap />
+    }
+    <HeadOutlet />
+</head>
+
+<body>
+    <Routes />
+    @if (IsLanding)
+    {
+        <script type="module" src="@Assets["landing.js"]"></script>
+    }
+    else
+    {
+        <ReconnectModal />
+        @if (Context.Request.Path.StartsWithSegments("/onboarding"))
+        {
+            <script src="@Assets["onboarding-session.js"]"></script>
+        }
+        <script src="@Assets["cozy-dialog.js"]"></script>
+        <script src="@Assets["_framework/blazor.web.js"]"></script>
+        <script src="@Assets["studio-navigation.js"]"></script>
+    }
+</body>
+
+</html>

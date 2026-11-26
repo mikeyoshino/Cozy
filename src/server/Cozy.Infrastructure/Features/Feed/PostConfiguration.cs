@@ -10,5 +10,7 @@ public sealed class PostConfiguration : IEntityTypeConfiguration<Post>
     builder.Property(post => post.MediaUrl).HasMaxLength(1000);
     builder.HasIndex(post => post.CreatedAt);
     builder.HasIndex(post => post.AuthorUserId);
+    builder.Property(post => post.Version).IsConcurrencyToken();
+    builder.HasIndex(post => new { post.Status, post.Visibility, post.PublishedAt, post.Id });
   }
 }

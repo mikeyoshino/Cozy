@@ -1,0 +1,9 @@
+@page "/studio/floor"
+@attribute [Authorize]
+@rendermode InteractiveServer
+@inject IStringLocalizer<SharedResource> L
+
+<PageTitle>@L["LiveFloorPlan"] — Hosey</PageTitle>
+<StudioVenueContext Required="ClubPermission.InventoryManage" Context="venue">
+    <FloorPlanEditor Venue="@venue" @key="venue.Id" />
+</StudioVenueContext>

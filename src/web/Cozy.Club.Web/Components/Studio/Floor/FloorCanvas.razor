@@ -1,0 +1,35 @@
+@implements IAsyncDisposable
+@inject IStringLocalizer<SharedResource> L
+
+<div class="floor-card" @ref="root">
+    <div class="palette" role="group" aria-label="@L["FloorPalette"]">
+        @foreach (var kind in FloorPlanDetails.Kinds)
+        {
+            <button type="button" draggable="true" data-palette="@kind" @onclick="() => AddFromButton(kind)">
+                <svg aria-hidden="true" viewBox="@PreviewBox(kind)"><use href="#shape-@kind" /></svg>@L[$"FloorKind_{kind}"]
+            </button>
+        }
+    </div>
+    <div class="drawing">
+        <svg data-floor-canvas viewBox="0 0 900 610" role="group" aria-label="@L["ManageFloorPlans"]">
+            <FloorSymbols />
+            <rect width="900" height="610" fill="url(#floor-dots)" />
+            <rect x="40" y="40" width="820" height="530" rx="8" fill="none" stroke="#424b47" stroke-width="3"/>
+            <rect x="45" y="45" width="810" height="520" rx="6" fill="none" stroke="#2e3632"/>
+            @foreach (var item in Items.Values)
+            {
+                <g @key="item.Cell" tabindex="0" role="button" aria-label="@item.Label" aria-pressed="@(item.Cell == Selected ? "true" : "false")"
+                   class="plan-object" data-kind="@item.Kind" data-object="@item.Cell" data-x="@item.Left" data-y="@item.Top"
+                   data-width="@item.Width" data-height="@item.Height" data-inset="@item.CanvasInset"
+                   transform="translate(@item.Left @item.Top)">
+                    <FloorObjectShape Item="item" />
+                    <svg width="@item.Width" height="@item.Height" aria-hidden="true">
+                        <text x="50%" y="50%" dominant-baseline="central" text-anchor="middle">@item.Label</text>
+                    </svg>
+                </g>
+            }
+            <g data-preview aria-hidden="true" pointer-events="none"></g>
+        </svg>
+    </div>
+    <p class="floor-footer sub">@L["FloorDragHint"]</p>
+</div>

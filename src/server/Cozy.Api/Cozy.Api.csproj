@@ -7,6 +7,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\Cozy.Api.Shared\Cozy.Api.Shared.csproj" />
     <ProjectReference Include="..\Cozy.Application\Cozy.Application.csproj" />
     <ProjectReference Include="..\Cozy.Infrastructure\Cozy.Infrastructure.csproj" />
   </ItemGroup>

@@ -1,0 +1,54 @@
+@inherits StudioPanel
+@using Cozy.Contracts.Features.Bookings
+@inject IStringLocalizer<SharedResource> L
+
+<StudioFeedback Busy="Busy" Error="@Error" Notice="@Notice" Reload="ReloadAsync" />
+@if (Loaded)
+{
+  <fieldset class="studio-fields" disabled="@Busy">
+    <form class="card" @onsubmit="Preview" @onsubmit:preventDefault>
+      <h2>@L["BkPrepare"]</h2>
+      <CozyDropdown Label="@L["LiveFloorPlan"]" Options="PlanChoices" Value="@PlanId" ValueChanged="PickPlan" />
+      <div class="field-grid">
+        <CozyValueInput Type="date" Label="@L["BkFrom"]" @bind-Value="From" required />
+        <CozyValueInput Type="date" Label="@L["BkTo"]" @bind-Value="To" required />
+      </div>
+      <div class="row">
+        @foreach (var day in Days)
+        {
+          <CozyCheckbox Label="@DayName(day)" Checked="@SelectedDays.Contains(day)" CheckedChanged="v => SelectDay(day, v)" />
+        }
+      </div>
+      @foreach (var table in Tables)
+      {
+        <div class="field-grid" @key="table.Id">
+          <CozyCheckbox Label="@table.Label" @bind-Checked="table.Enabled" />
+          <CozyTextInput Label="@L["BkZone"]" @bind-Value="table.Zone" />
+          <CozyValueInput Label="@L["BkSeats"]" @bind-Value="table.Capacity" min="1" required />
+          <CozyDropdown Label="@L["BkPricing"]" Options="PriceChoices" @bind-Value="table.Basis" />
+          <CozyValueInput Label="@L["BkPrice"]" @bind-Value="table.Minimum" min="0" step="0.01" required />
+          <CozyValueInput Label="@L["BkDeposit"]" @bind-Value="table.Deposit" min="0" step="0.01" required />
+        </div>
+      }
+      <CozyButton type="submit" disabled="@(Tables.Count == 0)">@L["BkPreview"]</CozyButton>
+      @if (Result is not null)
+      {
+        <p role="status">@L["BkGeneration", Result.Created, Result.Skipped, Result.Conflicts]</p>
+        @foreach (var row in Result.Rows.Where(x => x.Reason != null))
+        {
+          <p class="sub">@row.ServiceDate · @Tables.FirstOrDefault(x => x.Id == row.TableId)?.Label · @row.Outcome · @row.Reason</p>
+        }
+        <CozyButton type="button" Class="primary" @onclick="Generate" disabled="@(Previewed is null)">@L["BkGenerate"]</CozyButton>
+      }
+    </form>
+    <form class="card" @onsubmit="Publish" @onsubmit:preventDefault>
+      <h2>@L["BkPublishNight"]</h2>
+      <CozyValueInput TValue="DateOnly" Type="date" Label="@L["BkNight"]" Value="NightDate" ValueChanged="SelectNight" required />
+      <CozyCheckbox Label="@L["BkTables"]" @bind-Checked="SellTables" />
+      <CozyCheckbox Label="@L["TicketTypes"]" @bind-Checked="SellTickets" />
+      <CozyCheckbox Label="@L["BkDeals"]" @bind-Checked="SellDeals" />
+      <CozyCheckbox Label="@L["BkPublished"]" @bind-Checked="Published" />
+      <CozyButton type="submit" Class="primary">@L["BkSave"]</CozyButton>
+    </form>
+  </fieldset>
+}

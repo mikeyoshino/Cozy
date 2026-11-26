@@ -1,0 +1,22 @@
+@inject IStringLocalizer<SharedResource> L
+
+@if (Busy)
+{
+  <p role="status" class="notice neutral">@L["LoadingVenue"]</p>
+}
+else if (Error is not null)
+{
+  <div class="notice neutral" role="alert">@Error <button type="button" @onclick="LoadAsync">@L["Retry"]</button></div>
+}
+else if (Venue is null)
+{
+  <p class="empty">@L["NoVenues"]</p>
+}
+else if (Required is { } required && !Venue.Has(required))
+{
+  <p class="notice neutral" role="status">@L["PageAccessDenied"]</p>
+}
+else
+{
+  @ChildContent(Venue)
+}

@@ -1,0 +1,12 @@
+@inherits StudioPanel
+@inject IStringLocalizer<SharedResource> L
+<StudioFeedback Busy="Busy" Error="@Error" Notice="@Notice" Reload="ReloadAsync" />
+@if (Loaded)
+{
+  <form class="card" @onsubmit="Scan" @onsubmit:preventDefault>
+    <CozyValueInput Type="date" Label="@L["BkNight"]" @bind-Value="Night" required />
+    <CozyTextInput Label="@L["BkScan"]" @bind-Value="Code" maxlength="80" required />
+    <CozyButton Class="primary" disabled="@Busy" type="submit">@L["CheckIn"]</CozyButton>
+    @if (Result != null) { <p role="status">@L[Result.AlreadyRecorded ? "BkAlreadyArrived" : "BkArrived"] @Venue.Local(Result.ArrivedAt)</p> }
+  </form>
+}

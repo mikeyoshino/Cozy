@@ -1,0 +1,27 @@
+@inherits StudioPanel
+@using Cozy.Contracts.Features.Bookings
+@inject IStringLocalizer<SharedResource> L
+
+<StudioFeedback Busy="Busy" Error="@Error" Notice="@Notice" Reload="ReloadAsync" />
+<fieldset disabled="@Busy" class="studio-fields">
+  <StudioGigPicker Venue="@Venue" Value="@Gig" ValueChanged="ChooseGig" />
+  @if (Loaded && GigId.HasValue)
+  {
+    <CozyTable TItem="BookingTierItem" Label="@L["TicketTypes"]" Items="Tiers">
+      <Header><th>@L["BkName"]</th><th>@L["BkZone"]</th><th>@L["BkPrice"]</th><th>@L["BkRemaining"]</th></Header>
+      <Row Context="item"><td><CozyButton @onclick="() => Edit(item)">@item.Details.Name</CozyButton></td>
+        <td>@item.Details.Zone</td><td>@item.Details.Price.ToString("N2")</td><td>@(item.Details.Capacity - item.Allocated)</td></Row>
+    </CozyTable>
+    <CozyButton @onclick="Reset">@L["BkNewTier"]</CozyButton>
+    <form class="card field-grid" @onsubmit="Save" @onsubmit:preventDefault>
+      <CozyTextInput Label="@L["BkName"]" @bind-Value="Name" required maxlength="100" />
+      <CozyTextInput Label="@L["BkZone"]" @bind-Value="Zone" required />
+      <CozyValueInput Label="@L["BkPrice"]" @bind-Value="Price" min="0" step="0.01" required />
+      <CozyValueInput Label="@L["BkCapacity"]" @bind-Value="Capacity" min="1" required />
+      <CozyValueInput Label="@L["BkOrderLimit"]" @bind-Value="Maximum" min="1" required />
+      <CozyValueInput Type="datetime-local" Label="@L["BkFrom"]" @bind-Value="From" required />
+      <CozyValueInput Type="datetime-local" Label="@L["BkTo"]" @bind-Value="To" required />
+      <CozyButton type="submit" Class="primary">@L["BkSave"]</CozyButton>
+    </form>
+  }
+</fieldset>

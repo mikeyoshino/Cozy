@@ -1,0 +1,15 @@
+@if (Busy)
+{
+  <p class="notice neutral" role="status">กำลังดำเนินการ…</p>
+}
+else if (Error is not null)
+{
+  <div class="notice neutral" role="alert">
+    <span>@Error</span>
+    <button type="button" @onclick="Reload">โหลดข้อมูลล่าสุด</button>
+  </div>
+}
+else if (Notice is not null)
+{
+  <p class="notice" role="status">@Notice</p>
+}

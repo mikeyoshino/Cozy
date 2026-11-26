@@ -1,0 +1,16 @@
+@inherits CozyStringFieldControl
+@inject IStringLocalizer<SharedResource> L
+
+<CozyField Id="@Id" Label="@Label" Error="@Error">
+    <div class="cozy-measure-control duration-control">
+        <button type="button" class="measure-action" disabled="@(Current <= Min)"
+                aria-label="@L["DurationDecrease"]" @onclick="() => Adjust(-1)"><CozyIcon Name="minus" /></button>
+        <input id="@Id" type="text" inputmode="numeric" autocomplete="off" role="spinbutton"
+               @attributes="Attributes" aria-invalid="@AriaInvalid" aria-describedby="@DescribedBy"
+               aria-valuemin="@Min" aria-valuemax="@Max" aria-valuenow="@Current" aria-valuetext="@ValueText"
+               value="@Value" @oninput="TypeMinutes" @onkeydown="KeyDown" />
+        <span class="measure-unit" aria-hidden="true">@L["TimeMinutes"]</span>
+        <button type="button" class="measure-action" disabled="@(Current >= Max)"
+                aria-label="@L["DurationIncrease"]" @onclick="() => Adjust(1)"><CozyIcon Name="plus" /></button>
+    </div>
+</CozyField>

@@ -1,0 +1,8 @@
+@page "/studio/audit"
+@rendermode InteractiveServer
+
+<PageTitle>ประวัติการทำรายการ — Hosey</PageTitle>
+<CozyPageHeader Title="ประวัติการทำรายการ" Subtitle="ตรวจสอบผู้ดำเนินการ เวลา และข้อมูลที่เปลี่ยนแปลงในสาขา" />
+<StudioVenueContext Required="ClubPermission.AuditView" Context="venue">
+  <AuditHistory Venue="@venue" @key="venue.Id" />
+</StudioVenueContext>

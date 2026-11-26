@@ -1,0 +1,22 @@
+<CozyPageHeader Title="ผังโต๊ะสด" Subtitle="ทุกโต๊ะ ทุกการจอง อยู่ในภาพเดียวกัน">
+    <CozyButton Icon="edit">แก้ไขผังร้าน</CozyButton>
+    <a href="/studio/booking" class="studio-link primary"><CozyIcon Name="plus" />เพิ่มการจอง</a>
+</CozyPageHeader>
+
+<div class="stats">
+    <CozyStat Label="โต๊ะทั้งหมด" Icon="grid" Value="12" Unit="โต๊ะ" Caption="56 ที่นั่ง · 2 โซน" />
+    <CozyStat Label="พร้อมรับลูกค้า" Icon="users" Value="6" Unit="โต๊ะ" Caption="50% ของพื้นที่ให้บริการ" />
+    <CozyStat Label="จองล่วงหน้า" Icon="calendar" Value="2" Unit="โต๊ะ" Caption="รวมทุกช่องทางการจอง" />
+    <CozyStat Label="มีลูกค้านั่ง" Icon="ticket" Value="3" Unit="โต๊ะ" Caption="อัปเดตจากการรับลูกค้าหน้าร้าน" />
+</div>
+
+<div class="tabs">
+    <button class="active">ผังโต๊ะสด</button>
+    <button class="">จัดผังร้าน</button>
+    <button>รายการจอง <span class="muted">3</span></button>
+</div>
+<div class="floor-layout">
+    <CozyFloorCard />
+    <CozyTableInspector />
+</div>
+<p class="bottom-note">ข้อมูลจำลองเชื่อมกับหน้าจองลูกค้าในเบราว์เซอร์นี้ · ไม่มีการรับชำระเงินจริง</p>

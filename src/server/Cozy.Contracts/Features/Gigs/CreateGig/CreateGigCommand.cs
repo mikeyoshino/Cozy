@@ -8,10 +8,10 @@ public sealed record CreateGigCommand(
   string Title,
   IReadOnlyList<Guid> ArtistIds) : IRequest<Result<CreateGigResponse>>
 {
-  public const string RouteTemplate = "api/v1/venues/{venueId:guid}/gigs";
+  public const string RouteTemplate = "api/v1/club/venues/{venueId:guid}/gigs";
   public const string RouteName = "gigs-create";
 
-  public string Path => $"api/v1/venues/{VenueId}/gigs";
+  public string Path => $"api/v1/club/venues/{VenueId}/gigs";
 }
 
 public sealed record CreateGigResponse(Guid GigId);

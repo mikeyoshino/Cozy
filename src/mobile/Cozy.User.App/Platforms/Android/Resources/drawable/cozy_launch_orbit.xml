@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+                 xmlns:aapt="http://schemas.android.com/aapt">
+  <aapt:attr name="android:drawable">
+    <vector android:width="288dp" android:height="288dp"
+            android:viewportWidth="288" android:viewportHeight="288">
+      <group android:translateX="77" android:translateY="77">
+        <path android:pathData="M67,1a66,66 0,1 1,-0.01,0 M67,9a58,58 0,1 1,-0.01,0"
+              android:strokeColor="#30c72d41" android:strokeWidth="1" />
+        <group android:name="orbit" android:pivotX="67" android:pivotY="67">
+          <path android:pathData="M13,29 A66,66 0,0 1,108 15"
+                android:strokeColor="#ff6a7b" android:strokeWidth="1.5" />
+          <path android:pathData="M105,15a3,3 0,1 0,6 0a3,3 0,1 0,-6 0"
+                android:fillColor="#ffdce0" />
+        </group>
+        <group android:translateX="27" android:translateY="27">
+          <path android:pathData="M56,23a23,23 0,1 0,0 34" android:strokeWidth="9" android:strokeLineCap="round">
+            <aapt:attr name="android:strokeColor">
+              <gradient android:startX="15" android:startY="15" android:endX="65" android:endY="65">
+                <item android:offset="0" android:color="#ff9caa" />
+                <item android:offset="0.45" android:color="#ff3c58" />
+                <item android:offset="1" android:color="#a50d2b" />
+              </gradient>
+            </aapt:attr>
+          </path>
+          <path android:pathData="M55,40a4,4 0,1 0,8 0a4,4 0,1 0,-8 0" android:fillColor="#ff405b" />
+        </group>
+      </group>
+    </vector>
+  </aapt:attr>
+  <target android:name="orbit">
+    <aapt:attr name="android:animation">
+      <objectAnimator android:propertyName="rotation" android:valueFrom="0" android:valueTo="360"
+                      android:valueType="floatType" android:duration="1800" android:repeatCount="infinite"
+                      android:interpolator="@android:interpolator/linear" />
+    </aapt:attr>
+  </target>
+</animated-vector>

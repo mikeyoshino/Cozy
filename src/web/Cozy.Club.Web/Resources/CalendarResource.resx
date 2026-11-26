@@ -1,0 +1,85 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="CalendarTitle" xml:space="preserve"><value>Artist calendar</value></data>
+  <data name="CalendarSubtitle" xml:space="preserve"><value>Plan the month’s lineup. Select a day to add an artist.</value></data>
+  <data name="CalendarLabel" xml:space="preserve"><value>Performance calendar</value></data>
+  <data name="AddArtist" xml:space="preserve"><value>Add artist</value></data>
+  <data name="AddOn" xml:space="preserve"><value>Add a performance on {0}</value></data>
+  <data name="Previous" xml:space="preserve"><value>Previous period</value></data>
+  <data name="Next" xml:space="preserve"><value>Next period</value></data>
+  <data name="ThisMonth" xml:space="preserve"><value>This month</value></data>
+  <data name="ThisWeek" xml:space="preserve"><value>This week</value></data>
+  <data name="WeekRange" xml:space="preserve"><value>{0} – {1}</value></data>
+  <data name="Minutes" xml:space="preserve"><value>{0} min</value></data>
+  <data name="Artist" xml:space="preserve"><value>Artist</value></data>
+  <data name="ShowDescription" xml:space="preserve"><value>{0}, {1} at {2}, {3} minutes, {4}, {5}</value></data>
+  <data name="MainStage" xml:space="preserve"><value>Main stage</value></data>
+  <data name="Archived" xml:space="preserve"><value>Archived</value></data>
+  <data name="Published" xml:space="preserve"><value>Published</value></data>
+  <data name="Ended" xml:space="preserve"><value>Ended</value></data>
+  <data name="Cancelled" xml:space="preserve"><value>Cancelled</value></data>
+  <data name="CalendarOptions" xml:space="preserve"><value>Calendar options</value></data>
+  <data name="WeekView" xml:space="preserve"><value>Week view</value></data>
+  <data name="JumpDate" xml:space="preserve"><value>Go to date</value></data>
+  <data name="Reload" xml:space="preserve"><value>Reload</value></data>
+  <data name="CancelledShows" xml:space="preserve"><value>Cancelled performances</value></data>
+  <data name="ArchivedShows" xml:space="preserve"><value>Archived performances</value></data>
+  <data name="CopyWeek" xml:space="preserve"><value>Copy a week’s lineup</value></data>
+  <data name="SourceWeek" xml:space="preserve"><value>Source week</value></data>
+  <data name="TargetWeek" xml:space="preserve"><value>Destination week</value></data>
+  <data name="Copy" xml:space="preserve"><value>Copy</value></data>
+  <data name="StageName" xml:space="preserve"><value>Stage name</value></data>
+  <data name="AddStage" xml:space="preserve"><value>Add stage</value></data>
+  <data name="NewShow" xml:space="preserve"><value>Add a performance</value></data>
+  <data name="EditShow" xml:space="preserve"><value>Edit performance</value></data>
+  <data name="ShowDetails" xml:space="preserve"><value>Performance details</value></data>
+  <data name="Close" xml:space="preserve"><value>Close</value></data>
+  <data name="ArtistLabel" xml:space="preserve"><value>Singer or band</value></data>
+  <data name="Start" xml:space="preserve"><value>Start time</value></data>
+  <data name="Duration" xml:space="preserve"><value>Duration</value></data>
+  <data name="EndsAt" xml:space="preserve"><value>Ends {0}</value></data>
+  <data name="Stage" xml:space="preserve"><value>Stage</value></data>
+  <data name="MoreDetails" xml:space="preserve"><value>More details</value></data>
+  <data name="ServiceDate" xml:space="preserve"><value>Service date</value></data>
+  <data name="NextDayStart" xml:space="preserve"><value>Start the day after the service date</value></data>
+  <data name="CardColor" xml:space="preserve"><value>Calendar card color</value></data>
+  <data name="UseArtistColor" xml:space="preserve"><value>Use the artist’s color</value></data>
+  <data name="ShowTitle" xml:space="preserve"><value>Show title</value></data>
+  <data name="Image" xml:space="preserve"><value>Promotional image URL</value></data>
+  <data name="CustomerMessage" xml:space="preserve"><value>Message for customers</value></data>
+  <data name="InternalNote" xml:space="preserve"><value>Internal note</value></data>
+  <data name="Genres" xml:space="preserve"><value>Genres for this show</value></data>
+  <data name="Weekly" xml:space="preserve"><value>Repeat weekly</value></data>
+  <data name="RepeatThrough" xml:space="preserve"><value>Repeat through</value></data>
+  <data name="Following" xml:space="preserve"><value>Edit this and following performances in the series</value></data>
+  <data name="Occurrences" xml:space="preserve"><value>{0} performances</value></data>
+  <data name="Save" xml:space="preserve"><value>Save</value></data>
+  <data name="CancelShow" xml:space="preserve"><value>Cancel performance</value></data>
+  <data name="Confirm" xml:space="preserve"><value>Confirm removal</value></data>
+  <data name="ConfirmCancel" xml:space="preserve"><value>Cancel this performance? You can review affected bookings in the cancelled performances list.</value></data>
+  <data name="KeepShow" xml:space="preserve"><value>Keep performance</value></data>
+  <data name="CheckBookings" xml:space="preserve"><value>View affected bookings</value></data>
+  <data name="NoBookings" xml:space="preserve"><value>No bookings were affected.</value></data>
+  <data name="Booking" xml:space="preserve"><value>Booking {0} · Account {1}</value></data>
+  <data name="CopyShow" xml:space="preserve"><value>Copy performance</value></data>
+  <data name="CopyDate" xml:space="preserve"><value>Copy to date</value></data>
+  <data name="SelectArtist" xml:space="preserve"><value>Select at least one artist.</value></data>
+  <data name="ValidDate" xml:space="preserve"><value>Enter a valid service date.</value></data>
+  <data name="ValidStart" xml:space="preserve"><value>Enter a start time in 24-hour format (HH:mm).</value></data>
+  <data name="ValidDuration" xml:space="preserve"><value>Enter a whole number from 1 to 1,439 minutes.</value></data>
+  <data name="ValidRepeat" xml:space="preserve"><value>Choose a date within one year of the first show.</value></data>
+  <data name="ValidImage" xml:space="preserve"><value>Enter an HTTP or HTTPS image URL.</value></data>
+  <data name="StageOverlap" xml:space="preserve"><value>This stage is already booked for {0} at {1}.</value></data>
+  <data name="ArtistOverlap" xml:space="preserve"><value>An artist is already performing in {0} at {1}.</value></data>
+  <data name="Saved" xml:space="preserve"><value>Performance saved.</value></data>
+  <data name="CancelledNotice" xml:space="preserve"><value>Performance cancelled.</value></data>
+  <data name="Copied" xml:space="preserve"><value>Performance copied.</value></data>
+  <data name="WeekCopied" xml:space="preserve"><value>Week copied.</value></data>
+  <data name="StageAdded" xml:space="preserve"><value>Stage added.</value></data>
+  <data name="ReadOnlyDay" xml:space="preserve"><value>{0}, read only</value></data>
+  <data name="PastDayHint" xml:space="preserve"><value>Past calendar dates are read-only.</value></data>
+</root>

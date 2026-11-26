@@ -1,0 +1,9 @@
+@inherits CozyFieldControl
+
+<CozyField Id="@Id" Label="@Label">
+    <textarea id="@Id" @attributes="Attributes">@Value</textarea>
+</CozyField>
+
+@code {
+    [Parameter] public string? Value { get; set; }
+}

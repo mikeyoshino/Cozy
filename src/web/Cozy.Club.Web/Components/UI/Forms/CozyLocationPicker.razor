@@ -1,0 +1,57 @@
+@implements IAsyncDisposable
+
+<CozyField Id="@Id" Label="@(Label ?? L["Label"])" Error="@Error">
+    <button id="@Id" type="button" class="location-trigger" @onclick="Open"
+            aria-haspopup="dialog" aria-invalid="@(Error is not null ? "true" : null)"
+            aria-describedby="@(Error is not null ? $"{Id}-error" : null)">
+        <span class="location-pin"><CozyIcon Name="pin" /></span>
+        <span class="location-details">
+            <strong>@(Value?.Address ?? L["Pick"].Value)</strong>
+            <small>@(Value is null ? L["PickHint"].Value : Coordinates(Value.Latitude, Value.Longitude))</small>
+        </span>
+        <CozyIcon Name="@(Value is null ? "plus" : "edit")" />
+    </button>
+</CozyField>
+
+@if (_open)
+{
+    <dialog @ref="_dialog" class="location-dialog" aria-labelledby="@($"{Id}-title")">
+        <div class="location-heading">
+            <h2 id="@($"{Id}-title")">@L["Title"]</h2>
+            <button type="button" class="location-close" aria-label="@L["Close"]" @onclick="CloseAsync">
+                <CozyIcon Name="close" />
+            </button>
+        </div>
+        <p class="location-status" role="status">@L[_status]</p>
+        <div hidden="@Manual" data-location-map class="location-map"></div>
+        @if (Manual)
+        {
+            <button type="button" class="location-retry" @onclick="StartMap">@L["Retry"]</button>
+        }
+        <div class="location-fields">
+            <CozyTextInput Id="@($"{Id}-address")" Label="@L["Address"]" @bind-Value="_address"
+                           maxlength="500" autocomplete="street-address" disabled="@Busy" Error="@AddressError" />
+            @if (Manual)
+            {
+                <div class="location-coordinates">
+                    <CozyTextInput Id="@($"{Id}-latitude")" Label="@L["Latitude"]" @bind-Value="_latitude"
+                                   Type="number" step="any" min="-90" max="90" Error="@LatitudeError" />
+                    <CozyTextInput Id="@($"{Id}-longitude")" Label="@L["Longitude"]" @bind-Value="_longitude"
+                                   Type="number" step="any" min="-180" max="180" Error="@LongitudeError" />
+                </div>
+            }
+            else if (TryCoordinates(out var lat, out var lng))
+            {
+                <p class="location-coords">@Coordinates(lat, lng)</p>
+            }
+            else if (_submitted)
+            {
+                <p class="location-error" role="alert">@L["ChoosePin"]</p>
+            }
+        </div>
+        <div class="location-actions">
+            <button type="button" class="location-cancel" data-location-cancel @onclick="CloseAsync">@L["Cancel"]</button>
+            <button type="button" class="location-save" data-location-save disabled="@Busy" @onclick="SaveAsync">@L["Save"]</button>
+        </div>
+    </dialog>
+}

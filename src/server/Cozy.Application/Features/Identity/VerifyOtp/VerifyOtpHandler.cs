@@ -19,6 +19,12 @@ public sealed class VerifyOtpHandler(
     var phoneNumber = command.PhoneNumber.Trim();
     var user = await users.FindAsync(user => user.PhoneNumber == phoneNumber, cancellationToken);
 
+    // The MVP OTP provider is not verified. Never allow it to authenticate platform administrators.
+    if (user?.Role == UserRole.Admin)
+    {
+      return ApiError.From(CommonErrorCode.Forbidden);
+    }
+
     if (user is null)
     {
       user = User.Register(phoneNumber, command.DisplayName ?? "Cozy member");

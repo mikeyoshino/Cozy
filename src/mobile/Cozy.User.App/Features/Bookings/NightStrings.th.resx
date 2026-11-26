@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="TryAgain" xml:space="preserve"><value>ลองอีกครั้ง</value></data>
+  <data name="NetworkError" xml:space="preserve"><value>เชื่อมต่อ Cozy ไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองอีกครั้ง</value></data>
+  <data name="Close" xml:space="preserve"><value>ปิด</value></data>
+  <data name="Back" xml:space="preserve"><value>กลับ</value></data>
+  <data name="ServiceNight" xml:space="preserve"><value>คืนที่จอง</value></data>
+  <data name="Lineup" xml:space="preserve"><value>ไลน์อัปประจำคืน</value></data>
+  <data name="BookNight" xml:space="preserve"><value>จองโต๊ะ บัตร และดีล</value></data>
+  <data name="QuietNight" xml:space="preserve"><value>ยังไม่มีรอบการแสดงที่ประกาศในคืนนี้</value></data>
+  <data name="VenueOffers" xml:space="preserve"><value>โปรโมชั่นและการตั้งค่าแจ้งเตือนของร้าน</value></data>
+  <data name="Selected" xml:space="preserve"><value>เลือกแล้ว</value></data>
+  <data name="MoreDates" xml:space="preserve"><value>วันที่เพิ่มเติม →</value></data>
+  <data name="Loading" xml:space="preserve"><value>กำลังโหลดข้อมูลของคืนนี้…</value></data>
+  <data name="AdmissionFrom" xml:space="preserve"><value>บัตรเริ่มต้น {0}</value></data>
+  <data name="DepositFrom" xml:space="preserve"><value>มัดจำเริ่มต้น {0}</value></data>
+  <data name="Duration" xml:space="preserve"><value>{0} นาที</value></data>
+  <data name="Cancelled" xml:space="preserve"><value>ยกเลิกแล้ว</value></data>
+  <data name="OpensAt" xml:space="preserve"><value>เริ่มขาย {0}</value></data>
+  <data name="Open" xml:space="preserve"><value>เปิดให้จอง</value></data>
+  <data name="Closed" xml:space="preserve"><value>ร้านปิด</value></data>
+  <data name="Unpublished" xml:space="preserve"><value>ยังไม่เผยแพร่การจองคืนนี้</value></data>
+  <data name="Upcoming" xml:space="preserve"><value>ยังไม่ถึงเวลาเปิดขาย</value></data>
+  <data name="SalesPaused" xml:space="preserve"><value>หยุดขายชั่วคราว</value></data>
+  <data name="SoldOut" xml:space="preserve"><value>ขายหมด</value></data>
+  <data name="Cutoff" xml:space="preserve"><value>หมดเวลารับจอง</value></data>
+  <data name="SelectionChanged" xml:space="preserve"><value>สถานะเปลี่ยนแล้ว กรุณาเลือกใหม่</value></data>
+  <data name="ResumeHold" xml:space="preserve"><value>ตรวจสอบคำขอจอง · {0}</value></data>
+  <data name="SignIn" xml:space="preserve"><value>เข้าสู่ระบบเพื่อทบทวนการจอง</value></data>
+  <data name="Phone" xml:space="preserve"><value>หมายเลขโทรศัพท์</value></data>
+  <data name="Continue" xml:space="preserve"><value>ถัดไป</value></data>
+  <data name="Party" xml:space="preserve"><value>จำนวนผู้เข้าร่วม</value></data>
+  <data name="Table" xml:space="preserve"><value>โต๊ะ</value></data>
+  <data name="Deal" xml:space="preserve"><value>ดีล</value></data>
+  <data name="Tickets" xml:space="preserve"><value>บัตร</value></data>
+  <data name="Review" xml:space="preserve"><value>ทบทวนการจอง</value></data>
+  <data name="Fewer" xml:space="preserve"><value>ลดจำนวน {0}</value></data>
+  <data name="More" xml:space="preserve"><value>เพิ่มจำนวน {0}</value></data>
+  <data name="ExploreTables" xml:space="preserve"><value>ดูโต๊ะ</value></data>
+  <data name="NoTickets" xml:space="preserve"><value>ไม่มีรอบขายบัตรในคืนนี้</value></data>
+  <data name="TicketsLeft" xml:space="preserve"><value>เหลือ {0} ใบ · ไม่เกิน {1} ใบต่อการจอง</value></data>
+  <data name="NoDeals" xml:space="preserve"><value>ไม่มีดีลสำหรับคืนนี้</value></data>
+  <data name="DealWindow" xml:space="preserve"><value>ใช้สิทธิ์ {0} – {1}</value></data>
+  <data name="SaleUntil" xml:space="preserve"><value>เปิดขายถึง {0}</value></data>
+  <data name="ArriveBy" xml:space="preserve"><value>เข้าร้านได้ช้าที่สุด · {0}</value></data>
+  <data name="GuestsMax" xml:space="preserve"><value>สูงสุด {0} คน</value></data>
+  <data name="Remaining" xml:space="preserve"><value>เหลือ {0} สิทธิ์</value></data>
+  <data name="SelectDeal" xml:space="preserve"><value>เลือกดีล</value></data>
+  <data name="TooSmall" xml:space="preserve"><value>จำนวนที่นั่งไม่เพียงพอ</value></data>
+  <data name="NotEligible" xml:space="preserve"><value>โต๊ะนี้ไม่ร่วมดีล</value></data>
+  <data name="Available" xml:space="preserve"><value>จองได้</value></data>
+  <data name="Unavailable" xml:space="preserve"><value>จองไม่ได้</value></data>
+  <data name="FindTable" xml:space="preserve"><value>เลือกโต๊ะของคุณ</value></data>
+  <data name="NoFloor" xml:space="preserve"><value>ยังไม่มีผังโต๊ะที่เผยแพร่สำหรับคืนนี้</value></data>
+  <data name="FloorMap" xml:space="preserve"><value>ผังร้าน รายชื่อโต๊ะทั้งหมดอยู่ด้านล่าง</value></data>
+  <data name="Seats" xml:space="preserve"><value>{0} ที่นั่ง</value></data>
+  <data name="ArrivalTime" xml:space="preserve"><value>เวลาเข้าร้าน</value></data>
+  <data name="MinimumSpend" xml:space="preserve"><value>ยอดใช้จ่ายขั้นต่ำ</value></data>
+  <data name="FixedPackage" xml:space="preserve"><value>ราคาแพ็กเกจ</value></data>
+  <data name="LegacyFullPrice" xml:space="preserve"><value>ราคา</value></data>
+  <data name="Admission" xml:space="preserve"><value>รวมค่าบัตร</value></data>
+  <data name="Deposit" xml:space="preserve"><value>เงินมัดจำหักจากยอดที่ร้าน</value></data>
+  <data name="Fee" xml:space="preserve"><value>ค่าธรรมเนียม</value></data>
+  <data name="PayNow" xml:space="preserve"><value>ชำระตอนนี้</value></data>
+  <data name="VenueBalance" xml:space="preserve"><value>ยอดคงเหลือที่ร้าน</value></data>
+  <data name="BookingName" xml:space="preserve"><value>ชื่อผู้จอง</value></data>
+  <data name="Consent" xml:space="preserve"><value>ฉันยอมรับนโยบายของร้านและยอดชำระที่แสดง</value></data>
+  <data name="Expired" xml:space="preserve"><value>หมดเวลาจอง</value></data>
+  <data name="HoldClock" xml:space="preserve"><value>เวลาคงเหลือ {0}:{1:00}</value></data>
+  <data name="Edit" xml:space="preserve"><value>กลับไปแก้ไข</value></data>
+  <data name="CheckingPayment" xml:space="preserve"><value>กำลังตรวจสอบการชำระเงิน</value></data>
+  <data name="Reference" xml:space="preserve"><value>หมายเลขการจอง</value></data>
+  <data name="BookedFor" xml:space="preserve"><value>ชื่อผู้จอง</value></data>
+  <data name="Choice" xml:space="preserve"><value>รายการจอง</value></data>
+  <data name="FirstShow" xml:space="preserve"><value>การแสดงแรก</value></data>
+  <data name="Paid" xml:space="preserve"><value>ชำระแล้ว</value></data>
+  <data name="PayAmount" xml:space="preserve"><value>ชำระ {0}</value></data>
+  <data name="Support" xml:space="preserve"><value>แจ้งหมายเลขอ้างอิง {0} เมื่อติดต่อเรื่องการชำระเงิน</value></data>
+  <data name="OpenCheckout" xml:space="preserve"><value>เปิดหน้าชำระเงิน</value></data>
+  <data name="CheckStatus" xml:space="preserve"><value>ตรวจสอบสถานะการชำระเงิน</value></data>
+  <data name="MyBookings" xml:space="preserve"><value>การจองของฉัน</value></data>
+  <data name="BackRadar" xml:space="preserve"><value>กลับเรดาร์</value></data>
+  <data name="GroupPass" xml:space="preserve"><value>บัตรเข้าร้านสำหรับกลุ่ม</value></data>
+  <data name="AdmissionNumber" xml:space="preserve"><value>บัตรเข้าชมใบที่ {0}</value></data>
+  <data name="Confirmed" xml:space="preserve"><value>ยืนยันการจองแล้ว</value></data>
+  <data name="Held" xml:space="preserve"><value>รอชำระเงิน</value></data>
+  <data name="Failed" xml:space="preserve"><value>ชำระเงินไม่สำเร็จ</value></data>
+  <data name="Reconciliation" xml:space="preserve"><value>กำลังตรวจสอบยอดเงิน</value></data>
+  <data name="Released" xml:space="preserve"><value>ยกเลิกการกันสิทธิ์แล้ว</value></data>
+  <data name="ViewPass" xml:space="preserve"><value>ดูบัตรของฉัน</value></data>
+  <data name="ViewBooking" xml:space="preserve"><value>ดูการจอง</value></data>
+  <data name="Redeemed" xml:space="preserve"><value>ใช้สิทธิ์แล้ว</value></data>
+  <data name="CheckedIn" xml:space="preserve"><value>เช็กอินแล้ว</value></data>
+  <data name="Superseded" xml:space="preserve"><value>เปลี่ยนบัตรแล้ว</value></data>
+  <data name="Active" xml:space="preserve"><value>ใช้สิทธิ์ได้</value></data>
+  <data name="Issued" xml:space="preserve"><value>ออกบัตรแล้ว</value></data>
+  <data name="Valid" xml:space="preserve"><value>ใช้สิทธิ์ได้</value></data>
+  <data name="EmptyBookings" xml:space="preserve"><value>คุณยังไม่มีการจอง</value></data>
+  <data name="CachedAt" xml:space="preserve"><value>ออฟไลน์ · ข้อมูลล่าสุด {0:g}</value></data>
+  <data name="BrowseRadar" xml:space="preserve"><value>ค้นหาร้านในเรดาร์</value></data>
+  <data name="ResumeCheckout" xml:space="preserve"><value>เปิดการชำระเงินเดิมอีกครั้ง</value></data>
+  <data name="NoUsableTickets" xml:space="preserve"><value>ไม่มีบัตรคงเหลือที่ใช้ได้</value></data>
+  <data name="NoSession" xml:space="preserve"><value>คืนนี้ไม่มีรอบของโต๊ะนี้</value></data>
+  <data name="SaleEnded" xml:space="preserve"><value>สิ้นสุดการขายแล้ว</value></data>
+  <data name="NoConfiguredProducts" xml:space="preserve"><value>ยังไม่มีรายการเปิดขาย</value></data>
+  <data name="PerformanceUnavailable" xml:space="preserve"><value>รอบการแสดงนี้จองไม่ได้</value></data>
+  <data name="NoArrivals" xml:space="preserve"><value>ไม่มีเวลาเข้าร้านที่เลือกได้</value></data>
+  <data name="ProductDisabled" xml:space="preserve"><value>ยังไม่เปิดขายโต๊ะทั่วไป</value></data>
+  <data name="PartyTooLarge" xml:space="preserve"><value>จำนวนที่นั่งไม่เพียงพอ</value></data>
+  <data name="NoEligibleDealArrivals" xml:space="preserve"><value>ไม่มีเวลาเข้าร้านที่ร่วมดีล</value></data>
+  <data name="MondayRestriction" xml:space="preserve"><value>หยุดขายบัตรในวันจันทร์</value></data>
+  <data name="PeekLive" xml:space="preserve"><value>ดนตรีสดคืนนี้</value></data>
+  <data name="PeekVenue" xml:space="preserve"><value>สถานที่</value></data>
+  <data name="PeekExplore" xml:space="preserve"><value>ดูรายละเอียด {0}</value></data>
+  <data name="PeekDistance" xml:space="preserve"><value>ห่าง {0} กม.</value></data>
+  <data name="PeekLineup" xml:space="preserve"><value>คืนนี้มี {0} ศิลปิน · เริ่ม {1}</value></data>
+  <data name="PeekQuiet" xml:space="preserve"><value>คืนนี้ยังไม่มีการแสดง</value></data>
+  <data name="PeekLoading" xml:space="preserve"><value>กำลังโหลดรายชื่อศิลปินคืนนี้…</value></data>
+  <data name="PeekSource" xml:space="preserve"><value>ตารางการแสดงและข้อมูลการจองจากร้าน</value></data>
+  <data name="Tonight" xml:space="preserve"><value>คืนนี้</value></data>
+  <data name="Tomorrow" xml:space="preserve"><value>พรุ่งนี้</value></data>
+  <data name="Choose" xml:space="preserve"><value>เลือก</value></data>
+  <data name="ReviewStep" xml:space="preserve"><value>ทบทวน</value></data>
+  <data name="Confirm" xml:space="preserve"><value>ยืนยัน</value></data>
+  <data name="LiveMusic" xml:space="preserve"><value>ดนตรีสด</value></data>
+  <data name="SaveVenue" xml:space="preserve"><value>บันทึกร้าน</value></data>
+  <data name="ActCount" xml:space="preserve"><value>{0} ศิลปิน</value></data>
+  <data name="AdmissionFromLabel" xml:space="preserve"><value>บัตรเริ่มต้น</value></data>
+  <data name="DepositFromLabel" xml:space="preserve"><value>มัดจำเริ่มต้น</value></data>
+  <data name="FindSpot" xml:space="preserve"><value>เลือกที่นั่ง</value></data>
+  <data name="GuestCount" xml:space="preserve"><value>{0} คน</value></data>
+  <data name="TableName" xml:space="preserve"><value>โต๊ะ {0}</value></data>
+  <data name="PackageHelp" xml:space="preserve"><value>เงินมัดจำหักจากราคาแพ็กเกจ ส่วนเพิ่มเติมชำระที่ร้าน</value></data>
+  <data name="MinimumHelp" xml:space="preserve"><value>ยอดมัดจำหักจากค่าใช้จ่ายขั้นต่ำ ส่วนเกินชำระที่ร้าน</value></data>
+  <data name="TapTable" xml:space="preserve"><value>แตะโต๊ะว่างเพื่อดูรายละเอียด</value></data>
+  <data name="TableList" xml:space="preserve"><value>ดูรายชื่อและสถานะโต๊ะ</value></data>
+  <data name="AdmissionOnly" xml:space="preserve"><value>บัตรหนึ่งใบต่อหนึ่งคน ไม่รวมโต๊ะ</value></data>
+  <data name="Person" xml:space="preserve"><value>คน</value></data>
+  <data name="SelectedDeal" xml:space="preserve"><value>ดีลที่เลือก</value></data>
+  <data name="Change" xml:space="preserve"><value>เปลี่ยน</value></data>
+  <data name="ReserveDeposit" xml:space="preserve"><value>จองด้วยเงินมัดจำ {0}</value></data>
+  <data name="PriceAmount" xml:space="preserve"><value>{0}</value></data>
+  <data name="DealAndTable" xml:space="preserve"><value>เลือกดีลและโต๊ะ</value></data>
+  <data name="ChooseTickets" xml:space="preserve"><value>เลือกบัตร</value></data>
+  <data name="ChooseDealTable" xml:space="preserve"><value>เลือกดีลและโต๊ะ</value></data>
+  <data name="ChooseTable" xml:space="preserve"><value>เลือกโต๊ะ</value></data>
+  <data name="MakeNight" xml:space="preserve"><value>เลือกคืนในแบบคุณ</value></data>
+  <data name="PickSpot" xml:space="preserve"><value>เลือกโต๊ะ บัตร หรือสิทธิพิเศษ</value></data>
+  <data name="ForTables" xml:space="preserve"><value>สำหรับโต๊ะและดีล</value></data>
+  <data name="Guests" xml:space="preserve"><value>ผู้เข้าร่วม</value></data>
+  <data name="ReviewTitle" xml:space="preserve"><value>ตรวจสอบการจอง</value></data>
+  <data name="LastLook" xml:space="preserve"><value>ตรวจดูอีกครั้ง</value></data>
+  <data name="NightTogether" xml:space="preserve"><value>รายละเอียดค่ำคืนของคุณ</value></data>
+  <data name="NameExample" xml:space="preserve"><value>เช่น อเล็กซ์</value></data>
+  <data name="NameHelp" xml:space="preserve"><value>ใช้ชื่อที่จะแจ้งพนักงานเมื่อถึงร้าน</value></data>
+  <data name="ViewPolicy" xml:space="preserve"><value>ดูเงื่อนไขการจอง</value></data>
+  <data name="PayAction" xml:space="preserve"><value>ไปหน้าชำระเงิน</value></data>
+  <data name="YourBooking" xml:space="preserve"><value>การจองของคุณ</value></data>
+  <data name="AllSet" xml:space="preserve"><value>ยืนยันเรียบร้อย</value></data>
+  <data name="GoodNight" xml:space="preserve"><value>พร้อมสำหรับค่ำคืนดี ๆ</value></data>
+  <data name="Reservation" xml:space="preserve"><value>การจอง</value></data>
+  <data name="StockUnavailable" xml:space="preserve"><value>รายการที่เลือกไม่ว่างแล้ว โปรดเลือกใหม่ในคืนเดิม</value></data>
+  <data name="CheckoutStarted" xml:space="preserve"><value>เริ่มชำระเงินแล้ว กรุณาตรวจสอบสถานะ</value></data>
+  <data name="RequestKeyConflict" xml:space="preserve"><value>คำขอนี้เป็นของรายการอื่น กรุณาเลือกใหม่</value></data>
+  <data name="HistoryTitle" xml:space="preserve"><value>ค่ำคืนของคุณ</value></data>
+  <data name="HistoryIntro" xml:space="preserve"><value>รายการจองและบัตรเข้าร้านของคุณ</value></data>
+  <data name="HistorySignIn" xml:space="preserve"><value>เข้าสู่ระบบเพื่อดูรายการจอง</value></data>
+  <data name="ScheduleChanged" xml:space="preserve"><value>เปลี่ยนตารางการแสดง</value></data>
+  <data name="PerformanceCancelled" xml:space="preserve"><value>ยกเลิกรอบการแสดง</value></data>
+  <data name="MarkRead" xml:space="preserve"><value>ทำเครื่องหมายว่าอ่านแล้ว</value></data>
+  <data name="HistoryEmpty" xml:space="preserve"><value>ค้นหาคืนถัดไปของคุณ เลือกร้านบนเรดาร์เพื่อเริ่มการจองครั้งแรก</value></data>
+  <data name="ShowQR" xml:space="preserve"><value>แสดง QR เข้าร้าน</value></data>
+  <data name="AdmissionBadge" xml:space="preserve"><value>บัตรเข้าชม</value></data>
+  <data name="PaymentEmail" xml:space="preserve"><value>อีเมลสำหรับชำระเงิน</value></data>
+  <data name="SaveQr" xml:space="preserve"><value>บันทึกรูปคิวอาร์</value></data>
+  <data name="ShareQr" xml:space="preserve"><value>แชร์รูปคิวอาร์</value></data>
+  <data name="QrSaved" xml:space="preserve"><value>บันทึกรูปคิวอาร์ในโฟลเดอร์ Pictures/Cozy แล้ว</value></data>
+  <data name="ScanQr" xml:space="preserve"><value>สแกนคิวอาร์ด้วยแอปธนาคารก่อนหมดเวลาจอง</value></data>
+  <data name="LeaveHoldTitle" xml:space="preserve"><value>ออกจากการจองนี้?</value></data>
+  <data name="LeaveHoldMessage" xml:space="preserve"><value>ยังคืนสิทธิ์ที่กันไว้ไม่ได้ สิทธิ์จะถูกกันไว้จนหมดเวลา คุณกลับมาดำเนินการต่อได้ที่การจองของฉัน</value></data>
+  <data name="LeaveHold" xml:space="preserve"><value>ออกจากหน้านี้</value></data>
+  <data name="StayOnBooking" xml:space="preserve"><value>อยู่ต่อและลองใหม่</value></data>
+</root>

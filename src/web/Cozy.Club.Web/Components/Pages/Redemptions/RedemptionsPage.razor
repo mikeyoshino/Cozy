@@ -1,0 +1,15 @@
+@page "/studio/redemptions"
+@rendermode InteractiveServer
+
+<PageTitle>ตรวจและใช้สิทธิ์ — Hosey</PageTitle>
+<CozyPageHeader Title="ตรวจและใช้สิทธิ์" Subtitle="ค้นหาด้วยรหัสสิทธิ์จากการจองของลูกค้า หรือใช้เครื่องสแกนที่หน้าร้าน" />
+<StudioVenueContext Context="venue">
+  @if (venue.HasAny(ClubPermissionGroups.BenefitDeskOperator))
+  {
+    <BenefitLookup Venue="@venue" @key="venue.Id" />
+  }
+  else
+  {
+    <p class="notice neutral">คุณไม่มีสิทธิ์ตรวจหรือยืนยันสิทธิ์ในสาขานี้</p>
+  }
+</StudioVenueContext>

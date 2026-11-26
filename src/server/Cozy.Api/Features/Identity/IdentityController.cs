@@ -13,12 +13,16 @@ public sealed class IdentityController(ISender sender) : ApiControllerBase
   [AllowAnonymous]
   public async Task<IActionResult> VerifyOtp(
     [FromBody] VerifyOtpCommand command,
-    CancellationToken cancellationToken) =>
-    ToActionResult(await sender.Send(command, cancellationToken));
+    CancellationToken cancellationToken)
+  {
+    return ToActionResult(await sender.Send(command, cancellationToken));
+  }
 
   [HttpGet(GetMeQuery.RouteTemplate)]
   [EndpointName(GetMeQuery.RouteName)]
   [Authorize]
-  public async Task<IActionResult> Me(CancellationToken cancellationToken) =>
-    ToActionResult(await sender.Send(new GetMeQuery(), cancellationToken));
+  public async Task<IActionResult> Me(CancellationToken cancellationToken)
+  {
+    return ToActionResult(await sender.Send(new GetMeQuery(), cancellationToken));
+  }
 }

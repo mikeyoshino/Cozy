@@ -1,0 +1,6 @@
+.cozy-table { min-width: 0; max-width: 100%; padding: 0; }
+.table-toolbar, .table-filters { display: flex; align-items: end; flex-wrap: wrap; gap: 12px; }
+.table-toolbar { justify-content: space-between; padding: 16px 20px; }
+.table-filters { flex: 1 1 auto; }
+.table-filters ::deep .field { margin: 0; }
+.empty { margin: 0; }

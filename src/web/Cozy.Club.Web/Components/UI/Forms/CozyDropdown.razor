@@ -1,0 +1,11 @@
+@inherits CozyStringFieldControl
+
+<CozyField Id="@Id" Label="@Label" Error="@Error">
+    <select id="@Id" aria-invalid="@AriaInvalid" aria-describedby="@DescribedBy" @attributes="Attributes" @onchange="ChangeValue">
+        @foreach (var option in Options)
+        {
+            <option value="@option.Value" selected="@(option.Value == Value)">@option.Text</option>
+        }
+    </select>
+</CozyField>
+

@@ -34,6 +34,11 @@ namespace Cozy.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(2000)")
                         .HasColumnName("bio");
 
+                    b.Property<string>("Color")
+                        .HasMaxLength(7)
+                        .HasColumnType("character varying(7)")
+                        .HasColumnName("color");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
@@ -52,11 +57,24 @@ namespace Cozy.Infrastructure.Persistence.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("is_band");
 
+                    b.Property<bool>("IsReviewed")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_reviewed");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(160)
                         .HasColumnType("character varying(160)")
                         .HasColumnName("name");
+
+                    b.Property<Guid?>("SourceVenueId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("source_venue_id");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
 
                     b.HasKey("Id")
                         .HasName("pk_artists");
@@ -65,6 +83,305 @@ namespace Cozy.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ix_artists_name");
 
                     b.ToTable("artists");
+                });
+
+            modelBuilder.Entity("Cozy.Domain.Features.Feed.ContentReport", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("PostId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("post_id");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("reason");
+
+                    b.Property<Guid>("ReporterId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("reporter_id");
+
+                    b.Property<string>("Resolution")
+                        .HasColumnType("text")
+                        .HasColumnName("resolution");
+
+                    b.Property<Guid?>("ReviewerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("reviewer_id");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("status");
+
+                    b.Property<long>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_content_report");
+
+                    b.HasIndex("ReporterId", "PostId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_content_report_reporter_id_post_id");
+
+                    b.HasIndex("Status", "CreatedAt")
+                        .HasDatabaseName("ix_content_report_status_created_at");
+
+                    b.ToTable("content_report");
+                });
+
+            modelBuilder.Entity("Cozy.Domain.Features.Feed.FeedComment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("AuthorId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("author_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("deleted_at");
+
+                    b.Property<Guid>("PostId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("post_id");
+
+                    b.Property<Guid?>("RootId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("root_id");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasMaxLength(280)
+                        .HasColumnType("character varying(280)")
+                        .HasColumnName("text");
+
+                    b.Property<long>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_feed_comment");
+
+                    b.HasIndex("PostId", "RootId", "CreatedAt", "Id")
+                        .HasDatabaseName("ix_feed_comment_post_id_root_id_created_at_id");
+
+                    b.ToTable("feed_comment");
+                });
+
+            modelBuilder.Entity("Cozy.Domain.Features.Feed.FeedIdempotency", b =>
+                {
+                    b.Property<Guid>("ActorId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("actor_id");
+
+                    b.Property<string>("Operation")
+                        .HasColumnType("text")
+                        .HasColumnName("operation");
+
+                    b.Property<string>("Key")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("key");
+
+                    b.Property<string>("RequestHash")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("request_hash");
+
+                    b.Property<string>("Result")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("result");
+
+                    b.HasKey("ActorId", "Operation", "Key")
+                        .HasName("pk_feed_idempotency");
+
+                    b.ToTable("feed_idempotency");
+                });
+
+            modelBuilder.Entity("Cozy.Domain.Features.Feed.FeedMention", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid?>("CommentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("comment_id");
+
+                    b.Property<int>("Length")
+                        .HasColumnType("integer")
+                        .HasColumnName("length");
+
+                    b.Property<Guid?>("PostId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("post_id");
+
+                    b.Property<int>("Start")
+                        .HasColumnType("integer")
+                        .HasColumnName("start");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_feed_mention");
+
+                    b.HasIndex("CommentId")
+                        .HasDatabaseName("ix_feed_mention_comment_id");
+
+                    b.HasIndex("PostId")
+                        .HasDatabaseName("ix_feed_mention_post_id");
+
+                    b.ToTable("feed_mention");
+                });
+
+            modelBuilder.Entity("Cozy.Domain.Features.Feed.FeedNotification", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("ActorId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("actor_id");
+
+                    b.Property<Guid?>("CommentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("comment_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("kind");
+
+                    b.Property<Guid?>("PostId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("post_id");
+
+                    b.Property<DateTimeOffset?>("ReadAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("read_at");
+
+                    b.Property<Guid>("RecipientId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("recipient_id");
+
+                    b.Property<string>("SourceEventId")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("source_event_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_feed_notification");
+
+                    b.HasIndex("RecipientId", "CreatedAt", "Id")
+                        .HasDatabaseName("ix_feed_notification_recipient_id_created_at_id");
+
+                    b.HasIndex("RecipientId", "Kind", "SourceEventId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_feed_notification_recipient_id_kind_source_event_id");
+
+                    b.ToTable("feed_notification");
+                });
+
+            modelBuilder.Entity("Cozy.Domain.Features.Feed.FeedRelationship", b =>
+                {
+                    b.Property<Guid>("ActorId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("actor_id");
+
+                    b.Property<Guid>("TargetId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("target_id");
+
+                    b.Property<string>("Kind")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("kind");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.HasKey("ActorId", "TargetId", "Kind")
+                        .HasName("pk_feed_relationship");
+
+                    b.HasIndex("TargetId", "Kind")
+                        .HasDatabaseName("ix_feed_relationship_target_id_kind");
+
+                    b.ToTable("feed_relationship");
+                });
+
+            modelBuilder.Entity("Cozy.Domain.Features.Feed.ModerationAudit", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("ActorId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("actor_id");
+
+                    b.Property<string>("After")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("after");
+
+                    b.Property<string>("Before")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("before");
+
+                    b.Property<string>("Permission")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("permission");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("reason");
+
+                    b.Property<Guid>("TargetId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("target_id");
+
+                    b.Property<DateTimeOffset>("Timestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("timestamp");
+
+                    b.HasKey("Id")
+                        .HasName("pk_moderation_audit");
+
+                    b.ToTable("moderation_audit");
                 });
 
             modelBuilder.Entity("Cozy.Domain.Features.Feed.Post", b =>
@@ -90,6 +407,14 @@ namespace Cozy.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(1000)")
                         .HasColumnName("media_url");
 
+                    b.Property<DateTimeOffset?>("PublishedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("published_at");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer")
+                        .HasColumnName("status");
+
                     b.Property<string>("Text")
                         .IsRequired()
                         .HasMaxLength(4000)
@@ -99,6 +424,11 @@ namespace Cozy.Infrastructure.Persistence.Migrations
                     b.Property<Guid?>("VenueId")
                         .HasColumnType("uuid")
                         .HasColumnName("venue_id");
+
+                    b.Property<long>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint")
+                        .HasColumnName("version");
 
                     b.Property<int>("Visibility")
                         .HasColumnType("integer")
@@ -113,7 +443,38 @@ namespace Cozy.Infrastructure.Persistence.Migrations
                     b.HasIndex("CreatedAt")
                         .HasDatabaseName("ix_posts_created_at");
 
+                    b.HasIndex("Status", "Visibility", "PublishedAt", "Id")
+                        .HasDatabaseName("ix_posts_status_visibility_published_at_id");
+
                     b.ToTable("posts");
+                });
+
+            modelBuilder.Entity("Cozy.Domain.Features.Feed.PostMedia", b =>
+                {
+                    b.Property<Guid>("PostId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("post_id");
+
+                    b.Property<Guid>("MediaId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("media_id");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer")
+                        .HasColumnName("sort_order");
+
+                    b.HasKey("PostId", "MediaId")
+                        .HasName("pk_post_media");
+
+                    b.HasIndex("MediaId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_post_media_media_id");
+
+                    b.HasIndex("PostId", "SortOrder")
+                        .IsUnique()
+                        .HasDatabaseName("ix_post_media_post_id_sort_order");
+
+                    b.ToTable("post_media");
                 });
 
             modelBuilder.Entity("Cozy.Domain.Features.Genres.Genre", b =>
@@ -159,9 +520,18 @@ namespace Cozy.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid[]")
                         .HasColumnName("artist_ids");
 
+                    b.Property<string>("Color")
+                        .HasMaxLength(7)
+                        .HasColumnType("character varying(7)")
+                        .HasColumnName("color");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
+
+                    b.Property<string>("CustomerMessage")
+                        .HasColumnType("text")
+                        .HasColumnName("customer_message");
 
                     b.Property<DateOnly>("Date")
                         .HasColumnType("date")
@@ -171,13 +541,61 @@ namespace Cozy.Infrastructure.Persistence.Migrations
                         .HasColumnType("time without time zone")
                         .HasColumnName("ends_at");
 
+                    b.Property<DateTimeOffset>("EndsAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("ends_at_utc");
+
+                    b.PrimitiveCollection<List<Guid>>("GenreIds")
+                        .IsRequired()
+                        .HasColumnType("uuid[]")
+                        .HasColumnName("genre_ids");
+
+                    b.Property<string>("ImageUrl")
+                        .HasColumnType("text")
+                        .HasColumnName("image_url");
+
+                    b.Property<string>("InternalNote")
+                        .HasColumnType("text")
+                        .HasColumnName("internal_note");
+
                     b.Property<bool>("IsCancelled")
                         .HasColumnType("boolean")
                         .HasColumnName("is_cancelled");
 
+                    b.Property<DateOnly?>("OccurrenceDate")
+                        .HasColumnType("date")
+                        .HasColumnName("occurrence_date");
+
+                    b.Property<Guid?>("SeriesId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("series_id");
+
+                    b.Property<Guid>("StageId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("stage_id");
+
+                    b.Property<string>("StageName")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("stage_name");
+
                     b.Property<TimeOnly>("StartsAt")
                         .HasColumnType("time without time zone")
                         .HasColumnName("starts_at");
+
+                    b.Property<DateTimeOffset>("StartsAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("starts_at_utc");
+
+                    b.Property<bool>("StartsNextDay")
+                        .HasColumnType("boolean")
+                        .HasColumnName("starts_next_day");
+
+                    b.Property<int>("Status")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(1)
+                        .HasColumnName("status");
 
                     b.Property<string>("Title")
                         .IsRequired()
@@ -189,13 +607,25 @@ namespace Cozy.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("venue_id");
 
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
                     b.HasKey("Id")
                         .HasName("pk_gigs");
+
+                    b.HasIndex("SeriesId", "OccurrenceDate")
+                        .IsUnique()
+                        .HasDatabaseName("ix_gigs_series_id_occurrence_date");
 
                     b.HasIndex("VenueId", "Date")
                         .HasDatabaseName("ix_gigs_venue_id_date");
 
-                    b.ToTable("gigs");
+                    b.ToTable("gigs", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_gigs_status", "status IN (1, 2, 3)");
+                        });
                 });
 
             modelBuilder.Entity("Cozy.Domain.Features.Identity.User", b =>
@@ -291,6 +721,925 @@ namespace Cozy.Infrastructure.Persistence.Migrations
                     b.ToTable("listings");
                 });
 
+            modelBuilder.Entity("Cozy.Domain.Features.Media.MediaAsset", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<int>("Attempts")
+                        .HasColumnType("integer")
+                        .HasColumnName("attempts");
+
+                    b.Property<string>("Checksum")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("checksum");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("content_type");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("ErrorCode")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("error_code");
+
+                    b.Property<long>("ExpectedBytes")
+                        .HasColumnType("bigint")
+                        .HasColumnName("expected_bytes");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at");
+
+                    b.Property<Guid?>("LeaseId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("lease_id");
+
+                    b.Property<DateTimeOffset?>("LeaseUntil")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("lease_until");
+
+                    b.Property<Guid>("OwnerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("owner_id");
+
+                    b.Property<Guid?>("PostId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("post_id");
+
+                    b.Property<string>("Provider")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("provider");
+
+                    b.Property<DateTimeOffset?>("PurgedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("purged_at");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer")
+                        .HasColumnName("status");
+
+                    b.Property<long>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_feed_media_assets");
+
+                    b.HasIndex("PostId")
+                        .HasDatabaseName("ix_feed_media_assets_post_id");
+
+                    b.HasIndex("OwnerId", "ExpiresAt")
+                        .HasDatabaseName("ix_feed_media_assets_owner_id_expires_at");
+
+                    b.HasIndex("Status", "LeaseUntil")
+                        .HasDatabaseName("ix_feed_media_assets_status_lease_until");
+
+                    b.ToTable("feed_media_assets", (string)null);
+                });
+
+            modelBuilder.Entity("Cozy.Domain.Features.Media.MediaOutboxMessage", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<int>("Attempts")
+                        .HasColumnType("integer")
+                        .HasColumnName("attempts");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("EventType")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("event_type");
+
+                    b.Property<Guid>("MediaId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("media_id");
+
+                    b.Property<DateTimeOffset?>("PublishedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("published_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_feed_media_outbox");
+
+                    b.HasIndex("PublishedAt", "CreatedAt")
+                        .HasDatabaseName("ix_feed_media_outbox_published_at_created_at");
+
+                    b.ToTable("feed_media_outbox", (string)null);
+                });
+
+            modelBuilder.Entity("Cozy.Domain.Features.Media.MediaUploadRequest", b =>
+                {
+                    b.Property<Guid>("OwnerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("owner_id");
+
+                    b.Property<string>("Key")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("key");
+
+                    b.Property<Guid>("MediaId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("media_id");
+
+                    b.Property<string>("RequestHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("request_hash");
+
+                    b.HasKey("OwnerId", "Key")
+                        .HasName("pk_feed_media_upload_requests");
+
+                    b.HasIndex("MediaId")
+                        .HasDatabaseName("ix_feed_media_upload_requests_media_id");
+
+                    b.ToTable("feed_media_upload_requests", (string)null);
+                });
+
+            modelBuilder.Entity("Cozy.Domain.Features.Media.MediaVariant", b =>
+                {
+                    b.Property<Guid>("MediaId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("media_id");
+
+                    b.Property<string>("Type")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("type");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.Property<long>("Bytes")
+                        .HasColumnType("bigint")
+                        .HasColumnName("bytes");
+
+                    b.Property<int>("Height")
+                        .HasColumnType("integer")
+                        .HasColumnName("height");
+
+                    b.Property<string>("Key")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("key");
+
+                    b.Property<string>("Provider")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("provider");
+
+                    b.Property<int>("Width")
+                        .HasColumnType("integer")
+                        .HasColumnName("width");
+
+                    b.HasKey("MediaId", "Type", "Version")
+                        .HasName("pk_feed_media_variants");
+
+                    b.ToTable("feed_media_variants", (string)null);
+                });
+
+            modelBuilder.Entity("Cozy.Domain.Features.Promotions.ApprovedCampaign", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("ApprovedUntil")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("approved_until");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("name");
+
+                    b.Property<Guid>("VenueId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("venue_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_approved_campaigns");
+
+                    b.HasIndex("VenueId")
+                        .HasDatabaseName("ix_approved_campaigns_venue_id");
+
+                    b.ToTable("approved_campaigns", (string)null);
+                });
+
+            modelBuilder.Entity("Cozy.Domain.Features.Promotions.BookingBenefit", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("code");
+
+                    b.Property<decimal>("Price")
+                        .HasPrecision(14, 2)
+                        .HasColumnType("numeric(14,2)")
+                        .HasColumnName("price");
+
+                    b.Property<string>("Sponsor")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("sponsor");
+
+                    b.Property<string>("Terms")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("terms");
+
+                    b.Property<DateTimeOffset>("UseFrom")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("use_from");
+
+                    b.Property<DateTimeOffset>("UseUntil")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("use_until");
+
+                    b.HasKey("Id")
+                        .HasName("pk_booking_benefits");
+
+                    b.HasIndex("Code")
+                        .IsUnique()
+                        .HasDatabaseName("ix_booking_benefits_code");
+
+                    b.ToTable("booking_benefits", (string)null);
+                });
+
+            modelBuilder.Entity("Cozy.Domain.Features.Promotions.BookingLine", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.PrimitiveCollection<string[]>("Inclusions")
+                        .IsRequired()
+                        .HasColumnType("text[]")
+                        .HasColumnName("inclusions");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("name");
+
+                    b.Property<Guid?>("OrderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("order_id");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("integer")
+                        .HasColumnName("quantity");
+
+                    b.Property<Guid>("ReservationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("reservation_id");
+
+                    b.Property<Guid>("SourceId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("source_id");
+
+                    b.Property<decimal>("UnitPrice")
+                        .HasPrecision(14, 2)
+                        .HasColumnType("numeric(14,2)")
+                        .HasColumnName("unit_price");
+
+                    b.HasKey("Id")
+                        .HasName("pk_booking_lines");
+
+                    b.HasIndex("OrderId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_booking_lines_order_id");
+
+                    b.HasIndex("ReservationId", "SourceId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_booking_lines_reservation_id_source_id");
+
+                    b.ToTable("booking_lines", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_booking_line_value", "quantity > 0 AND unit_price >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("Cozy.Domain.Features.Promotions.BookingPaymentAttempt", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("currency");
+
+                    b.Property<decimal>("ExpectedAmount")
+                        .HasPrecision(14, 2)
+                        .HasColumnType("numeric(14,2)")
+                        .HasColumnName("expected_amount");
+
+                    b.Property<string>("Recipient")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("recipient");
+
+                    b.Property<DateTimeOffset>("StartedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("started_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_booking_payment_attempts");
+
+                    b.ToTable("booking_payment_attempts", (string)null);
+                });
+
+            modelBuilder.Entity("Cozy.Domain.Features.Promotions.CommerceReceipt", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("ActorId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("actor_id");
+
+                    b.Property<Guid>("OfferId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("offer_id");
+
+                    b.Property<string>("Payload")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("payload");
+
+                    b.Property<Guid>("RequestKey")
+                        .HasColumnType("uuid")
+                        .HasColumnName("request_key");
+
+                    b.Property<Guid>("VenueId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("venue_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_commerce_receipts");
+
+                    b.HasIndex("OfferId")
+                        .HasDatabaseName("ix_commerce_receipts_offer_id");
+
+                    b.HasIndex("ActorId", "RequestKey")
+                        .IsUnique()
+                        .HasDatabaseName("ix_commerce_receipts_actor_id_request_key");
+
+                    b.ToTable("commerce_receipts", (string)null);
+                });
+
+            modelBuilder.Entity("Cozy.Domain.Features.Promotions.DealEngagement", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("DealId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("deal_id");
+
+                    b.Property<Guid>("EventId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("event_id");
+
+                    b.Property<bool>("IsClick")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_click");
+
+                    b.Property<DateTimeOffset>("OccurredAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("occurred_at");
+
+                    b.Property<string>("Viewer")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("viewer");
+
+                    b.HasKey("Id")
+                        .HasName("pk_deal_engagements");
+
+                    b.HasIndex("DealId", "Viewer")
+                        .IsUnique()
+                        .HasDatabaseName("ix_deal_engagements_deal_id_viewer")
+                        .HasFilter("NOT is_click");
+
+                    b.HasIndex("DealId", "Viewer", "EventId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_deal_engagements_deal_id_viewer_event_id");
+
+                    b.ToTable("deal_engagements", (string)null);
+                });
+
+            modelBuilder.Entity("Cozy.Domain.Features.Promotions.LiveOffer", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<bool>("Ended")
+                        .HasColumnType("boolean")
+                        .HasColumnName("ended");
+
+                    b.Property<DateTimeOffset>("EndsAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("ends_at");
+
+                    b.Property<bool>("IsFlash")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_flash");
+
+                    b.Property<bool>("Paused")
+                        .HasColumnType("boolean")
+                        .HasColumnName("paused");
+
+                    b.Property<Guid>("PromotionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("promotion_id");
+
+                    b.Property<int?>("Quota")
+                        .HasColumnType("integer")
+                        .HasColumnName("quota");
+
+                    b.Property<string>("TermsJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("terms_json");
+
+                    b.Property<Guid>("VenueId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("venue_id");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_live_offers");
+
+                    b.HasIndex("PromotionId")
+                        .HasDatabaseName("ix_live_offers_promotion_id");
+
+                    b.HasIndex("VenueId", "EndsAt")
+                        .HasDatabaseName("ix_live_offers_venue_id_ends_at");
+
+                    b.ToTable("live_offers", (string)null);
+                });
+
+            modelBuilder.Entity("Cozy.Domain.Features.Promotions.PromotionReservation", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset?>("AcceptedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("accepted_at");
+
+                    b.Property<DateTimeOffset?>("ArrivalAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("arrival_at");
+
+                    b.Property<string>("BookingName")
+                        .HasColumnType("text")
+                        .HasColumnName("booking_name");
+
+                    b.Property<DateTimeOffset?>("CheckoutStartedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("checkout_started_at");
+
+                    b.Property<string>("CheckoutUrl")
+                        .HasColumnType("text")
+                        .HasColumnName("checkout_url");
+
+                    b.Property<DateTimeOffset?>("ConfirmedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("confirmed_at");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("DealId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("deal_id");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at");
+
+                    b.Property<DateTimeOffset?>("FirstPerformanceAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("first_performance_at");
+
+                    b.Property<Guid?>("GigId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("gig_id");
+
+                    b.Property<string>("IntentHash")
+                        .HasColumnType("text")
+                        .HasColumnName("intent_hash");
+
+                    b.Property<Guid?>("InventoryId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("inventory_id");
+
+                    b.Property<string>("MoneyJson")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("money_json");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("name");
+
+                    b.Property<decimal>("OriginalPrice")
+                        .HasPrecision(14, 2)
+                        .HasColumnType("numeric(14,2)")
+                        .HasColumnName("original_price");
+
+                    b.Property<decimal>("PaidAmount")
+                        .HasPrecision(14, 2)
+                        .HasColumnType("numeric(14,2)")
+                        .HasColumnName("paid_amount");
+
+                    b.Property<int?>("PartySize")
+                        .HasColumnType("integer")
+                        .HasColumnName("party_size");
+
+                    b.Property<string>("PaymentEmail")
+                        .HasColumnType("text")
+                        .HasColumnName("payment_email");
+
+                    b.Property<string>("PaymentMethod")
+                        .HasColumnType("text")
+                        .HasColumnName("payment_method");
+
+                    b.Property<string>("PaymentQrData")
+                        .HasColumnType("text")
+                        .HasColumnName("payment_qr_data");
+
+                    b.Property<int?>("PolicyVersion")
+                        .HasColumnType("integer")
+                        .HasColumnName("policy_version");
+
+                    b.Property<decimal>("Price")
+                        .HasPrecision(14, 2)
+                        .HasColumnType("numeric(14,2)")
+                        .HasColumnName("price");
+
+                    b.Property<string>("ProductKind")
+                        .HasColumnType("text")
+                        .HasColumnName("product_kind");
+
+                    b.Property<string>("ProviderIntentId")
+                        .HasColumnType("text")
+                        .HasColumnName("provider_intent_id");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("integer")
+                        .HasColumnName("quantity");
+
+                    b.Property<string>("Reference")
+                        .HasColumnType("text")
+                        .HasColumnName("reference");
+
+                    b.Property<Guid>("RequestKey")
+                        .HasColumnType("uuid")
+                        .HasColumnName("request_key");
+
+                    b.Property<DateOnly?>("ServiceDate")
+                        .HasColumnType("date")
+                        .HasColumnName("service_date");
+
+                    b.Property<string>("Sponsor")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("sponsor");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("status");
+
+                    b.Property<string>("StatusReason")
+                        .HasColumnType("text")
+                        .HasColumnName("status_reason");
+
+                    b.Property<string>("TableCode")
+                        .HasColumnType("text")
+                        .HasColumnName("table_code");
+
+                    b.Property<string>("Terms")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("terms");
+
+                    b.Property<Guid?>("TicketTypeId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("ticket_type_id");
+
+                    b.Property<string>("TimeZoneId")
+                        .HasColumnType("text")
+                        .HasColumnName("time_zone_id");
+
+                    b.Property<DateTimeOffset>("UseFrom")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("use_from");
+
+                    b.Property<DateTimeOffset>("UseUntil")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("use_until");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<Guid>("VenueId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("venue_id");
+
+                    b.Property<string>("VenueName")
+                        .HasColumnType("text")
+                        .HasColumnName("venue_name");
+
+                    b.HasKey("Id")
+                        .HasName("pk_promotion_reservations");
+
+                    b.HasIndex("DealId")
+                        .HasDatabaseName("ix_promotion_reservations_deal_id");
+
+                    b.HasIndex("InventoryId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_promotion_reservations_inventory_id")
+                        .HasFilter("inventory_id IS NOT NULL AND status IN ('Held', 'Confirmed')");
+
+                    b.HasIndex("Reference")
+                        .IsUnique()
+                        .HasDatabaseName("ix_promotion_reservations_reference");
+
+                    b.HasIndex("UserId", "RequestKey")
+                        .IsUnique()
+                        .HasDatabaseName("ix_promotion_reservations_user_id_request_key");
+
+                    b.HasIndex("UserId", "CreatedAt", "Id")
+                        .HasDatabaseName("ix_promotion_reservations_user_id_created_at_id");
+
+                    b.HasIndex("VenueId", "Status", "ExpiresAt")
+                        .HasDatabaseName("ix_promotion_reservations_venue_id_status_expires_at");
+
+                    b.HasIndex("VenueId", "ServiceDate", "ArrivalAt", "Id")
+                        .HasDatabaseName("ix_promotion_reservations_venue_id_service_date_arrival_at_id");
+
+                    b.ToTable("promotion_reservations", (string)null);
+                });
+
+            modelBuilder.Entity("Cozy.Domain.Features.Promotions.PromotionTemplate", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("TermsJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("terms_json");
+
+                    b.Property<Guid>("VenueId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("venue_id");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_promotion_templates");
+
+                    b.HasIndex("VenueId")
+                        .HasDatabaseName("ix_promotion_templates_venue_id");
+
+                    b.ToTable("promotion_templates", (string)null);
+                });
+
+            modelBuilder.Entity("Cozy.Domain.Features.Promotions.ProviderReceipt", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("text")
+                        .HasColumnName("id");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(14, 2)
+                        .HasColumnType("numeric(14,2)")
+                        .HasColumnName("amount");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("currency");
+
+                    b.Property<bool>("NeedsReconciliation")
+                        .HasColumnType("boolean")
+                        .HasColumnName("needs_reconciliation");
+
+                    b.Property<bool>("Paid")
+                        .HasColumnType("boolean")
+                        .HasColumnName("paid");
+
+                    b.Property<DateTimeOffset>("ReceivedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("received_at");
+
+                    b.Property<string>("Recipient")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("recipient");
+
+                    b.Property<Guid>("ReservationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("reservation_id");
+
+                    b.Property<string>("TransactionId")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("transaction_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_provider_receipts");
+
+                    b.HasIndex("ReservationId")
+                        .HasDatabaseName("ix_provider_receipts_reservation_id");
+
+                    b.HasIndex("TransactionId")
+                        .HasDatabaseName("ix_provider_receipts_transaction_id");
+
+                    b.ToTable("provider_receipts", (string)null);
+                });
+
+            modelBuilder.Entity("Cozy.Domain.Features.Promotions.Redemption", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("StaffId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("staff_id");
+
+                    b.Property<DateTimeOffset>("UsedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("used_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_redemptions");
+
+                    b.ToTable("redemptions", (string)null);
+                });
+
+            modelBuilder.Entity("Cozy.Domain.Features.Promotions.TableSession", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.PrimitiveCollection<TimeOnly[]>("AllowedArrivals")
+                        .HasColumnType("time without time zone[]")
+                        .HasColumnName("allowed_arrivals");
+
+                    b.Property<string>("Basis")
+                        .HasColumnType("text")
+                        .HasColumnName("basis");
+
+                    b.Property<int>("Capacity")
+                        .HasColumnType("integer")
+                        .HasColumnName("capacity");
+
+                    b.Property<decimal?>("Deposit")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)")
+                        .HasColumnName("deposit");
+
+                    b.Property<DateTimeOffset>("EndsAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("ends_at");
+
+                    b.Property<Guid?>("GigId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("gig_id");
+
+                    b.Property<bool>("OnSale")
+                        .HasColumnType("boolean")
+                        .HasColumnName("on_sale");
+
+                    b.Property<Guid?>("PhysicalTableId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("physical_table_id");
+
+                    b.Property<Guid?>("PlanRevisionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("plan_revision_id");
+
+                    b.Property<decimal>("Price")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)")
+                        .HasColumnName("price");
+
+                    b.Property<DateTimeOffset?>("SaleFrom")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("sale_from");
+
+                    b.Property<DateTimeOffset?>("SaleUntil")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("sale_until");
+
+                    b.Property<DateOnly?>("ServiceDate")
+                        .HasColumnType("date")
+                        .HasColumnName("service_date");
+
+                    b.Property<DateTimeOffset>("StartsAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("starts_at");
+
+                    b.Property<string>("TableCode")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("table_code");
+
+                    b.Property<Guid>("VenueId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("venue_id");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.Property<string>("Zone")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("zone");
+
+                    b.HasKey("Id")
+                        .HasName("pk_table_sessions");
+
+                    b.HasIndex("VenueId", "PlanRevisionId")
+                        .HasDatabaseName("ix_table_sessions_venue_id_plan_revision_id");
+
+                    b.HasIndex("VenueId", "ServiceDate")
+                        .HasDatabaseName("ix_table_sessions_venue_id_service_date");
+
+                    b.HasIndex("VenueId", "PhysicalTableId", "ServiceDate")
+                        .IsUnique()
+                        .HasDatabaseName("ix_table_sessions_venue_id_physical_table_id_service_date");
+
+                    b.HasIndex("VenueId", "TableCode", "StartsAt")
+                        .IsUnique()
+                        .HasDatabaseName("ix_table_sessions_venue_id_table_code_starts_at");
+
+                    b.ToTable("table_sessions", (string)null);
+                });
+
             modelBuilder.Entity("Cozy.Domain.Features.Ticketing.Ticket", b =>
                 {
                     b.Property<Guid>("Id")
@@ -313,10 +1662,12 @@ namespace Cozy.Infrastructure.Persistence.Migrations
                         .HasColumnName("face_value");
 
                     b.Property<Guid>("OwnerUserId")
+                        .IsConcurrencyToken()
                         .HasColumnType("uuid")
                         .HasColumnName("owner_user_id");
 
                     b.Property<int>("Status")
+                        .IsConcurrencyToken()
                         .HasColumnType("integer")
                         .HasColumnName("status");
 
@@ -359,6 +1710,10 @@ namespace Cozy.Infrastructure.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("quantity");
 
+                    b.Property<Guid?>("RequestKey")
+                        .HasColumnType("uuid")
+                        .HasColumnName("request_key");
+
                     b.Property<int>("Status")
                         .HasColumnType("integer")
                         .HasColumnName("status");
@@ -378,6 +1733,11 @@ namespace Cozy.Infrastructure.Persistence.Migrations
                     b.HasIndex("BuyerUserId")
                         .HasDatabaseName("ix_ticket_orders_buyer_user_id");
 
+                    b.HasIndex("BuyerUserId", "RequestKey")
+                        .IsUnique()
+                        .HasDatabaseName("ix_ticket_orders_buyer_user_id_request_key")
+                        .HasFilter("request_key IS NOT NULL");
+
                     b.ToTable("ticket_orders");
                 });
 
@@ -387,6 +1747,11 @@ namespace Cozy.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<int>("BookingVersion")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("booking_version");
+
                     b.Property<int>("Capacity")
                         .HasColumnType("integer")
                         .HasColumnName("capacity");
@@ -394,6 +1759,10 @@ namespace Cozy.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("GigId")
                         .HasColumnType("uuid")
                         .HasColumnName("gig_id");
+
+                    b.Property<int?>("MaxPerBooking")
+                        .HasColumnType("integer")
+                        .HasColumnName("max_per_booking");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -406,9 +1775,22 @@ namespace Cozy.Infrastructure.Persistence.Migrations
                         .HasColumnType("numeric(12,2)")
                         .HasColumnName("price");
 
+                    b.Property<DateTimeOffset?>("SaleFrom")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("sale_from");
+
+                    b.Property<DateTimeOffset?>("SaleUntil")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("sale_until");
+
                     b.Property<int>("Sold")
+                        .IsConcurrencyToken()
                         .HasColumnType("integer")
                         .HasColumnName("sold");
+
+                    b.Property<string>("Zone")
+                        .HasColumnType("text")
+                        .HasColumnName("zone");
 
                     b.HasKey("Id")
                         .HasName("pk_ticket_types");
@@ -427,8 +1809,8 @@ namespace Cozy.Infrastructure.Persistence.Migrations
 
                     b.Property<string>("AddressLine")
                         .IsRequired()
-                        .HasMaxLength(400)
-                        .HasColumnType("character varying(400)")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
                         .HasColumnName("address_line");
 
                     b.Property<string>("Area")
@@ -467,6 +1849,16 @@ namespace Cozy.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("owner_user_id");
 
+                    b.Property<string>("TimeZoneId")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("time_zone_id");
+
+                    b.Property<string>("VenueType")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("venue_type");
+
                     b.HasKey("Id")
                         .HasName("pk_venues");
 
@@ -477,6 +1869,820 @@ namespace Cozy.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ix_venues_is_active_latitude_longitude");
 
                     b.ToTable("venues");
+                });
+
+            modelBuilder.Entity("Cozy.Infrastructure.Features.Gigs.PerformanceFollowUp", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("GigId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("gig_id");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("kind");
+
+                    b.Property<Guid>("ReservationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("reservation_id");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<Guid>("VenueId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("venue_id");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_performance_follow_ups");
+
+                    b.HasIndex("GigId", "Version", "ReservationId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_performance_follow_ups_gig_id_version_reservation_id");
+
+                    b.ToTable("performance_follow_ups", (string)null);
+                });
+
+            modelBuilder.Entity("Cozy.Infrastructure.Features.Gigs.ScheduleReceipt", b =>
+                {
+                    b.Property<Guid>("VenueId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("venue_id");
+
+                    b.Property<Guid>("ActorId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("actor_id");
+
+                    b.Property<Guid>("Key")
+                        .HasColumnType("uuid")
+                        .HasColumnName("key");
+
+                    b.Property<string>("RequestHash")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("request_hash");
+
+                    b.PrimitiveCollection<Guid[]>("ResultIds")
+                        .IsRequired()
+                        .HasColumnType("uuid[]")
+                        .HasColumnName("result_ids");
+
+                    b.HasKey("VenueId", "ActorId", "Key")
+                        .HasName("pk_schedule_receipts");
+
+                    b.ToTable("schedule_receipts", (string)null);
+                });
+
+            modelBuilder.Entity("Cozy.Infrastructure.Features.Gigs.VenueStage", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("name");
+
+                    b.Property<Guid>("VenueId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("venue_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_venue_stages");
+
+                    b.HasIndex("VenueId", "Name")
+                        .IsUnique()
+                        .HasDatabaseName("ix_venue_stages_venue_id_name");
+
+                    b.ToTable("venue_stages", (string)null);
+                });
+
+            modelBuilder.Entity("Cozy.Infrastructure.Features.Identity.ClubCredential", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(254)
+                        .HasColumnType("character varying(254)")
+                        .HasColumnName("email");
+
+                    b.Property<string>("NormalizedEmail")
+                        .IsRequired()
+                        .HasMaxLength(254)
+                        .HasColumnType("character varying(254)")
+                        .HasColumnName("normalized_email");
+
+                    b.Property<string>("PasswordHash")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("password_hash");
+
+                    b.HasKey("Id")
+                        .HasName("pk_club_credentials");
+
+                    b.HasIndex("NormalizedEmail")
+                        .IsUnique()
+                        .HasDatabaseName("ix_club_credentials_normalized_email");
+
+                    b.ToTable("club_credentials", (string)null);
+                });
+
+            modelBuilder.Entity("Cozy.Infrastructure.Features.Promotions.AdmissionReceipt", b =>
+                {
+                    b.Property<Guid>("ActorId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("actor_id");
+
+                    b.Property<string>("Operation")
+                        .HasMaxLength(24)
+                        .HasColumnType("character varying(24)")
+                        .HasColumnName("operation");
+
+                    b.Property<Guid>("RequestKey")
+                        .HasColumnType("uuid")
+                        .HasColumnName("request_key");
+
+                    b.Property<DateTimeOffset>("ArrivedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("arrived_at");
+
+                    b.Property<DateOnly>("ServiceDate")
+                        .HasColumnType("date")
+                        .HasColumnName("service_date");
+
+                    b.Property<Guid>("TargetId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("target_id");
+
+                    b.Property<Guid>("VenueId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("venue_id");
+
+                    b.HasKey("ActorId", "Operation", "RequestKey")
+                        .HasName("pk_booking_admission_receipts");
+
+                    b.ToTable("booking_admission_receipts", (string)null);
+                });
+
+            modelBuilder.Entity("Cozy.Infrastructure.Features.Promotions.BookingInboxMessage", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("BookingId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("booking_id");
+
+                    b.Property<DateTimeOffset>("DeliveredAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("delivered_at");
+
+                    b.Property<Guid>("GigId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("gig_id");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("kind");
+
+                    b.Property<int>("PerformanceVersion")
+                        .HasColumnType("integer")
+                        .HasColumnName("performance_version");
+
+                    b.Property<DateTimeOffset?>("ReadAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("read_at");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<Guid>("VenueId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("venue_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_booking_inbox_messages");
+
+                    b.HasIndex("UserId", "VenueId", "Kind", "DeliveredAt")
+                        .HasDatabaseName("ix_booking_inbox_messages_user_id_venue_id_kind_delivered_at");
+
+                    b.HasIndex("UserId", "VenueId", "GigId", "Kind", "PerformanceVersion")
+                        .IsUnique()
+                        .HasDatabaseName("ix_booking_inbox_messages_user_id_venue_id_gig_id_kind_perform~");
+
+                    b.ToTable("booking_inbox_messages", (string)null);
+                });
+
+            modelBuilder.Entity("Cozy.Infrastructure.Features.Promotions.BookingInboxPreference", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<Guid>("VenueId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("venue_id");
+
+                    b.Property<DateTimeOffset>("ChangedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("changed_at");
+
+                    b.Property<bool>("Enabled")
+                        .HasColumnType("boolean")
+                        .HasColumnName("enabled");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("UserId", "VenueId")
+                        .HasName("pk_booking_inbox_preferences");
+
+                    b.ToTable("booking_inbox_preferences", (string)null);
+                });
+
+            modelBuilder.Entity("Cozy.Infrastructure.Features.Promotions.PaymentCaseResolution", b =>
+                {
+                    b.Property<string>("ReceiptId")
+                        .HasColumnType("text")
+                        .HasColumnName("receipt_id");
+
+                    b.Property<Guid>("ActorId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("actor_id");
+
+                    b.Property<string>("Disposition")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("disposition");
+
+                    b.Property<string>("EvidenceRef")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("evidence_ref");
+
+                    b.Property<string>("Note")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("note");
+
+                    b.Property<Guid>("RequestKey")
+                        .HasColumnType("uuid")
+                        .HasColumnName("request_key");
+
+                    b.Property<DateTimeOffset>("ResolvedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("resolved_at");
+
+                    b.Property<Guid>("VenueId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("venue_id");
+
+                    b.HasKey("ReceiptId")
+                        .HasName("pk_payment_case_resolutions");
+
+                    b.HasIndex("ActorId", "RequestKey")
+                        .IsUnique()
+                        .HasDatabaseName("ix_payment_case_resolutions_actor_id_request_key");
+
+                    b.ToTable("payment_case_resolutions", (string)null);
+                });
+
+            modelBuilder.Entity("Cozy.Infrastructure.Features.VenueMemberships.ClubAuditEntry", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("action");
+
+                    b.Property<Guid>("ActorId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("actor_id");
+
+                    b.Property<string>("After")
+                        .HasColumnType("text")
+                        .HasColumnName("after");
+
+                    b.Property<DateTimeOffset>("At")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("at");
+
+                    b.Property<string>("Before")
+                        .HasColumnType("text")
+                        .HasColumnName("before");
+
+                    b.Property<Guid>("EntityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("entity_id");
+
+                    b.Property<Guid>("VenueId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("venue_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_club_audit_entries");
+
+                    b.HasIndex("VenueId", "At")
+                        .HasDatabaseName("ix_club_audit_entries_venue_id_at");
+
+                    b.ToTable("club_audit_entries", (string)null);
+                });
+
+            modelBuilder.Entity("Cozy.Infrastructure.Features.VenueMemberships.ClubMembership", b =>
+                {
+                    b.Property<Guid>("VenueId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("venue_id");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
+                    b.Property<Guid>("RoleId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("role_id");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("VenueId", "UserId")
+                        .HasName("pk_venue_memberships");
+
+                    b.HasIndex("VenueId", "RoleId")
+                        .HasDatabaseName("ix_venue_memberships_venue_id_role_id");
+
+                    b.ToTable("venue_memberships", (string)null);
+                });
+
+            modelBuilder.Entity("Cozy.Infrastructure.Features.VenueMemberships.ClubRoleRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("name");
+
+                    b.Property<string>("Permission")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("permission");
+
+                    b.Property<Guid>("VenueId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("venue_id");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_club_roles");
+
+                    b.HasAlternateKey("VenueId", "Id")
+                        .HasName("ak_club_roles_venue_id_id");
+
+                    b.HasIndex("VenueId", "Name")
+                        .IsUnique()
+                        .HasDatabaseName("ix_club_roles_venue_id_name");
+
+                    b.ToTable("club_roles", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_club_roles_permission", "permission !~ '[^01]'");
+                        });
+                });
+
+            modelBuilder.Entity("Cozy.Infrastructure.Features.Venues.BookingDateOverride", b =>
+                {
+                    b.Property<Guid>("VenueId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("venue_id");
+
+                    b.Property<DateOnly>("ServiceDate")
+                        .HasColumnType("date")
+                        .HasColumnName("service_date");
+
+                    b.Property<string>("DetailsJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("details_json");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("VenueId", "ServiceDate")
+                        .HasName("pk_booking_date_exceptions");
+
+                    b.ToTable("booking_date_exceptions", (string)null);
+                });
+
+            modelBuilder.Entity("Cozy.Infrastructure.Features.Venues.InventoryGenerationReceipt", b =>
+                {
+                    b.Property<Guid>("ActorId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("actor_id");
+
+                    b.Property<Guid>("RequestKey")
+                        .HasColumnType("uuid")
+                        .HasColumnName("request_key");
+
+                    b.Property<string>("Fingerprint")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("fingerprint");
+
+                    b.Property<string>("ResultJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("result_json");
+
+                    b.Property<Guid>("VenueId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("venue_id");
+
+                    b.HasKey("ActorId", "RequestKey")
+                        .HasName("pk_inventory_generation_receipts");
+
+                    b.ToTable("inventory_generation_receipts", (string)null);
+                });
+
+            modelBuilder.Entity("Cozy.Infrastructure.Features.Venues.VenueBookingNight", b =>
+                {
+                    b.Property<Guid>("VenueId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("venue_id");
+
+                    b.Property<DateOnly>("ServiceDate")
+                        .HasColumnType("date")
+                        .HasColumnName("service_date");
+
+                    b.PrimitiveCollection<string[]>("EnabledProducts")
+                        .IsRequired()
+                        .HasColumnType("text[]")
+                        .HasColumnName("enabled_products");
+
+                    b.Property<Guid?>("PlanRevisionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("plan_revision_id");
+
+                    b.Property<bool>("Published")
+                        .HasColumnType("boolean")
+                        .HasColumnName("published");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("VenueId", "ServiceDate")
+                        .HasName("pk_booking_nights");
+
+                    b.HasIndex("VenueId", "PlanRevisionId")
+                        .HasDatabaseName("ix_booking_nights_venue_id_plan_revision_id");
+
+                    b.ToTable("booking_nights", (string)null);
+                });
+
+            modelBuilder.Entity("Cozy.Infrastructure.Features.Venues.VenueBookingRules", b =>
+                {
+                    b.Property<Guid>("VenueId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("venue_id");
+
+                    b.Property<string>("SettingsJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("settings_json");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("VenueId")
+                        .HasName("pk_venue_booking_settings");
+
+                    b.ToTable("venue_booking_settings", (string)null);
+                });
+
+            modelBuilder.Entity("Cozy.Infrastructure.Features.Venues.VenueFloorPlan", b =>
+                {
+                    b.Property<Guid>("VenueId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("venue_id");
+
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("name");
+
+                    b.Property<Guid?>("PlanRevisionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("plan_revision_id");
+
+                    b.Property<string>("TablesJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("tables_json");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("VenueId", "Id")
+                        .HasName("pk_venue_floor_plans");
+
+                    b.ToTable("venue_floor_plans", (string)null);
+                });
+
+            modelBuilder.Entity("Cozy.Infrastructure.Features.Venues.VenueFloorRevision", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("ObjectsJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("objects_json");
+
+                    b.Property<Guid>("PlanId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("plan_id");
+
+                    b.Property<Guid>("VenueId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("venue_id");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_venue_floor_revisions");
+
+                    b.HasAlternateKey("VenueId", "Id")
+                        .HasName("ak_venue_floor_revisions_venue_id_id");
+
+                    b.HasIndex("VenueId", "PlanId", "Version")
+                        .IsUnique()
+                        .HasDatabaseName("ix_venue_floor_revisions_venue_id_plan_id_version");
+
+                    b.ToTable("venue_floor_revisions", (string)null);
+                });
+
+            modelBuilder.Entity("Cozy.Infrastructure.Features.Venues.VenuePhysicalTable", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("code");
+
+                    b.Property<bool>("Retired")
+                        .HasColumnType("boolean")
+                        .HasColumnName("retired");
+
+                    b.Property<Guid>("VenueId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("venue_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_venue_physical_tables");
+
+                    b.HasAlternateKey("VenueId", "Id")
+                        .HasName("ak_venue_physical_tables_venue_id_id");
+
+                    b.ToTable("venue_physical_tables", (string)null);
+                });
+
+            modelBuilder.Entity("Cozy.Domain.Features.Media.MediaUploadRequest", b =>
+                {
+                    b.HasOne("Cozy.Domain.Features.Media.MediaAsset", null)
+                        .WithMany()
+                        .HasForeignKey("MediaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_feed_media_upload_requests_feed_media_assets_media_id");
+                });
+
+            modelBuilder.Entity("Cozy.Domain.Features.Media.MediaVariant", b =>
+                {
+                    b.HasOne("Cozy.Domain.Features.Media.MediaAsset", null)
+                        .WithMany()
+                        .HasForeignKey("MediaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_feed_media_variants_feed_media_assets_media_id");
+                });
+
+            modelBuilder.Entity("Cozy.Domain.Features.Promotions.BookingBenefit", b =>
+                {
+                    b.HasOne("Cozy.Domain.Features.Promotions.PromotionReservation", null)
+                        .WithOne()
+                        .HasForeignKey("Cozy.Domain.Features.Promotions.BookingBenefit", "Id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_booking_benefits_promotion_reservations_id");
+                });
+
+            modelBuilder.Entity("Cozy.Domain.Features.Promotions.BookingLine", b =>
+                {
+                    b.HasOne("Cozy.Domain.Features.Promotions.PromotionReservation", null)
+                        .WithMany()
+                        .HasForeignKey("ReservationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_booking_lines_promotion_reservations_reservation_id");
+                });
+
+            modelBuilder.Entity("Cozy.Domain.Features.Promotions.BookingPaymentAttempt", b =>
+                {
+                    b.HasOne("Cozy.Domain.Features.Promotions.PromotionReservation", null)
+                        .WithOne()
+                        .HasForeignKey("Cozy.Domain.Features.Promotions.BookingPaymentAttempt", "Id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_booking_payment_attempts_promotion_reservations_id");
+                });
+
+            modelBuilder.Entity("Cozy.Domain.Features.Promotions.CommerceReceipt", b =>
+                {
+                    b.HasOne("Cozy.Domain.Features.Promotions.LiveOffer", null)
+                        .WithMany()
+                        .HasForeignKey("OfferId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_commerce_receipts_live_offers_offer_id");
+                });
+
+            modelBuilder.Entity("Cozy.Domain.Features.Promotions.DealEngagement", b =>
+                {
+                    b.HasOne("Cozy.Domain.Features.Promotions.LiveOffer", null)
+                        .WithMany()
+                        .HasForeignKey("DealId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_deal_engagements_live_offers_deal_id");
+                });
+
+            modelBuilder.Entity("Cozy.Domain.Features.Promotions.LiveOffer", b =>
+                {
+                    b.HasOne("Cozy.Domain.Features.Promotions.PromotionTemplate", null)
+                        .WithMany()
+                        .HasForeignKey("PromotionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_live_offers_promotion_templates_promotion_id");
+                });
+
+            modelBuilder.Entity("Cozy.Domain.Features.Promotions.PromotionReservation", b =>
+                {
+                    b.HasOne("Cozy.Domain.Features.Promotions.LiveOffer", null)
+                        .WithMany()
+                        .HasForeignKey("DealId")
+                        .HasConstraintName("fk_promotion_reservations_live_offers_deal_id");
+
+                    b.HasOne("Cozy.Domain.Features.Promotions.TableSession", null)
+                        .WithMany()
+                        .HasForeignKey("InventoryId")
+                        .HasConstraintName("fk_promotion_reservations_table_sessions_inventory_id");
+                });
+
+            modelBuilder.Entity("Cozy.Domain.Features.Promotions.ProviderReceipt", b =>
+                {
+                    b.HasOne("Cozy.Domain.Features.Promotions.PromotionReservation", null)
+                        .WithMany()
+                        .HasForeignKey("ReservationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_provider_receipts_promotion_reservations_reservation_id");
+                });
+
+            modelBuilder.Entity("Cozy.Domain.Features.Promotions.Redemption", b =>
+                {
+                    b.HasOne("Cozy.Domain.Features.Promotions.BookingBenefit", null)
+                        .WithOne()
+                        .HasForeignKey("Cozy.Domain.Features.Promotions.Redemption", "Id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_redemptions_booking_benefits_id");
+                });
+
+            modelBuilder.Entity("Cozy.Domain.Features.Promotions.TableSession", b =>
+                {
+                    b.HasOne("Cozy.Infrastructure.Features.Venues.VenuePhysicalTable", null)
+                        .WithMany()
+                        .HasForeignKey("VenueId", "PhysicalTableId")
+                        .HasPrincipalKey("VenueId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_table_sessions_venue_physical_tables_venue_id_physical_tabl~");
+
+                    b.HasOne("Cozy.Infrastructure.Features.Venues.VenueFloorRevision", null)
+                        .WithMany()
+                        .HasForeignKey("VenueId", "PlanRevisionId")
+                        .HasPrincipalKey("VenueId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_table_sessions_venue_floor_revisions_venue_id_plan_revision~");
+                });
+
+            modelBuilder.Entity("Cozy.Infrastructure.Features.Promotions.PaymentCaseResolution", b =>
+                {
+                    b.HasOne("Cozy.Domain.Features.Promotions.ProviderReceipt", null)
+                        .WithOne()
+                        .HasForeignKey("Cozy.Infrastructure.Features.Promotions.PaymentCaseResolution", "ReceiptId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_payment_case_resolutions_provider_receipts_receipt_id");
+                });
+
+            modelBuilder.Entity("Cozy.Infrastructure.Features.VenueMemberships.ClubMembership", b =>
+                {
+                    b.HasOne("Cozy.Infrastructure.Features.VenueMemberships.ClubRoleRecord", "Role")
+                        .WithMany()
+                        .HasForeignKey("VenueId", "RoleId")
+                        .HasPrincipalKey("VenueId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_venue_memberships_club_roles_venue_id_role_id");
+
+                    b.Navigation("Role");
+                });
+
+            modelBuilder.Entity("Cozy.Infrastructure.Features.Venues.VenueBookingNight", b =>
+                {
+                    b.HasOne("Cozy.Infrastructure.Features.Venues.VenueFloorRevision", null)
+                        .WithMany()
+                        .HasForeignKey("VenueId", "PlanRevisionId")
+                        .HasPrincipalKey("VenueId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_booking_nights_venue_floor_revisions_venue_id_plan_revision~");
+                });
+
+            modelBuilder.Entity("Cozy.Infrastructure.Features.Venues.VenueFloorPlan", b =>
+                {
+                    b.HasOne("Cozy.Domain.Features.Venues.Venue", null)
+                        .WithMany()
+                        .HasForeignKey("VenueId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_venue_floor_plans_venues_venue_id");
                 });
 #pragma warning restore 612, 618
         }

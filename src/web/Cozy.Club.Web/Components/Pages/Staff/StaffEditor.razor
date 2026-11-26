@@ -1,0 +1,94 @@
+@inherits StudioPanel
+@inject IStringLocalizer<SharedResource> L
+
+<StudioFeedback Busy="Busy" Error="@Error" Notice="@Notice" Reload="ReloadAsync" />
+@if (Team is not null)
+{
+  <fieldset disabled="@Busy" class="studio-fields">
+    <div class="studio-columns">
+      <section class="card">
+        <h2>สิทธิ์ตามบทบาท</h2>
+        <CozyField Id="staff-role" Label="บทบาทที่ต้องการแก้ไข">
+          <select id="staff-role" value="@SelectedRole?.Id" @onchange="SelectRole">
+            @foreach (var role in Team.Roles)
+            {
+              <option value="@role.Id">@role.Name</option>
+            }
+          </select>
+        </CozyField>
+        @if (SelectedRole is { } current)
+        {
+          @foreach (var group in PermissionGroups)
+          {
+            <fieldset class="permission-group">
+              <legend>@group.Title</legend>
+              @foreach (var (permission, label) in group.Entries)
+              {
+                <CozyCheckbox Label="@label" Checked="@IsChecked(permission)" disabled="@IsOwnerManagement(permission)"
+                              CheckedChanged="value => Toggle(permission, value)" />
+              }
+            </fieldset>
+          }
+          <fieldset class="permission-group">
+            <legend>@L["Reservations"]</legend>
+            @foreach (var permission in BookingPermissions)
+            {
+              <CozyCheckbox Label="@L["Bk" + permission]" Checked="@IsChecked(permission)"
+                            CheckedChanged="value => Toggle(permission, value)" />
+            }
+          </fieldset>
+          <p class="sub">การบันทึกจะเปลี่ยนสิทธิ์ของสมาชิก @current.MemberCount คนที่ใช้บทบาทนี้</p>
+          <button class="primary" disabled="@(Changes.Count == 0)" @onclick="SavePermissionsAsync">บันทึกสิทธิ์</button>
+        }
+      </section>
+      <section class="card">
+        <h2>สร้างบทบาท</h2>
+        <form @onsubmit="CreateRoleAsync" @onsubmit:preventDefault>
+          <CozyField Id="staff-role-name" Label="ชื่อบทบาทใหม่">
+            <input id="staff-role-name" @bind="RoleName" required maxlength="100" />
+          </CozyField>
+          <CozyField Id="staff-copy" Label="สิทธิ์ตั้งต้น">
+            <select id="staff-copy" @bind="CopyId">
+              <option value="">เริ่มโดยปิดสิทธิ์ทั้งหมด</option>
+              @foreach (var role in Team.Roles)
+              {
+                <option value="@role.Id">@role.Name</option>
+              }
+            </select>
+          </CozyField>
+          <button type="submit">สร้างบทบาท</button>
+        </form>
+      </section>
+    </div>
+    <section class="card">
+      <h2>สมาชิกสาขา</h2>
+      @foreach (var member in Team.Members)
+      {
+        <div class="studio-record">
+          <div><strong>@RoleNameFor(member.RoleId)</strong> · @(member.IsActive ? "เปิดใช้งาน" : "ปิดใช้งาน")<br />
+            <small>@member.UserId</small>
+          </div>
+          @if (member.UserId == Team.OwnerId) { <span class="badge">เจ้าของร้าน</span> }
+          else { <button @onclick="() => EditMember(member)">แก้ไขสมาชิก</button> }
+        </div>
+      }
+      <div class="divider"></div>
+      <h3>@(EditingMember is null ? "เพิ่มสมาชิก" : "แก้ไขสมาชิก")</h3>
+      <form @onsubmit="SaveMemberAsync" @onsubmit:preventDefault>
+        <div class="field-grid">
+          <CozyField Id="staff-user" Label="รหัสบัญชีพนักงาน">
+            <input id="staff-user" @bind="MemberId" readonly="@(EditingMember is not null)" required />
+          </CozyField>
+          <CozyField Id="staff-assignment" Label="บทบาทของสมาชิก">
+            <select id="staff-assignment" @bind="MemberRole" required>
+              @foreach (var role in Team.Roles) { <option value="@role.Id">@role.Name</option> }
+            </select>
+          </CozyField>
+        </div>
+        <CozyCheckbox Label="เปิดสิทธิ์ใช้งานในสาขานี้" @bind-Checked="MemberActive" />
+        <button class="primary" type="submit">บันทึกสมาชิก</button>
+        @if (EditingMember is not null) { <button type="button" @onclick="ResetMember">ยกเลิก</button> }
+      </form>
+    </section>
+  </fieldset>
+}

@@ -1,0 +1,17 @@
+@inject IStringLocalizer<SharedResource> L
+
+<button type="button" class="row-trigger" aria-label="@Label" title="@Label" popovertarget="@menuId" disabled="@Disabled">
+    <CozyIcon Name="settings" />
+</button>
+<div id="@menuId" class="row-actions" popover="auto" role="group" aria-label="@Label">
+    @if (ReadOnlyReason != null)
+    {
+        <p class="action-note">@ReadOnlyReason</p>
+    }
+    <button type="button" popovertarget="@menuId" popovertargetaction="hide" @onclick="OnEdit" disabled="@(Disabled || ReadOnlyReason != null)">
+        <CozyIcon Name="edit" /> @L["Edit"]
+    </button>
+    <button type="button" class="remove" popovertarget="@menuId" popovertargetaction="hide" @onclick="OnDelete" disabled="@(Disabled || ReadOnlyReason != null)">
+        <CozyIcon Name="trash" /> @L["Delete"]
+    </button>
+</div>

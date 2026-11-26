@@ -85,6 +85,8 @@ public sealed class CreateTripHandler(IRepository<Trip> trips, IUnitOfWork unitO
 
 - handler ใช้ `IRepository<T>` ตัวเดียวทุก aggregate + `IUnitOfWork` สำหรับ save
 - query ที่ซับซ้อนให้ compose จาก `IRepository<T>.Query()` (ดู `SearchRadarHandler` เป็นตัวอย่าง)
+- Service ที่ใช้หลาย aggregate ดึง repository จาก `unitOfWork.Repository<TEntity>()` และบันทึกผ่าน `unitOfWork.SaveChangesAsync(ct)` เพื่อให้รายการหลักและ audit ใช้ context เดียวกัน
+- งานที่ต้องล็อกก่อนอ่าน เช่น เผยแพร่ตารางหรือจองตั๋ว ให้เริ่มด้วย `ExecuteInTransactionAsync` แล้วอ่าน แก้ และบันทึกภายใน callback ส่วน SQL เฉพาะ PostgreSQL อยู่ใน `Cozy.Infrastructure/Persistence`
 - handler ห้ามใช้ `HttpContext`/`IResult` (มี test บังคับ) เพื่อให้เรียกจาก background job ได้
 - validator ทำได้แค่กฎของข้อมูล (ห้ามแตะ DB)
 
@@ -119,9 +121,11 @@ public sealed class TripsController(ISender sender) : ApiControllerBase
 ```csharp
 public enum TripsErrorCode
 {
-  [ApiError(404, "ไม่พบทริปนี้")] TripNotFound = 1700
+  [ApiError(404, "Trip not found.")] TripNotFound = 1700
 }
 ```
+
+ข้อความ validation และ error ใน API ใช้ภาษาอังกฤษ สำหรับ Club Web ให้เรียกข้อความ UI ผ่าน `IStringLocalizer<SharedResource>` และเพิ่ม key เดียวกันใน `Resources/SharedResource.resx` (อังกฤษ) และ `Resources/SharedResource.th.resx` (ไทย) รวมถึง label, aria-label และข้อความแจ้งผล ทดสอบหน้าเดิมด้วย `?culture=th-TH` และ `?culture=en-US` สำหรับแอปมือถือ คำแปล error เดิมอยู่ใน `src/shared/Presentation/ThaiApiMessages.cs`
 
 handler คืน `ApiError.From(TripsErrorCode.TripNotFound)` (implicit conversion เป็น `Result<T>`)
 กฎที่ domain throw (`DomainException`) → map เป็น code ที่ `Cozy.Api/Errors/DomainErrors.cs`
@@ -130,7 +134,7 @@ handler คืน `ApiError.From(TripsErrorCode.TripNotFound)` (implicit convers
 
 ```json
 { "success": true, "data": { } }
-{ "success": false, "code": 1100, "message": "ไม่พบร้านที่ระบุ", "data": null }
+{ "success": false, "code": 1100, "message": "The requested venue was not found.", "data": null }
 ```
 
 - สำเร็จ → ไม่มี `code`

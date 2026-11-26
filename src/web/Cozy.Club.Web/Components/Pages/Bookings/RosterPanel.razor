@@ -1,0 +1,41 @@
+@inherits StudioPanel
+@using Cozy.Contracts.Features.Bookings
+@inject IStringLocalizer<SharedResource> L
+
+<StudioFeedback Busy="Busy" Error="@Error" Notice="@Notice" Reload="ReloadAsync" />
+@if (Loaded)
+{
+  <fieldset disabled="@Busy" class="studio-fields">
+    <form class="card field-grid" @onsubmit="Search" @onsubmit:preventDefault>
+      <CozyValueInput Type="date" Label="@L["BkNight"]" @bind-Value="Night" required />
+      <CozyTextInput Label="@L["BkSearch"]" @bind-Value="Query" maxlength="100" />
+      <CozyDropdown Label="@L["BkState"]" Options="States" @bind-Value="State" />
+      <CozyButton type="submit">@L["BkSearchAction"]</CozyButton>
+    </form>
+    <CozyTable TItem="BookingRosterRow" Label="@L["Reservations"]" Items="Page.Items" PageSize="40">
+      <Header><th>@L["BkName"]</th><th>@L["BkTime"]</th><th>@L["BkTable"]</th><th>@L["BkPaid"]</th><th>@L["BkBalance"]</th><th>@L["BkState"]</th></Header>
+      <Row Context="row">
+        <td><CozyButton @onclick="() => Open(row.Id)">@(row.BookingName ?? row.Reference)</CozyButton></td>
+        <td>@Venue.Local(row.ScheduledAt).ToString("HH:mm")</td><td>@row.TableCode</td><td>@row.PaidAmount.ToString("N2")</td>
+        <td>@row.VenueBalance.ToString("N2")</td><td>@L["Bk" + row.State]</td>
+      </Row>
+      <Pagination>
+        <CozyCursorPagination HasPrevious="@(History.Count > 0)" HasNext="@(Page.NextCursor != null)" Previous="Previous" Next="Next" />
+      </Pagination>
+    </CozyTable>
+    @if (Detail is { } item)
+    {
+      <section class="card">
+        <h2>@item.Booking.BookingName · @item.Booking.Reference</h2>
+        <p>@item.Product · @item.Booking.ServiceDate · @item.Booking.TableCode · @item.Booking.PartySize @L["BkGuests"]</p>
+        @foreach (var line in item.Lines) { <p>@line.Name × @line.Quantity · @line.UnitPrice.ToString("N2")</p> }
+        <p>@item.Terms</p>
+        @if (item.Booking.ArrivedAt is { } time) { <p>@L["BkArrived"] @Venue.Local(time)</p> }
+        else if (item.Booking.TableCode != null && item.Booking.State == BookingState.Confirmed && Venue.Has(ClubPermission.BookingsCheckIn))
+        {
+          <CozyButton Class="primary" @onclick="Arrive">@L["BkArrival"]</CozyButton>
+        }
+      </section>
+    }
+  </fieldset>
+}

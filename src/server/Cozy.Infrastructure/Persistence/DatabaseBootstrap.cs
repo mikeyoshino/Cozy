@@ -4,10 +4,24 @@ namespace Cozy.Infrastructure.Persistence;
 /// Development bootstrap: apply the EF migrations and seed a small demo graph so the mobile apps
 /// have something to render before auth/SMS is wired. The graph mirrors the radar feature: six
 /// genres, five Thonglor–Ekkamai venues with real-ish coordinates, six artists with portrait URLs,
-/// six gigs tonight (some running past midnight) and their ticket types.
+/// six gigs tonight (some running past midnight) and their ticket types. Two more venues without
+/// performances exercise radius-only discovery on both new and previously seeded development databases.
 /// </summary>
 public static class DatabaseBootstrap
 {
+  private static readonly Dictionary<string, string> DemoArtistPhotoIds = new()
+  {
+    ["landokmai"] = "1517230878791-4d28214057c2",
+    ["dept"] = "1524650359799-842906ca1c06",
+    ["soft-sunday"] = "1511192336575-5a79af67a629",
+    ["after-hours"] = "1470225620780-dba8ba36b745",
+    ["midnight-owls"] = "1493225457124-a3eb161ffa5f",
+    ["yew"] = "1501612780327-45045538702b",
+  };
+
+  private static string DemoArtistPhoto(string slug) =>
+    $"https://images.unsplash.com/photo-{DemoArtistPhotoIds[slug]}?w=320&h=320&fit=crop&crop=faces";
+
   public static async Task EnsureDatabaseAndSeedAsync(this IServiceProvider services)
   {
     using var scope = services.CreateScope();
@@ -15,8 +29,23 @@ public static class DatabaseBootstrap
 
     await dbContext.Database.MigrateAsync();
 
-    if (await dbContext.Venues.AnyAsync())
+    var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
+    var clock = scope.ServiceProvider.GetRequiredService<TimeProvider>();
+    await unitOfWork.ExecuteInTransactionAsync(async () =>
     {
+      await dbContext.Database.ExecuteSqlRawAsync("SELECT pg_advisory_xact_lock(hashtextextended('cozy-development-seed', 0))");
+      await SeedMusicDemoAsync(unitOfWork, clock);
+      await SeedRadarVenuesAsync(unitOfWork);
+      return await unitOfWork.SaveChangesAsync();
+    }, CancellationToken.None);
+  }
+
+  private static async Task SeedMusicDemoAsync(IUnitOfWork unitOfWork, TimeProvider clock)
+  {
+    var venues = unitOfWork.Repository<Venue>();
+    if (await venues.Query().AnyAsync())
+    {
+      await RefreshDemoArtistPhotosAsync(unitOfWork);
       return;
     }
 
@@ -88,45 +117,45 @@ public static class DatabaseBootstrap
       isBand: true,
       [genreIds["indie"], genreIds["acoustic"]],
       "Bangkok indie-pop four-piece.",
-      "https://picsum.photos/seed/landokmai/200");
+      DemoArtistPhoto("landokmai"));
 
     var dept = Artist.Create(
       "DEPT",
       isBand: true,
       [genreIds["indie"], genreIds["electronic"]],
       "Dream-pop duo that saves its softest songs for late sets.",
-      "https://picsum.photos/seed/dept/200");
+      DemoArtistPhoto("dept"));
 
     var softSunday = Artist.Create(
       "Soft Sunday",
       isBand: true,
       [genreIds["jazz"], genreIds["acoustic"]],
       "Slow jazz for slow Sundays.",
-      "https://picsum.photos/seed/soft-sunday/200");
+      DemoArtistPhoto("soft-sunday"));
 
     var afterHours = Artist.Create(
       "AFTER HOURS",
       isBand: false,
       [genreIds["electronic"], genreIds["hiphop"]],
       "Resident selector for the small hours.",
-      "https://picsum.photos/seed/after-hours/200");
+      DemoArtistPhoto("after-hours"));
 
     var midnightOwls = Artist.Create(
       "The Midnight Owls",
       isBand: true,
       [genreIds["rock"], genreIds["indie"]],
       "Bangkok based indie rock band.",
-      "https://picsum.photos/seed/midnight-owls/200");
+      DemoArtistPhoto("midnight-owls"));
 
     var yew = Artist.Create(
       "YEW",
       isBand: false,
       [genreIds["hiphop"], genreIds["indie"]],
       "Rapper and producer from Ekkamai.",
-      "https://picsum.photos/seed/yew/200");
+      DemoArtistPhoto("yew"));
 
-    // "Tonight" is the local calendar day the seed runs on; the radar window is [18:00, 04:00).
-    var tonight = DateOnly.FromDateTime(DateTime.Now);
+    // Gigs after midnight and before 04:00 belong to the previous service date.
+    var tonight = PerformanceTime.ServiceDate(clock.GetUtcNow(), moonBar.TimeZoneId);
 
     var aLittleCloser = Gig.Schedule(
       moonBar.Id.Value,
@@ -188,12 +217,12 @@ public static class DatabaseBootstrap
 
     var post = Post.Publish(moonOwner.Id.Value, "LANDOKMAI — A Little Closer, tonight at MOON Bar.", moonBar.Id.Value);
 
-    dbContext.Genres.AddRange(genres);
-    dbContext.Users.AddRange(moonOwner, somewhereOwner, noirOwner, room404Owner, ekkamaiVinylOwner);
-    dbContext.Venues.AddRange(moonBar, somewhere, noir, room404, ekkamaiVinyl);
-    dbContext.Artists.AddRange(landokmai, dept, softSunday, afterHours, midnightOwls, yew);
-    dbContext.Gigs.AddRange(aLittleCloser, midnightOwlsNight, feelEverything, slowDown, afterHoursNight, vinylNight);
-    dbContext.TicketTypes.AddRange(
+    unitOfWork.Repository<Genre>().AddRange(genres);
+    unitOfWork.Repository<User>().AddRange(moonOwner, somewhereOwner, noirOwner, room404Owner, ekkamaiVinylOwner);
+    venues.AddRange(moonBar, somewhere, noir, room404, ekkamaiVinyl);
+    unitOfWork.Repository<Artist>().AddRange(landokmai, dept, softSunday, afterHours, midnightOwls, yew);
+    unitOfWork.Repository<Gig>().AddRange(aLittleCloser, midnightOwlsNight, feelEverything, slowDown, afterHoursNight, vinylNight);
+    unitOfWork.Repository<TicketType>().AddRange(
       closerGeneral,
       closerEarlyBird,
       midnightStanding,
@@ -202,15 +231,45 @@ public static class DatabaseBootstrap
       afterHoursGeneral,
       afterHoursBackstage,
       vinylGeneral);
-    dbContext.Posts.Add(post);
+    unitOfWork.Repository<Post>().Add(post);
+  }
 
-    await dbContext.SaveChangesAsync();
-
-    static User RegisterOwner(string phoneNumber, string displayName)
+  private static async Task SeedRadarVenuesAsync(IUnitOfWork unitOfWork)
+  {
+    // These venues have no gigs or offers. The dedicated demo owner also marks this seed on existing dev databases.
+    const string demoPhone = "+66890000006";
+    var users = unitOfWork.Repository<User>();
+    if (await users.Query().AnyAsync(user => user.PhoneNumber == demoPhone))
     {
-      var owner = User.Register(phoneNumber, displayName, UserRole.Store);
-      owner.Verify();
-      return owner;
+      return;
     }
+
+    var owner = RegisterOwner(demoPhone, "Cozy Radar Demo");
+    users.Add(owner);
+    unitOfWork.Repository<Venue>().AddRange(
+      Venue.Register("Soi Corner Café", "other", "Soi Thonglor 13, Bangkok", 13.7418, 100.5829, owner.Id.Value),
+      Venue.Register("Phrom Phong Terrace", "bar", "Soi Sukhumvit 24, Bangkok", 13.7301, 100.5691, owner.Id.Value));
+  }
+
+  private static async Task RefreshDemoArtistPhotosAsync(IUnitOfWork unitOfWork)
+  {
+    var replacements = DemoArtistPhotoIds.Keys.ToDictionary(slug => $"https://picsum.photos/seed/{slug}/200", DemoArtistPhoto);
+    var oldUrls = replacements.Keys.ToArray();
+    var artists = unitOfWork.Repository<Artist>().Query();
+    var originals = await artists.Where(a => a.SourceVenueId == null && a.Version == 1 && oldUrls.Contains(a.ImageUrl!))
+      .Select(a => new { a.Id, a.ImageUrl }).ToListAsync();
+    foreach (var original in originals)
+    {
+      var photo = replacements[original.ImageUrl!];
+      await artists.Where(a => a.Id == original.Id && a.Version == 1 && a.ImageUrl == original.ImageUrl)
+        .ExecuteUpdateAsync(set => set.SetProperty(a => a.ImageUrl, photo).SetProperty(a => a.Version, 2));
+    }
+  }
+
+  private static User RegisterOwner(string phoneNumber, string displayName)
+  {
+    var owner = User.Register(phoneNumber, displayName, UserRole.Store);
+    owner.Verify();
+    return owner;
   }
 }

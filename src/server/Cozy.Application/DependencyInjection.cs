@@ -5,10 +5,17 @@ using FluentValidation;
 
 public static class DependencyInjection
 {
-  public static IServiceCollection AddApplication(this IServiceCollection services)
+  public static IServiceCollection AddApplication(this IServiceCollection services, Func<Type, bool>? handlerFilter = null)
   {
+    ValidatorOptions.Global.LanguageManager.Culture = System.Globalization.CultureInfo.GetCultureInfo("en");
+
     services.AddMediatR(configuration =>
     {
+      if (handlerFilter is not null)
+      {
+        configuration.TypeEvaluator = handlerFilter;
+      }
+
       configuration.RegisterServicesFromAssembly(typeof(DependencyInjection).Assembly);
       configuration.AddOpenBehavior(typeof(LoggingBehavior<,>));
       configuration.AddOpenBehavior(typeof(ValidationBehavior<,>));

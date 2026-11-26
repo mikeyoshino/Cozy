@@ -1,13 +1,16 @@
 namespace Cozy.Mobile.Core.Map;
 
-/// <summary>One radar event rendered as a map pin (venue coordinates, not the user's).</summary>
+/// <summary>One nearby venue rendered at its location on the map.</summary>
 public sealed record MapPin(
-  Guid EventId,
+  Guid VenueId,
   double Latitude,
   double Longitude,
   string? ImageUrl,
   string Title,
-  string Subtitle);
+  string Subtitle,
+  bool HasFlashDeal = false,
+  bool HasArtist = false,
+  bool IsPerforming = false);
 
 /// <summary>
 /// The map operations the radar view model needs, free of any map vendor type so the view model is
@@ -15,7 +18,7 @@ public sealed record MapPin(
 /// </summary>
 public interface IMapSurface
 {
-  /// <summary>Raised when the user taps a pin, with that pin's event id.</summary>
+  /// <summary>Raised when the user taps a pin, with its venue id.</summary>
   event EventHandler<Guid>? PinSelected;
 
   void SetCenter(double latitude, double longitude);
@@ -24,5 +27,5 @@ public interface IMapSurface
 
   void SetPins(IReadOnlyList<MapPin> pins);
 
-  void SelectPin(Guid? eventId);
+  void SelectPin(Guid? venueId);
 }

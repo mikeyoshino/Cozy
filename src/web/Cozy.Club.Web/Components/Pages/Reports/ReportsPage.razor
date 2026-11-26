@@ -1,0 +1,8 @@
+@page "/studio/reports"
+@rendermode InteractiveServer
+
+<PageTitle>รายงานโปรโมชั่น — Hosey</PageTitle>
+<CozyPageHeader Title="รายงานโปรโมชั่น" Subtitle="ดูผู้เห็น กดดู จองสำเร็จ และใช้สิทธิ์จริง แยกตามข้อเสนอ" />
+<StudioVenueContext Required="ClubPermission.ReportsView" Context="venue">
+  <DealReports Venue="@venue" @key="venue.Id" />
+</StudioVenueContext>

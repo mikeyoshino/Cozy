@@ -1,0 +1,10 @@
+<CozyField Id="gig-target" Label="งานที่เกี่ยวข้อง (ถ้ามี)">
+  <input id="gig-target" list="venue-events" placeholder="เลือกรหัสงาน หรือเว้นว่าง" value="@Value" @onchange="ChangeAsync" />
+  <datalist id="venue-events">
+    @foreach (var show in Shows)
+    {
+      <option value="@show.Id">@show.Date.ToString("dd/MM/yyyy") · @show.Title · @show.StageName</option>
+    }
+  </datalist>
+</CozyField>
+@if (LookupError is not null) { <p class="sub" role="status">@LookupError</p> }

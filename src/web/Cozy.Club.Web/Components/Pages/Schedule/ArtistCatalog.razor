@@ -1,0 +1,133 @@
+@inherits SchedulePanel
+@using Cozy.Contracts.Features.Gigs
+@inject IStringLocalizer<SharedResource> L
+
+@if (Notice != null) { <p role="status">@Notice</p> }
+@if (Error != null && !EditorOpen && deleting == null) { <p role="alert">@Error</p> }
+
+<CozyTable TItem="CatalogArtist" @ref="table" Label="@L["Artists"]" Items="@Filtered" PageSize="5" EmptyText="@L["NoArtists"]">
+    <Filters>
+        <CozyField Id="artist-query" Label="@L["SearchArtists"]">
+            <input id="artist-query" type="search" @bind="Search" @bind:event="oninput" @bind:after="FilterArtists" />
+        </CozyField>
+        <CozyField Id="artist-genre" Label="@L["Genre"]">
+            <select id="artist-genre" @bind="GenreFilter" @bind:after="FilterArtists">
+                <option value="">@L["AllGenres"]</option>
+                @foreach (var genre in Genres)
+                {
+                    <option value="@genre.Id">@genre.Name</option>
+                }
+            </select>
+        </CozyField>
+    </Filters>
+    <Actions>
+        @if (CanManage)
+        {
+            <CozyButton class="primary" Icon="plus" disabled="@Busy" @onclick="() => OpenEditor(null)">@L["AddArtist"]</CozyButton>
+        }
+    </Actions>
+    <Header>
+        <th scope="col">@L["Artist"]</th>
+        <th scope="col">@L["Genre"]</th>
+        @if (CanManage) { <th scope="col">@L["Manage"]</th> }
+    </Header>
+    <Row Context="artist">
+        <td>
+            <div class="artist-name">
+                <i class="artist-color-dot" style="background:@ArtistColors.For(artist.Id, artist.Color)" aria-hidden="true"></i>
+                @if (artist.ImageUrl != null) { <img src="@artist.ImageUrl" width="40" height="40" loading="lazy" alt="" /> }
+                <strong>@artist.Name</strong>
+            </div>
+        </td>
+        <td>@GenresOf(artist)</td>
+        @if (CanManage)
+        {
+            <td>
+                <CozyRowActions Label="@L["ManageArtist", artist.Name]" Disabled="@Busy"
+                                ReadOnlyReason="@(artist.SourceVenueId == Venue.Id && !artist.IsReviewed ? null : L["SharedArtistReadOnly"].Value)"
+                                OnEdit="() => OpenEditor(artist)" OnDelete="() => ConfirmDelete(artist)" />
+            </td>
+        }
+    </Row>
+</CozyTable>
+
+@if (deleting != null && CanManage)
+{
+    <dialog @ref="deleteDialog" class="modal artist-editor delete-dialog" aria-labelledby="delete-artist-title" aria-describedby="delete-artist-message">
+        <header class="modal-head"><h2 id="delete-artist-title">@L["DeleteArtist"]</h2></header>
+        <div class="modal-body">
+            <p id="delete-artist-message">@L["DeleteArtistQuestion", deleting.Name]</p>
+            @if (Error != null) { <p role="alert">@Error</p> }
+            <footer class="modal-foot">
+                <CozyButton autofocus data-dialog-cancel disabled="@Busy" @onclick="CloseDelete">@L["Cancel"]</CozyButton>
+                <CozyButton Class="primary" disabled="@Busy" @onclick="Delete">@L["Delete"]</CozyButton>
+            </footer>
+        </div>
+    </dialog>
+}
+
+@if (EditorOpen && CanManage)
+{
+    <dialog @ref="editor" class="modal artist-editor" aria-labelledby="artist-editor-title">
+        <header class="modal-head"><h2 id="artist-editor-title">@L[Editing == null ? "AddVenueArtist" : "EditArtist"]</h2></header>
+
+        <form class="modal-body" @onsubmit="Save" @onsubmit:preventDefault novalidate>
+            <fieldset disabled="@(Busy && !AddingGenre)">
+                <CozyTextInput Id="artist-name" Label="@L["ArtistName"]" autofocus maxlength="160" required
+                               Value="@Name" ValueChanged="value => Name = value ?? string.Empty" Error="@NameError" />
+                <CozyColorPicker Id="artist-color" Label="@L["CalendarArtistColor"]" @bind-Value="Color" Error="@ColorError" />
+                <div class="field">
+                    <label for="artist-file">@L["ArtistImage"]</label>
+                    @if (Editing?.ImageUrl is { Length: > 0 } currentImage)
+                    {
+                        <img class="artist-photo" src="@currentImage" alt="" width="64" height="64" />
+                    }
+                    <div class="file-picker">
+                        <label class="file-button">
+                            <InputFile @key="fileInputKey" id="artist-file" accept="image/jpeg,image/png" OnChange="SelectImage" aria-describedby="artist-file-hint" />
+                            @L["ChooseImage"]
+                        </label>
+                        @if (SelectedFileName != null)
+                        {
+                            <span>@SelectedFileName</span>
+                            <CozyButton class="small" @onclick="ClearImage">@L["ClearFile"]</CozyButton>
+                        }
+                    </div>
+                    <small id="artist-file-hint">@L["ImageHint"]</small>
+                    @if (FileError != null) { <p role="alert">@FileError</p> }
+                </div>
+                <CozyDropdown Id="artist-type" Label="@L["ArtistType"]" Options="@ArtistTypes" @bind-Value="ArtistType" />
+                <CozyMultiSelect TItem="GenreOption" TValue="Guid" Id="artist-genres" Label="@L["Genre"]"
+                                 Options="@Genres" ItemValue="genre => genre.Id" ItemText="genre => genre.Name"
+                                 @bind-Selected="SelectedGenres" Placeholder="@L["ChooseGenres"]" Error="@GenreError">
+                    <LabelAction>
+                        <CozyButton Class="genre-add" Icon="plus" aria-label="@L["AddGenre"]" title="@L["AddGenre"]"
+                                    aria-haspopup="dialog" @onclick="OpenGenreEditor" />
+                    </LabelAction>
+                </CozyMultiSelect>
+                @if (Error != null && !AddingGenre) { <p role="alert">@Error</p> }
+                <footer class="modal-foot">
+                    <CozyButton data-dialog-cancel @onclick="CloseEditor">@L["Cancel"]</CozyButton>
+                    <CozyButton type="submit" class="primary" disabled="@(Busy || AddingGenre)">@L["SaveArtist"]</CozyButton>
+                </footer>
+            </fieldset>
+        </form>
+    </dialog>
+    @if (AddingGenre)
+    {
+        <dialog @ref="genreDialog" class="modal artist-editor genre-dialog" aria-labelledby="genre-title">
+            <header class="modal-head"><h2 id="genre-title">@L["AddGenre"]</h2></header>
+            <form class="modal-body" @onsubmit="CreateGenre" @onsubmit:preventDefault novalidate>
+                <fieldset disabled="@Busy">
+                    <CozyTextInput Id="new-genre-name" Label="@L["GenreName"]" autofocus maxlength="120"
+                                   @bind-Value="NewGenreName" Error="@GenreNameError" />
+                    @if (Error != null) { <p role="alert">@Error</p> }
+                    <footer class="modal-foot">
+                        <CozyButton data-dialog-cancel @onclick="CloseGenreEditor">@L["Cancel"]</CozyButton>
+                        <CozyButton type="submit" Class="primary">@L["ConfirmGenre"]</CozyButton>
+                    </footer>
+                </fieldset>
+            </form>
+        </dialog>
+    }
+}

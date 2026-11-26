@@ -1,0 +1,14 @@
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Cozy.User.App.Features.Bookings.BookingsPage">
+  <Grid x:Name="BookingHost">
+    <ScrollView x:Name="LegacyContent">
+      <VerticalStackLayout Padding="20" Spacing="12">
+        <Button x:Name="BackButton" HorizontalOptions="Start" Clicked="OnBackClicked" />
+        <Label x:Name="PageTitle" FontSize="26" FontAttributes="Bold" />
+        <Label x:Name="Status" TextColor="{StaticResource CozySubDeep}" />
+        <VerticalStackLayout x:Name="Items" Spacing="16" />
+      </VerticalStackLayout>
+    </ScrollView>
+  </Grid>
+</ContentPage>

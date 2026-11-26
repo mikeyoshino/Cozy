@@ -1,0 +1,57 @@
+@inject IStringLocalizer<SharedResource> L
+
+<header class="topbar">
+    <div class="row">
+        <CozySidebarToggle />
+        <CozySidebarToggle Compact="true" />
+        <div class="breadcrumb">@Group<span>/</span><b>@Title</b></div>
+    </div>
+    @if (Context.User.Identity?.IsAuthenticated == true)
+    {
+        <button type="button" class="account-trigger" popovertarget="studio-account-menu"
+                title="@L["AccountMenu"]" aria-label="@L["AccountMenu"]">
+            <CozyIcon Name="profile" />
+        </button>
+        <div id="studio-account-menu" class="account-panel" popover="auto" role="region" aria-label="@L["AccountMenu"]">
+            <section class="account-section" aria-labelledby="account-personal">
+                <h2 id="account-personal"><CozyIcon Name="profile" />@L["PersonalDetails"]</h2>
+                <dl>
+                    <dt>@L["ProfileEmail"]</dt><dd>@(Email ?? L["UnavailableDetail"].Value)</dd>
+                    <dt>@L["ProfileRole"]</dt><dd>@(RoleLabel ?? L["UnavailableDetail"].Value)</dd>
+                </dl>
+            </section>
+            <section class="account-section" aria-labelledby="account-venue">
+                <h2 id="account-venue"><CozyIcon Name="home" />@L["VenueDetails"]</h2>
+                @if (venue != null)
+                {
+                    <dl>
+                        <dt>@L["ProfileVenueName"]</dt><dd>@venue.Name</dd>
+                        @if (VenueTypeLabel != null)
+                        {
+                            <dt>@L["LandingVenueType"]</dt><dd>@VenueTypeLabel</dd>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(venue.AddressLine))
+                        {
+                            <dt>@L["ProfileAddress"]</dt><dd>@venue.AddressLine</dd>
+                        }
+                    </dl>
+                }
+                else
+                {
+                    <p>@venueMessage</p>
+                }
+            </section>
+            <div class="account-actions">
+                <a href="/account"><CozyIcon Name="settings" />@L["VenueAccount"]</a>
+                <form method="post" action="/account/logout">
+                    <AntiforgeryToken />
+                    <button type="submit"><CozyIcon Name="logout" />@L["SignOut"]</button>
+                </form>
+            </div>
+        </div>
+    }
+    else
+    {
+        <a class="account-trigger" href="/account" title="@L["VenueAccount"]" aria-label="@L["VenueAccount"]"><CozyIcon Name="profile" /></a>
+    }
+</header>

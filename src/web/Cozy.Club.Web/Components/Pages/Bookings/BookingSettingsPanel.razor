@@ -1,0 +1,70 @@
+@inherits StudioPanel
+@inject IStringLocalizer<SharedResource> L
+
+<StudioFeedback Busy="Busy" Error="@Error" Notice="@Notice" Reload="ReloadAsync" />
+@if (Loaded)
+{
+  <fieldset disabled="@Busy" class="studio-fields">
+    <form class="card" @onsubmit="Save" @onsubmit:preventDefault>
+      @if (HoursOnly)
+      {
+        @if (Settings.PolicyVersion == 0)
+        {
+          <CozyTextInput Label="@L["BkTerms"]" @bind-Value="Policy" maxlength="4000" required />
+        }
+        @foreach (var day in Week)
+        {
+          <div class="field-grid" @key="day.Day">
+            <CozyCheckbox Label="@DayName(day.Day)" @bind-Checked="day.Enabled" />
+            <CozyValueInput Type="time" Label="@L["BkOpens"]" @bind-Value="day.Opens" required />
+            <CozyValueInput Type="time" Label="@L["BkCloses"]" @bind-Value="day.Closes" required />
+          </div>
+        }
+      }
+      else
+      {
+        <div class="field-grid">
+          <CozyValueInput Label="@L["BkHorizon"]" @bind-Value="Horizon" min="1" max="366" required />
+          <CozyValueInput Label="@L["BkCutoff"]" @bind-Value="Cutoff" min="0" max="1440" required />
+          <CozyValueInput Label="@L["BkStep"]" @bind-Value="Step" min="1" max="240" required />
+          <CozyValueInput Label="@L["BkHold"]" @bind-Value="Hold" min="1" max="60" required />
+          <CozyValueInput Label="@L["BkGrace"]" @bind-Value="Grace" min="0" max="240" required />
+          <CozyValueInput Label="@L["BkParty"]" @bind-Value="Party" min="1" max="100" required />
+          <CozyTextInput Label="@L["BkTerms"]" @bind-Value="Policy" maxlength="4000" required />
+        </div>
+        <div class="booking-banner">
+          <CozyField Id="booking-cover-file" Label="@L["BkCoverUpload"]" Error="@CoverError">
+            <InputFile id="booking-cover-file" @key="CoverInputKey" OnChange="SelectCover" accept="image/jpeg,image/png" />
+          </CozyField>
+          @if (CoverFile is null)
+          {
+            <CozyTextInput Label="@L["BkCover"]" Type="url" @bind-Value="CoverLink" maxlength="2048" />
+            @if (PreviewCover is { } preview)
+            {
+              <img class="booking-banner-preview" src="@preview" alt="@L["BkCoverPreview"]" />
+            }
+          }
+          @if (!string.IsNullOrEmpty(Cover) || CoverFile != null || CoverError != null)
+          {
+            <CozyButton type="button" @onclick="RemoveCover">@L["BkRemoveCover"]</CozyButton>
+          }
+        </div>
+      }
+      <CozyButton Class="primary" type="submit" disabled="@(CoverError != null)">@L["BkSave"]</CozyButton>
+    </form>
+    @if (HoursOnly)
+    {
+      <form class="card" @onsubmit="SaveException" @onsubmit:preventDefault>
+        <CozyValueInput TValue="DateOnly" Type="date" Label="@L["BkException"]" Value="ExceptionDate" ValueChanged="SelectException" required />
+        <CozyCheckbox Label="@L["BkClosed"]" @bind-Checked="Closed" />
+        @if (!Closed)
+        {
+          <CozyValueInput Type="time" Label="@L["BkOpens"]" @bind-Value="OverrideOpens" required />
+          <CozyValueInput Type="time" Label="@L["BkCloses"]" @bind-Value="OverrideCloses" required />
+        }
+        <CozyTextInput Label="@L["BkReason"]" @bind-Value="Reason" maxlength="200" />
+        <CozyButton Class="primary" type="submit">@L["BkSave"]</CozyButton>
+      </form>
+    }
+  </fieldset>
+}

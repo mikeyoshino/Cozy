@@ -1,0 +1,73 @@
+@page "/onboarding"
+@layout AccountLayout
+@rendermode InteractiveServer
+
+<PageTitle>@L["PageTitle"]</PageTitle>
+<div class="onboard">
+    <aside class="onboard-art">
+        <a href="/" class="onboard-brand" aria-label="@L["Home"]">hosey<sup>®</sup></a>
+        <div class="art-beam" aria-hidden="true"></div>
+        <div class="art-copy">
+            <p class="eyebrow">@L["ArtEyebrow"]</p>
+            <p class="art-title">@L["ArtLine1"]<br />@L["ArtLine2"]<br /><span>@L["ArtLine3"]</span></p>
+            <p class="art-description">@L["ArtDescription1"]<br />@L["ArtDescription2"]</p>
+        </div>
+        <span class="art-footer">EVERY NIGHT, CONNECTED.</span>
+    </aside>
+    <main class="onboard-main">
+        <a class="back-home" href="/">@L["Home"]</a>
+        <div class="onboard-card">
+            <ol class="steps" aria-label="@L["RegistrationSteps"]">
+                <li class="@(venueStep ? "done" : null)" aria-current="@(!venueStep ? "step" : null)">
+                    <span aria-hidden="true">@(venueStep ? "✓" : "1")</span>@L["AccountStep"]
+                </li>
+                <li aria-current="@(venueStep ? "step" : null)"><span aria-hidden="true">2</span>@L["VenueStep"]</li>
+            </ol>
+            <p class="eyebrow">@L[venueStep ? "VenueEyebrow" : "AccountEyebrow"]</p>
+            <h1 @ref="stepTitle" tabindex="-1">@L[venueStep ? "VenueTitle" : "AccountTitle"]</h1>
+            <p class="subtitle">@L[venueStep ? "VenueSubtitle" : "AccountSubtitle"]</p>
+            <form method="post" novalidate @onsubmit="SubmitAsync" @onsubmit:preventDefault>
+                <AntiforgeryToken />
+                <fieldset class="fields" disabled="@(!interactive || busy)">
+                    @if (!venueStep)
+                    {
+                        <CozyTextInput Id="email" Label="@L["Email"]" Type="email" name="email" autocomplete="email"
+                                       placeholder="you@yourvenue.com" maxlength="254" required="required"
+                                       @bind-Value="email" @bind-Value:after="RefreshValidation" Error="@EmailError" />
+                        <CozyTextInput Id="password" Label="@L["Password"]" Type="password" name="password" autocomplete="new-password"
+                                       placeholder="@L["PasswordPlaceholder"]" minlength="8" maxlength="128" required="required"
+                                       DescriptionId="password-hint" AllowPasswordReveal @bind-Value="password"
+                                       @bind-Value:after="RefreshValidation" Error="@AccountError(nameof(OnboardingRegistration.Password))" />
+                        <CozyTextInput Id="confirm" Label="@L["ConfirmPassword"]" Type="password" name="confirmPassword"
+                                       autocomplete="new-password" placeholder="@L["ConfirmPlaceholder"]" maxlength="128" required="required"
+                                       DescriptionId="strength" AllowPasswordReveal @bind-Value="confirmation"
+                                       @bind-Value:after="RefreshValidation" Error="@ConfirmationError" />
+                        <CozyPasswordStrength Id="strength" Password="@password" />
+                        <p class="hint" id="password-hint">@L["PasswordHint"]</p>
+                        <CozyButton Class="primary-action" type="submit">@L["Next"]</CozyButton>
+                    }
+                    else
+                    {
+                        <CozyTextInput Id="venue-name" Label="@L["VenueName"]" name="venueName" autocomplete="organization"
+                                       placeholder="@L["VenuePlaceholder"]" maxlength="160" required="required"
+                                       @bind-Value="venueName" @bind-Value:after="RefreshValidation" Error="@VenueError(nameof(OnboardingRegistration.VenueName))" />
+                        <CozyDropdown Id="venue-type" Label="@L["VenueType"]" name="venueType" required="required"
+                                      Options="@VenueTypes" @bind-Value="venueType" @bind-Value:after="RefreshValidation"
+                                      Error="@VenueError(nameof(OnboardingRegistration.VenueType))" />
+                        <CozyLocationPicker Id="pick-location" Label="@L["Address"]" Error="@LocationError"
+                                            @bind-Value="location" @bind-Value:after="RefreshValidation" />
+                        <div class="actions">
+                            <CozyButton Class="secondary-action" type="button" @onclick="GoBack">@L["Back"]</CozyButton>
+                            <CozyButton Class="primary-action" type="submit">@L[busy ? "Submitting" : "Register"]</CozyButton>
+                        </div>
+                    }
+                </fieldset>
+                <CozyValidationMessage Message="@submissionError" />
+            </form>
+            @if (!venueStep)
+            {
+                <p class="sign-in">@L["AlreadyRegistered"] <a href="/account/sign-in" data-enhance-nav="false">@L["SignIn"]</a></p>
+            }
+        </div>
+    </main>
+</div>

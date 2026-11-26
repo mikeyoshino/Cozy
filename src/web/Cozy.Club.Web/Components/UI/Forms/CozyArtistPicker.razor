@@ -1,0 +1,48 @@
+@using Cozy.Contracts.Features.Gigs
+@inject IStringLocalizer<SharedResource> L
+@implements IAsyncDisposable
+
+<CozyField Id="@Id" Label="@Label" Error="@Error">
+    <div class="artist-picker" @ref="root">
+        <div class="search-row">
+            <input id="@Id" type="text" role="combobox" aria-autocomplete="list"
+                   aria-expanded="@(open ? "true" : "false")" aria-controls="@ListId" aria-activedescendant="@ActiveOptionId"
+                   aria-invalid="@(string.IsNullOrEmpty(Error) ? null : "true")" aria-describedby="@(string.IsNullOrEmpty(Error) ? null : Id + "-error")"
+                   placeholder="@L["ArtistPickerPrompt"]" autocomplete="off" @ref="input" value="@query"
+                   @oninput="Search" @onfocus="Show" @onclick="Show" @onblur="Close" @onkeydown="KeyDown" />
+            <button type="button" class="picker-toggle" aria-label="@L["ArtistPickerOpen"]" aria-expanded="@(open ? "true" : "false")"
+                    @onmousedown:preventDefault @onclick="Toggle"><CozyIcon Name="down" /></button>
+        </div>
+        <div id="@ListId" role="listbox" aria-label="@Label" class="matches" hidden="@(!open)">
+            @if (open)
+            {
+                @foreach (var artist in matches)
+                {
+                    <button type="button" tabindex="-1" id="@OptionId(artist)" role="option"
+                            aria-selected="@(artist.Id == ActiveArtist?.Id ? "true" : "false")"
+                            @onmousedown:preventDefault @onclick="() => Choose(artist)">
+                        <i style="--artist-color:@ArtistColors.For(artist.Id, artist.Color)"></i>@artist.Name
+                    </button>
+                }
+                @if (matches.Length == 0)
+                {
+                    <p role="status">@L["ArtistPickerEmpty"]</p>
+                }
+            }
+        </div>
+    </div>
+    @if (Selected.Count > 0)
+    {
+        <div class="picked">
+            @foreach (var id in Selected)
+            {
+                @if (Options.FirstOrDefault(artist => artist.Id == id) is { } artist)
+                {
+                    <button type="button" class="artist-chip" aria-label="@L["ArtistPickerRemove", artist.Name]" @onclick="() => Remove(id)">
+                        <i style="--artist-color:@ArtistColors.For(id, artist.Color)"></i>@artist.Name <span aria-hidden="true">×</span>
+                    </button>
+                }
+            }
+        </div>
+    }
+</CozyField>

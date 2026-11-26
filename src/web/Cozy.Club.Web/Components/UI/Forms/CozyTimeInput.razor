@@ -1,0 +1,9 @@
+@inherits CozyFieldControl
+
+<CozyField Id="@Id" Label="@Label">
+    <input id="@Id" type="time" value="@Value" @attributes="Attributes" />
+</CozyField>
+
+@code {
+    [Parameter] public string? Value { get; set; }
+}

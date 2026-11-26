@@ -6,36 +6,29 @@ public sealed class SearchRadarHandler(
   IRepository<Venue> venues,
   IRepository<Gig> gigs,
   IRepository<Artist> artists,
-  IRepository<TicketType> ticketTypes)
+  IRepository<TicketType> ticketTypes,
+  IPublicOffers offers,
+  TimeProvider clock)
   : IRequestHandler<SearchRadarQuery, Result<SearchRadarResponse>>
 {
-  /// <remarks>
-  /// Bounding-box prefilter in SQL, exact distance in <see cref="RadarEventFactory"/>. Good enough
-  /// for a city-sized dataset; swap to PostGIS ST_DWithin when the PostGIS package is available
-  /// (ADR-0003).
-  /// </remarks>
   public async Task<Result<SearchRadarResponse>> Handle(
     SearchRadarQuery query,
     CancellationToken cancellationToken)
   {
-    var latitudeDelta = query.RadiusKm / 111.0;
-    var longitudeDelta = query.RadiusKm / (111.0 * Math.Cos(query.Latitude * Math.PI / 180.0));
+    var matches = await RadarVenueSearch.WithinRadius(venues.Query().AsNoTracking(), query).ToListAsync(cancellationToken);
+    if (matches.Count == 0)
+    {
+      return new SearchRadarResponse([], [], []);
+    }
 
-    var candidateVenues = await venues.Query()
-      .Where(venue => venue.IsActive)
-      .Where(venue => venue.Latitude >= query.Latitude - latitudeDelta && venue.Latitude <= query.Latitude + latitudeDelta)
-      .Where(venue => venue.Longitude >= query.Longitude - longitudeDelta && venue.Longitude <= query.Longitude + longitudeDelta)
-      .OrderBy(venue => venue.Id)
-      .Take(query.Take * 4)
-      .ToListAsync(cancellationToken);
-
-    var candidateVenueIds = candidateVenues.Select(venue => venue.Id.Value).ToList();
-    var today = DateOnly.FromDateTime(DateTime.Today);
-    var tomorrow = today.AddDays(1);
+    var candidateVenueIds = matches.Select(match => match.Venue.Id.Value).ToList();
+    var now = clock.GetUtcNow();
+    var earliest = now.AddDays(-2);
+    var latest = now.AddDays(2);
 
     var candidateGigs = await gigs.Query()
-      .Where(gig => candidateVenueIds.Contains(gig.VenueId) && !gig.IsCancelled)
-      .Where(gig => gig.Date == today || gig.Date == tomorrow)
+      .Where(gig => candidateVenueIds.Contains(gig.VenueId) && gig.Status == GigStatus.Published)
+      .Where(gig => gig.StartsAtUtc >= earliest && gig.StartsAtUtc < latest && gig.EndsAtUtc > now)
       .ToListAsync(cancellationToken);
 
     var lineupArtistIds = candidateGigs
@@ -51,22 +44,8 @@ public sealed class SearchRadarHandler(
       ticketType => candidateGigIds.Contains(ticketType.GigId),
       cancellationToken);
 
-    var windowStart = DateTime.Today.AddHours(18);
-    var windowEnd = DateTime.Today.AddDays(1).AddHours(4);
-
-    var events = RadarEventFactory.Build(
-      candidateVenues,
-      candidateGigs,
-      lineup,
-      tickets,
-      query.Latitude,
-      query.Longitude,
-      query.RadiusKm,
-      query.GenreIds,
-      windowStart,
-      windowEnd,
-      query.Take);
-
-    return new SearchRadarResponse(events);
+    var events = RadarEventFactory.Build(matches, candidateGigs, lineup, tickets, query.GenreIds, now);
+    var publicOffers = await offers.ForVenuesAsync(candidateVenueIds, cancellationToken);
+    return RadarVenueSearch.Results(matches, events, publicOffers, query);
   }
 }

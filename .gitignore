@@ -27,6 +27,10 @@ node_modules/
 .nuget/
 .dotnet/
 .scratch/
+.temp/home-feed*/
+.temp/*home-feed*.py
+.temp/home-feed-*.json
+.temp/*feed*-results.xml
 
 # MAUI
 *.binlog

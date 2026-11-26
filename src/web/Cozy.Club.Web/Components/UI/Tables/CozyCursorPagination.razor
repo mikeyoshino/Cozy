@@ -1,0 +1,8 @@
+@inject IStringLocalizer<SharedResource> L
+
+<nav class="table-foot pager" aria-label="@L["Pagination"]">
+  <div class="pager-controls">
+    <CozyButton Class="small" disabled="@(!HasPrevious)" @onclick="Previous">@L["Previous"]</CozyButton>
+    <CozyButton Class="small" disabled="@(!HasNext)" @onclick="Next">@L["Next"]</CozyButton>
+  </div>
+</nav>

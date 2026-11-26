@@ -1,0 +1,11 @@
+@page "/studio/booking-nights"
+@rendermode InteractiveServer
+@attribute [Authorize]
+@using Cozy.Club.Web.Components.Pages.Bookings
+@inject IStringLocalizer<SharedResource> L
+
+<PageTitle>@L["BkPublishNight"]</PageTitle>
+<CozyPageHeader Title="@L["BkPublishNight"]" />
+<StudioVenueContext Required="ClubPermission.InventoryManage" Context="venue">
+  <NightSalesPanel Venue="@venue" @key="venue.Id" />
+</StudioVenueContext>

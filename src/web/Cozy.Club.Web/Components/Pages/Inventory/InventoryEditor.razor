@@ -1,0 +1,64 @@
+@inherits StudioPanel
+@inject IStringLocalizer<SharedResource> L
+
+<StudioFeedback Busy="Busy" Error="@Error" Notice="@Notice" Reload="ReloadAsync" />
+@if (Loaded)
+{
+  <fieldset disabled="@Busy" class="studio-fields">
+    <section class="card">
+      <div class="studio-record"><h2>โต๊ะในรอบขาย</h2><button @onclick="NewSession">เพิ่มรอบขาย</button></div>
+      @if (Items.Length == 0) { <p class="empty">ยังไม่มีโต๊ะที่เปิดขายในสาขานี้</p> }
+      @foreach (var item in Items)
+      {
+        <div class="studio-record">
+          <div><strong>@item.Details.TableCode</strong> · @item.Details.Zone · @item.Details.Capacity ที่นั่ง
+            <p class="sub">@Venue.Local(item.Details.StartsAt).ToString("dd/MM/yyyy HH:mm") – @Venue.Local(item.Details.EndsAt).ToString("dd/MM/yyyy HH:mm") · ฿@item.Details.Price.ToString("N2")</p>
+          </div>
+          <div class="row"><span>@(item.Available ? "พร้อมขาย" : "ไม่พร้อมขาย")</span><button @onclick="() => Edit(item)">แก้ไข</button></div>
+        </div>
+      }
+    </section>
+    <section class="card">
+      <h2>@(Current is null ? "เพิ่มรอบขาย" : "แก้ไขรอบขาย")</h2>
+      <p class="sub">เวลาท้องถิ่นของสาขา · @Venue.TimeZoneId</p>
+      <form @onsubmit="SaveAsync" @onsubmit:preventDefault>
+        <div class="field-grid">
+          <CozyField Id="table-code" Label="หมายเลขโต๊ะ">
+            <input id="table-code" type="text" @bind="TableCode" readonly="@(Current?.Details.ServiceDate.HasValue == true)" required maxlength="80" />
+          </CozyField>
+          <CozyField Id="table-zone" Label="โซน">
+            <input id="table-zone" type="text" @bind="Zone" required maxlength="80" />
+          </CozyField>
+          <CozyField Id="seats" Label="จำนวนที่นั่ง">
+            <input id="seats" type="number" @bind="Capacity" required min="1" />
+          </CozyField>
+          <CozyField Id="price" Label="ราคาขาย (บาท)">
+            <input id="price" type="number" @bind="Price" required step="0.01" min="0" />
+          </CozyField>
+          <CozyField Id="session-from" Label="เริ่มรอบขาย">
+            <input id="session-from" type="datetime-local" @bind="StartsAt" required />
+          </CozyField>
+          <CozyField Id="session-until" Label="สิ้นสุดรอบขาย">
+            <input id="session-until" type="datetime-local" @bind="EndsAt" required />
+          </CozyField>
+        </div>
+        @if (Current?.Details.ServiceDate is { } date)
+        {
+          <p>@L["BkNight"] · @date</p>
+          <CozyDropdown Label="@L["BkPricing"]" Options="PriceOptions" @bind-Value="Basis" />
+          <CozyValueInput Label="@L["BkDeposit"]" @bind-Value="Deposit" min="0" step="0.01" required />
+          <CozyTextInput Label="@L["BkArrivals"]" @bind-Value="Arrivals" placeholder="19:00, 20:30" />
+          <CozyCheckbox Label="@L["BkSaleWindow"]" @bind-Checked="HasSalesWindow" />
+          @if (HasSalesWindow)
+          {
+            <CozyValueInput Type="datetime-local" Label="@L["BkFrom"]" @bind-Value="SaleFrom" required />
+            <CozyValueInput Type="datetime-local" Label="@L["BkTo"]" @bind-Value="SaleUntil" required />
+          }
+        }
+        <StudioGigPicker Venue="@Venue" @bind-Value="Gig" />
+        <CozyCheckbox Label="เปิดขายรอบนี้" @bind-Checked="OnSale" />
+        <button class="primary" type="submit">บันทึกรอบขาย</button>
+      </form>
+    </section>
+  </fieldset>
+}

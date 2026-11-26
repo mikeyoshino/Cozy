@@ -48,7 +48,41 @@ public sealed class TicketType : AggregateRoot<TicketTypeId>
 
   public int Sold { get; private set; }
 
+  public string? Zone { get; private set; }
+  public int? MaxPerBooking { get; private set; }
+  public DateTimeOffset? SaleFrom { get; private set; }
+  public DateTimeOffset? SaleUntil { get; private set; }
+  public int BookingVersion { get; private set; }
+
+  public void ConfigureBooking(string name, string zone, decimal price, int capacity, int maxPerBooking,
+    DateTimeOffset saleFrom, DateTimeOffset saleUntil)
+  {
+    if (capacity < Sold || capacity <= 0 || maxPerBooking <= 0 || maxPerBooking > capacity ||
+        price < 0 || price > 100000 || saleFrom >= saleUntil)
+    {
+      throw new DomainException("ticket_configuration_invalid", "Invalid ticket pricing, capacity or sales window.");
+    }
+    Name = Guard.NotEmpty(name, nameof(name)).Trim();
+    Zone = Guard.NotEmpty(zone, nameof(zone)).Trim();
+    Price = price;
+    Capacity = capacity;
+    MaxPerBooking = maxPerBooking;
+    SaleFrom = saleFrom.ToUniversalTime();
+    SaleUntil = saleUntil.ToUniversalTime();
+    BookingVersion++;
+  }
+
   public int Remaining => Capacity - Sold;
+
+  public static bool SalesOpenAt(DateTimeOffset instant) => instant.UtcDateTime.DayOfWeek != DayOfWeek.Monday;
+
+  public static TicketType CreateBookingTier(Guid gigId, string name, string zone, decimal price, int capacity,
+    int maxPerBooking, DateTimeOffset saleFrom, DateTimeOffset saleUntil)
+  {
+    var tier = new TicketType(new TicketTypeId(Guid.NewGuid()), Guard.NotEmpty(gigId, nameof(gigId)), name, price, capacity);
+    tier.ConfigureBooking(name, zone, price, capacity, maxPerBooking, saleFrom, saleUntil);
+    return tier;
+  }
 
   public static TicketType Create(Guid gigId, string name, decimal price, int capacity)
   {
@@ -78,6 +112,18 @@ public sealed class TicketType : AggregateRoot<TicketTypeId>
 
     Sold += quantity;
   }
+
+  public void Release(int quantity)
+  {
+    Guard.Positive(quantity, nameof(quantity));
+
+    if (quantity > Sold)
+    {
+      throw new InvalidOperationException("Cannot release more tickets than were reserved.");
+    }
+
+    Sold -= quantity;
+  }
 }
 
 /// <summary>A purchase. Payment is confirmed by a payment provider before status becomes Paid.</summary>
@@ -97,6 +143,8 @@ public sealed class TicketOrder : AggregateRoot<TicketOrderId>
 
   public Guid BuyerUserId { get; private set; }
 
+  public Guid? RequestKey { get; private set; }
+
   public int Quantity { get; private set; }
 
   public decimal UnitPrice { get; private set; }
@@ -107,13 +155,26 @@ public sealed class TicketOrder : AggregateRoot<TicketOrderId>
 
   public DateTimeOffset CreatedAt { get; private set; } = DateTimeOffset.UtcNow;
 
-  public static TicketOrder Create(Guid ticketTypeId, Guid buyerUserId, int quantity, decimal unitPrice)
+  public static TicketOrder Create(Guid ticketTypeId, Guid buyerUserId, int quantity, decimal unitPrice, TicketOrderId? orderId = null,
+    Guid? requestKey = null)
     => new(
-      new TicketOrderId(Guid.NewGuid()),
+      orderId ?? new TicketOrderId(Guid.NewGuid()),
       Guard.NotEmpty(ticketTypeId, nameof(ticketTypeId)),
       Guard.NotEmpty(buyerUserId, nameof(buyerUserId)),
       Guard.Positive(quantity, nameof(quantity)),
-      Guard.Positive(unitPrice, nameof(unitPrice)));
+      Guard.Positive(unitPrice, nameof(unitPrice))) { RequestKey = requestKey };
+
+  public static TicketOrder FromPromotion(Guid ticketTypeId, Guid buyerUserId, int quantity, decimal unitPrice, TicketOrderId? orderId = null,
+    Guid? requestKey = null)
+  {
+    if (unitPrice < 0)
+    {
+      throw new ArgumentOutOfRangeException(nameof(unitPrice));
+    }
+
+    return new(orderId ?? new TicketOrderId(Guid.NewGuid()), Guard.NotEmpty(ticketTypeId, nameof(ticketTypeId)),
+      Guard.NotEmpty(buyerUserId, nameof(buyerUserId)), Guard.Positive(quantity, nameof(quantity)), unitPrice) { RequestKey = requestKey };
+  }
 
   public void MarkPaid()
   {

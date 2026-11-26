@@ -11,6 +11,9 @@ public interface IRepository<TEntity> where TEntity : class
   /// <summary>Composable query for ordering, paging and projections.</summary>
   IQueryable<TEntity> Query();
 
+  /// <summary>Returns a tracked entity by its primary key, including a pending insert.</summary>
+  ValueTask<TEntity?> FindByKeyAsync(object?[] key, CancellationToken cancellationToken = default);
+
   Task<TEntity?> FindAsync(
     Expression<Func<TEntity, bool>> predicate,
     CancellationToken cancellationToken = default);
@@ -20,6 +23,8 @@ public interface IRepository<TEntity> where TEntity : class
     CancellationToken cancellationToken = default);
 
   void Add(TEntity entity);
+
+  void AddRange(params TEntity[] entities);
 
   void Remove(TEntity entity);
 }

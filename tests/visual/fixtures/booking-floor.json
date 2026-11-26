@@ -1,0 +1,34 @@
+{
+  "serviceDate": "2026-12-04",
+  "floorObjects": [
+    {"kind": "stage", "label": "MAIN STAGE", "x": 140, "y": 34, "width": 620, "height": 68, "tableId": null},
+    {"kind": "rect", "label": "T01", "x": 49, "y": 156, "width": 169, "height": 84, "tableId": "cac1aa3d-56f5-5829-8fa5-46070bf2fea7"},
+    {"kind": "rect", "label": "T02", "x": 260, "y": 156, "width": 169, "height": 84, "tableId": "90f39d3a-b63d-5b8e-8641-f4405e7ed2ac"},
+    {"kind": "rect", "label": "T03", "x": 471, "y": 156, "width": 169, "height": 84, "tableId": "fdefd944-96d7-58f4-b80a-a2d0d7f954ac"},
+    {"kind": "rect", "label": "T04", "x": 682, "y": 156, "width": 169, "height": 84, "tableId": "8f5c5b82-d652-5efb-89d4-a28f76256735"},
+    {"kind": "rect", "label": "T05", "x": 49, "y": 283, "width": 169, "height": 84, "tableId": "5075e00a-b74a-568d-ae0c-3f7e6c312843"},
+    {"kind": "rect", "label": "T06", "x": 260, "y": 283, "width": 169, "height": 84, "tableId": "fc44bb2f-16ed-5f91-be50-9729497de705"},
+    {"kind": "rect", "label": "T07", "x": 471, "y": 283, "width": 169, "height": 84, "tableId": "fe2ab751-a492-5c23-9c1a-025547ee07a9"},
+    {"kind": "rect", "label": "T08", "x": 682, "y": 283, "width": 169, "height": 84, "tableId": "eb47570b-7409-5041-b719-03755edaa798"},
+    {"kind": "sofa", "label": "T09", "x": 49, "y": 410, "width": 169, "height": 84, "tableId": "b9d963c7-5ee1-5b0b-a47f-00f728165cb7"},
+    {"kind": "sofa", "label": "T10", "x": 260, "y": 410, "width": 169, "height": 84, "tableId": "a744b3f8-3d87-5213-abb1-7d71bc6977ac"},
+    {"kind": "sofa", "label": "T11", "x": 471, "y": 410, "width": 169, "height": 84, "tableId": "ed1fa5c8-4722-51eb-b31d-d8ebc01496a8"},
+    {"kind": "sofa", "label": "T12", "x": 682, "y": 410, "width": 169, "height": 84, "tableId": "3696c46f-c43b-5b45-a1ef-0386608f7759"},
+    {"kind": "bar", "label": "BAR", "x": 37, "y": 540, "width": 826, "height": 46, "tableId": null},
+    {"kind": "entry", "label": "ENTRY ↗", "x": 769, "y": 562, "width": 95, "height": 21, "tableId": null}
+  ],
+  "tables": [
+    {"tableId": "cac1aa3d-56f5-5829-8fa5-46070bf2fea7", "code": "T01"},
+    {"tableId": "90f39d3a-b63d-5b8e-8641-f4405e7ed2ac", "code": "T02"},
+    {"tableId": "fdefd944-96d7-58f4-b80a-a2d0d7f954ac", "code": "T03"},
+    {"tableId": "8f5c5b82-d652-5efb-89d4-a28f76256735", "code": "T04"},
+    {"tableId": "5075e00a-b74a-568d-ae0c-3f7e6c312843", "code": "T05"},
+    {"tableId": "fc44bb2f-16ed-5f91-be50-9729497de705", "code": "T06"},
+    {"tableId": "fe2ab751-a492-5c23-9c1a-025547ee07a9", "code": "T07"},
+    {"tableId": "eb47570b-7409-5041-b719-03755edaa798", "code": "T08"},
+    {"tableId": "b9d963c7-5ee1-5b0b-a47f-00f728165cb7", "code": "T09"},
+    {"tableId": "a744b3f8-3d87-5213-abb1-7d71bc6977ac", "code": "T10"},
+    {"tableId": "ed1fa5c8-4722-51eb-b31d-d8ebc01496a8", "code": "T11"},
+    {"tableId": "3696c46f-c43b-5b45-a1ef-0386608f7759", "code": "T12"}
+  ]
+}

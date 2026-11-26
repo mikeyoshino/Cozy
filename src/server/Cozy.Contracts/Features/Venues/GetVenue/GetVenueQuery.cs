@@ -14,7 +14,11 @@ public sealed record GetVenueResponse(
   string AddressLine,
   double Latitude,
   double Longitude,
-  IReadOnlyList<Guid> GenreIds);
+  IReadOnlyList<Guid> GenreIds,
+  string? VenueType = null,
+  string TimeZoneId = "Asia/Bangkok",
+  string? CoverImageUrl = null,
+  string? DisplayHours = null);
 
 public sealed class GetVenueValidator : AbstractValidator<GetVenueQuery>
 {

@@ -13,14 +13,18 @@ public sealed class MarketplaceController(ISender sender) : ApiControllerBase
   [Authorize]
   public async Task<IActionResult> Create(
     [FromBody] CreateListingCommand command,
-    CancellationToken cancellationToken) =>
-    ToActionResult(await sender.Send(command, cancellationToken));
+    CancellationToken cancellationToken)
+  {
+    return ToActionResult(await sender.Send(command, cancellationToken));
+  }
 
   [HttpPost(BuyListingCommand.RouteTemplate)]
   [EndpointName(BuyListingCommand.RouteName)]
   [Authorize]
   public async Task<IActionResult> Reserve(
     [FromRoute] Guid listingId,
-    CancellationToken cancellationToken) =>
-    ToActionResult(await sender.Send(new BuyListingCommand(listingId), cancellationToken));
+    CancellationToken cancellationToken)
+  {
+    return ToActionResult(await sender.Send(new BuyListingCommand(listingId), cancellationToken));
+  }
 }

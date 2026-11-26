@@ -2,30 +2,27 @@ namespace Cozy.Application.Features.Radar.SearchRadar;
 
 using Cozy.Contracts.Features.Radar.SearchRadar;
 
+public sealed record RadarPerformances(IReadOnlyList<RadarEvent> Events,
+  IReadOnlyDictionary<Guid, RadarFeaturedArtist> FeaturedArtists, DateTimeOffset? NextArtistChangeAtUtc);
+
 /// <summary>
-/// Pure, in-memory projection of loaded radar data into the event list. It never hits the database
-/// and never reads the clock: the caller passes the "tonight" window, so the same inputs always
-/// produce the same events.
+/// Projects the evening event list and each venue's current or upcoming artist at the search instant.
 /// </summary>
 public static class RadarEventFactory
 {
   private const string Currency = "THB";
-  private const double EarthRadiusKm = 6371.0;
 
-  public static IReadOnlyList<RadarEvent> Build(
-    IReadOnlyCollection<Venue> venues,
+  public static RadarPerformances Build(
+    IReadOnlyCollection<RadarVenueMatch> venues,
     IReadOnlyCollection<Gig> gigs,
     IReadOnlyCollection<Artist> artists,
     IReadOnlyCollection<TicketType> ticketTypes,
-    double latitude,
-    double longitude,
-    double radiusKm,
     IReadOnlyCollection<Guid>? genreIds,
-    DateTime windowStart,
-    DateTime windowEnd,
-    int take)
+    DateTimeOffset now)
   {
-    var venuesById = venues.ToDictionary(venue => venue.Id.Value);
+    var venuesById = venues.ToDictionary(match => match.Venue.Id.Value);
+    var zones = venues.Select(match => match.Venue.TimeZoneId).Distinct().ToDictionary(zone => zone,
+      zone => (Night: PerformanceTime.ServiceDate(now, zone), Today: PerformanceTime.CalendarDate(now, zone)));
     var artistsById = artists.ToDictionary(artist => artist.Id.Value);
     var cheapestTicketByGigId = ticketTypes
       .GroupBy(ticketType => ticketType.GigId)
@@ -33,23 +30,21 @@ public static class RadarEventFactory
     var genreFilter = genreIds is { Count: > 0 } ? genreIds.ToHashSet() : null;
 
     var events = new List<RadarEvent>();
+    var featured = new Dictionary<Guid, RadarFeaturedArtist>();
 
-    foreach (var gig in gigs)
+    // The earliest still-running set wins at a multi-stage venue, followed by the next set today.
+    foreach (var gig in gigs.OrderBy(g => g.StartsAtUtc).ThenBy(g => g.Id.Value))
     {
-      // Rule 1: a gig without its venue in the loaded set cannot be placed on the radar.
-      if (!venuesById.TryGetValue(gig.VenueId, out var venue))
+      if (gig.Status != GigStatus.Published || gig.EndsAtUtc <= now || !venuesById.TryGetValue(gig.VenueId, out var match))
       {
         continue;
       }
 
-      // Rule 2: the gig start is the local date + local start time, half-open window [start, end).
-      var startsAt = gig.Date.ToDateTime(gig.StartsAt);
-      if (startsAt < windowStart || startsAt >= windowEnd)
-      {
-        continue;
-      }
+      var venue = match.Venue;
+      var (night, today) = zones[venue.TimeZoneId];
+      var startsAt = gig.CalendarStartDate.ToDateTime(gig.StartsAt);
 
-      // Rule 3: lineup in ArtistIds order; the first loaded artist headlines. No artist -> skip.
+      // The first loaded artist in lineup order headlines.
       var lineup = new List<Artist>(gig.ArtistIds.Count);
       foreach (var artistId in gig.ArtistIds)
       {
@@ -66,34 +61,36 @@ public static class RadarEventFactory
 
       var headline = lineup[0];
 
-      // Rule 4: the union of every lineup artist's genres, deduplicated and ordered ascending.
-      var eventGenreIds = lineup
-        .SelectMany(artist => artist.GenreIds)
+      // Use the performance's genres when set, otherwise use the combined lineup genres.
+      var eventGenreIds = (gig.GenreIds.Count > 0 ? gig.GenreIds : lineup.SelectMany(artist => artist.GenreIds))
         .Distinct()
         .Order()
         .ToArray();
 
-      // Rule 5: an explicit filter keeps only gigs whose lineup shares at least one genre.
       if (genreFilter is not null && eventGenreIds.All(genreId => !genreFilter.Contains(genreId)))
       {
         continue;
       }
 
-      // Rule 6: rounded Haversine distance; anything beyond the radius is dropped.
-      var distanceKm = Round(DistanceKm(latitude, longitude, venue.Latitude, venue.Longitude));
-      if (distanceKm > radiusKm)
+      if (gig.StartsAtUtc <= now || gig.CalendarStartDate == today)
+      {
+        featured.TryAdd(gig.VenueId, new RadarFeaturedArtist(headline.Id.Value, headline.Name, headline.ImageUrl,
+          gig.StartsAtUtc, gig.EndsAtUtc));
+      }
+
+      // The evening event list retains its service-night window independently of all-day map pins.
+      if (startsAt < night.ToDateTime(new TimeOnly(18, 0)) || startsAt >= night.AddDays(1).ToDateTime(new TimeOnly(4, 0)))
       {
         continue;
       }
 
-      // Rule 7: cheapest ticket of this gig, or null when it is free, always priced in THB.
       decimal? priceFrom = cheapestTicketByGigId.TryGetValue(gig.Id.Value, out var price) ? price : null;
 
       events.Add(new RadarEvent(
         gig.Id.Value,
         headline.Id.Value,
         headline.Name,
-        headline.ImageUrl,
+        gig.ImageUrl ?? headline.ImageUrl,
         venue.Id.Value,
         venue.Name,
         venue.Area,
@@ -102,32 +99,29 @@ public static class RadarEventFactory
         startsAt,
         priceFrom,
         Currency,
-        distanceKm,
-        eventGenreIds));
+        match.DistanceKm,
+        eventGenreIds,
+        string.IsNullOrEmpty(gig.Title) ? headline.Name : gig.Title, gig.StageName, gig.CustomerMessage));
     }
 
-    // Rule 8: nearest first, then earliest start, then event id; finally the caller's page size.
-    return events
-      .OrderBy(radarEvent => radarEvent.DistanceKm)
-      .ThenBy(radarEvent => radarEvent.StartsAt)
-      .ThenBy(radarEvent => radarEvent.Id)
-      .Take(take)
-      .ToList();
+    var nextChange = zones.Select(entry => NextMidnight(entry.Value.Today, entry.Key))
+      .Concat(featured.Values.Select(a => a.StartsAtUtc > now ? a.StartsAtUtc : a.EndsAtUtc))
+      .Select(instant => (DateTimeOffset?)instant).Min();
+    return new RadarPerformances(events, featured, nextChange);
   }
 
-  private static double Round(double distanceKm) =>
-    Math.Round(distanceKm, 1, MidpointRounding.AwayFromZero);
-
-  private static double DistanceKm(double latitude1, double longitude1, double latitude2, double longitude2)
+  private static DateTimeOffset NextMidnight(DateOnly today, string zoneId)
   {
-    var latitudeDelta = ToRadians(latitude2 - latitude1);
-    var longitudeDelta = ToRadians(longitude2 - longitude1);
-    var a = (Math.Sin(latitudeDelta / 2) * Math.Sin(latitudeDelta / 2))
-            + (Math.Cos(ToRadians(latitude1)) * Math.Cos(ToRadians(latitude2))
-               * Math.Sin(longitudeDelta / 2) * Math.Sin(longitudeDelta / 2));
+    var zone = TimeZoneInfo.FindSystemTimeZoneById(zoneId);
+    var local = today.AddDays(1).ToDateTime(TimeOnly.MinValue);
+    // Some zones change offset at midnight. Select the first existing instant of the new date.
+    while (zone.IsInvalidTime(local))
+    {
+      local = local.AddMinutes(1);
+    }
 
-    return EarthRadiusKm * 2 * Math.Atan2(Math.Sqrt(a), Math.Sqrt(1 - a));
+    return zone.IsAmbiguousTime(local)
+      ? new DateTimeOffset(local, zone.GetAmbiguousTimeOffsets(local).Max()).ToUniversalTime()
+      : TimeZoneInfo.ConvertTimeToUtc(local, zone);
   }
-
-  private static double ToRadians(double degrees) => degrees * Math.PI / 180.0;
 }

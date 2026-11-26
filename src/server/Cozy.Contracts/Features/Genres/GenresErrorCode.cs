@@ -3,5 +3,5 @@ namespace Cozy.Contracts.Features.Genres;
 
 public enum GenresErrorCode
 {
-  [ApiError(404, "ไม่พบแนวเพลงนี้")] GenreNotFound = 1700
+  [ApiError(404, "Genre not found.")] GenreNotFound = 1700
 }

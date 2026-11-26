@@ -1,0 +1,12 @@
+.row-trigger { width: 34px; height: 34px; padding: 0; color: var(--muted); }
+.row-trigger:hover, .row-trigger:focus-visible { color: var(--text); }
+.row-actions { padding: 4px; width: 9rem; border: 1px solid var(--control-border); border-radius: 7px; background: var(--panel); box-shadow: 0 6px 18px #0006; }
+@supports (position-area: bottom) {
+  .row-actions { inset: auto; margin: 4px 0; position-area: bottom span-left; justify-self: end; position-try-fallbacks: flip-block; }
+}
+.row-actions button { display: flex; width: 100%; justify-content: flex-start; padding: 6px 9px; gap: 8px; border: none; background: transparent; }
+.row-actions button:hover, .row-actions button:focus-visible { background: var(--panel2); outline-offset: -2px; }
+.row-actions .remove:enabled { color: var(--accent-soft); }
+.row-actions:has(.action-note) { width: min(13rem, 90vw); }
+.action-note { margin: 0; padding: 6px 9px; color: var(--muted); font-size: .8rem; white-space: normal; }
+.row-actions ::deep .icon { width: 16px; height: 16px; }

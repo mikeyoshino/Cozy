@@ -1,720 +1,203 @@
 namespace Cozy.User.App.Features.Radar;
 
-using System;
 using Cozy.Mobile.Core.Location;
-using Cozy.User.App.Animations;
-using Microsoft.Maui.Controls.Shapes;
+using Cozy.Mobile.Core.Map;
 
-/// <summary>One event drawn as a photo pin on the keyless fallback map.</summary>
-/// <param name="EventId">The radar event id the pin selects.</param>
-/// <param name="ArtistName">Bold first line of the pin label.</param>
-/// <param name="VenueName">Second line of the pin label.</param>
-/// <param name="MetaText">Third line: time and price.</param>
-/// <param name="ImageUrl">Artist photo, or null for a placeholder tile.</param>
-/// <param name="Latitude">Venue latitude, used for the stylized layout.</param>
-/// <param name="Longitude">Venue longitude, used for the stylized layout.</param>
-public sealed record FallbackMapPin(
-  Guid EventId,
-  string ArtistName,
-  string VenueName,
-  string MetaText,
-  string? ImageUrl,
-  double Latitude,
-  double Longitude);
-
-/// <summary>
-/// The stylized map layer shown when the native Google map cannot render (no API key on this machine).
-/// </summary>
-/// <remarks>
-/// It is a display-only stand-in for the mock's map: a soft paper base with pale blocks and white street
-/// bands (drawn), a dashed search-radius circle, the user dot, the area labels, and the real events as
-/// white-bordered photo pins.
-/// <para>
-/// Pin placement comes from a local projection of each venue around the radar centre
-/// (<c>east = Δlng · kmPerDegLng</c>, <c>south = Δlat · 111</c>): the east/west offset picks the pin's
-/// column and the north/south offset orders it down that column, so a venue east of the centre still sits
-/// on the right and a northern venue sits above a southern one. A literal projection cannot be used
-/// verbatim at 1:1 scale: every seeded Thonglor venue is within 1.3 km of the centre while the default
-/// radius is 5 km, so all six pins would stack into one illegible clump. The columns are a legibility
-/// arrangement on top of the projection, which is honest for a layer that labels itself <c>แผนที่จำลอง</c>.
-/// </para>
-/// <para>
-/// The layer is full-bleed now, so it needs to know how much of the page the selection sheet covers:
-/// <see cref="SetSheetFraction"/> compresses the pins into the still-visible band and animates them there,
-/// and a selected pin grows slightly and reveals its label while the rest stay photo-only.
-/// </para>
-/// </remarks>
+/// <summary>The north-up radar shown when a native basemap is unavailable.</summary>
 public sealed class FallbackMapView : ContentView
 {
-  private const double PinSize = 56;
-
-  private const double PinLabelWidth = 92;
-
-  private const double PinLabelGap = 7;
-
-  /// <summary>Vertical room kept free for the floating title pill and the round glass buttons.</summary>
-  private const double TopReserve = 112;
-
-  /// <summary>Vertical room kept free for the "N งานในรัศมีนี้" pill while no sheet is open.</summary>
-  private const double BottomPillReserve = 92;
-
-  /// <summary>Mirrors the selection sheet's 44% share of the page (see RadarPage).</summary>
-  private const double SheetFractionOfPage = 0.44;
-
-  private readonly GraphicsView _canvas;
-
-  private readonly AbsoluteLayout _pinLayer;
-
-  private readonly Grid _root;
-
   private readonly RadarFallbackMapDrawable _drawable = new();
-
-  private readonly Dictionary<Guid, PinView> _pinViews = new();
-
-  private IReadOnlyList<FallbackMapPin> _pins = [];
-
-  private double _centerLatitude = RadarDefaults.Thonglor.Latitude;
-
-  private double _centerLongitude = RadarDefaults.Thonglor.Longitude;
-
+  private readonly GraphicsView _canvas;
+  private readonly RadarMarkerLayer _pinLayer = new();
+  private IReadOnlyList<MapPin> _pins = [];
+  private HashSet<Guid> _visibleIds = [];
+  private GeoPoint _center = RadarDefaults.Thonglor;
   private double _radiusKm = RadarDefaults.DefaultRadiusKm;
-
-  private double _displayedRadiusKm = RadarDefaults.DefaultRadiusKm;
-
-  private double _circleBaseRadius;
-
-  private double _circleMaxRadius;
-
-  private readonly HashSet<Guid> _visibleIds = [];
-
-  private double _laidOutWidth = -1;
-
-  private double _laidOutHeight = -1;
-
-  private double _sheetFraction;
-
-  private Guid? _selectedEventId;
-
-  private bool _isSampleLocation = true;
-
-  private long _lastPinTapTicks;
-
-  private int _radiusAnimationVersion;
+  private MapPin? _focusedPin;
+  private long _lastPinTapTicks = -1000;
+  private Point _panOrigin;
 
   public FallbackMapView()
   {
-    _canvas = new GraphicsView { Drawable = _drawable };
-    _pinLayer = new AbsoluteLayout();
-    _root = new Grid { Children = { _canvas, _pinLayer } };
-    Content = _root;
-
-    // A tap on the empty map (not on a pin) is used by the page to dismiss the selection sheet. The pin
-    // layer sits above the canvas and also needs the recognizer, otherwise it swallows empty-area taps.
-    var rootTap = new TapGestureRecognizer();
-    rootTap.Tapped += OnMapTapped;
-    _root.GestureRecognizers.Add(rootTap);
-
-    var layerTap = new TapGestureRecognizer();
-    layerTap.Tapped += OnMapTapped;
-    _pinLayer.GestureRecognizers.Add(layerTap);
-  }
-
-  /// <summary>Raised when the user taps a photo pin.</summary>
-  public event EventHandler<Guid>? PinTapped;
-
-  /// <summary>Raised when the user taps the map background (not a pin).</summary>
-  public event EventHandler? MapTapped;
-
-  /// <summary>Shares the centre the radar view model is searching around.</summary>
-  public void SetCenter(double latitude, double longitude)
-  {
-    _centerLatitude = latitude;
-    _centerLongitude = longitude;
-    LayoutPins(animate: false);
-  }
-
-  /// <summary>Shares the search radius; the drawn ring snaps to it (used when the drag settles).</summary>
-  public void SetRadius(double radiusKm)
-  {
-    _radiusKm = radiusKm;
-    _displayedRadiusKm = radiusKm;
-    LayoutPins(animate: false);
-    UpdateCircleRadius();
-  }
-
-  /// <summary>
-  /// Animates the drawn dashed ring to a new radius while the user drags the slider. The ring is tweened
-  /// frame by frame from its current value, so a long drag reads as one continuous grow/shrink.
-  /// </summary>
-  public void AnimateRadius(double radiusKm)
-  {
-    _radiusKm = radiusKm;
-    var version = ++_radiusAnimationVersion;
-
-    CozyMotion.Fire(async () =>
+    _canvas = new GraphicsView { Drawable = _drawable, InputTransparent = true };
+    var root = new Grid { IsClippedToBounds = true, Children = { _canvas, _pinLayer } };
+    var pan = new PanGestureRecognizer();
+    pan.PanUpdated += OnPanUpdated;
+    root.GestureRecognizers.Add(pan);
+    _pinLayer.GroupTapped += (_, group) =>
     {
-      var from = _displayedRadiusKm;
-      var start = Environment.TickCount64;
-
-      while (true)
+      _lastPinTapTicks = Environment.TickCount64;
+      if (group.Pins.Count == 1)
       {
-        var progress = Math.Min(1, (Environment.TickCount64 - start) / (double)CozyMotion.Base);
-        var eased = CozyMotion.Soft.Ease(progress);
-
-        if (version != _radiusAnimationVersion)
-        {
-          return;
-        }
-
-        _displayedRadiusKm = from + ((radiusKm - from) * eased);
-        UpdateCircleRadius();
-
-        if (progress >= 1)
-        {
-          _displayedRadiusKm = radiusKm;
-          UpdateCircleRadius();
-          return;
-        }
-
-        await Task.Delay(16);
-      }
-    });
-  }
-
-  /// <summary>Snaps the drawn ring back to the applied radius after a cancelled preview.</summary>
-  public void RevertRadius(double radiusKm)
-  {
-    ++_radiusAnimationVersion;
-    _radiusKm = radiusKm;
-    _displayedRadiusKm = radiusKm;
-    UpdateCircleRadius();
-  }
-
-  /// <summary>Tells the layer whether the radar centre is the real device position or the sample point.</summary>
-  public void SetSampleLocation(bool isSampleLocation)
-  {
-    _isSampleLocation = isSampleLocation;
-    LayoutPins(animate: false);
-  }
-
-  /// <summary>Rebuilds the photo pins from the current radar results.</summary>
-  public void SetPins(IReadOnlyList<FallbackMapPin> pins)
-  {
-    ArgumentNullException.ThrowIfNull(pins);
-
-    _pins = pins;
-    _visibleIds.Clear();
-
-    foreach (var pin in pins)
-    {
-      _visibleIds.Add(pin.EventId);
-    }
-
-    LayoutPins(animate: false);
-  }
-
-  /// <summary>
-  /// Applies the client-side radius filter to the pins already on the layer. Leaving pins scale+fade out
-  /// first and are then hidden; arriving pins are laid out in their final place and stagger in.
-  /// </summary>
-  public void SetPinVisibility(IReadOnlyCollection<Guid> visibleEventIds, bool animate)
-  {
-    ArgumentNullException.ThrowIfNull(visibleEventIds);
-
-    var target = new HashSet<Guid>(visibleEventIds);
-
-    if (target.SetEquals(_visibleIds))
-    {
-      return;
-    }
-
-    var exiting = _visibleIds.Where(id => !target.Contains(id)).ToHashSet();
-    var entering = target.Where(id => !_visibleIds.Contains(id)).ToList();
-    _visibleIds.Clear();
-    _visibleIds.UnionWith(target);
-
-    var enteringIndex = 0;
-
-    foreach (var (eventId, view) in _pinViews)
-    {
-      var isVisible = target.Contains(eventId);
-      var scaleWhenSelected = eventId == _selectedEventId ? 1.08 : 1;
-
-      if (isVisible && entering.Contains(eventId))
-      {
-        // Enter with a stagger so a filtered burst of pins reads as a cascade, not a pop.
-        var delay = Math.Min(enteringIndex++, 6) * 25;
-
-        if (!animate)
-        {
-          view.Row.IsVisible = true;
-          view.Row.Opacity = 1;
-          view.Frame.Scale = scaleWhenSelected;
-          continue;
-        }
-
-        view.Row.IsVisible = true;
-        view.Row.Opacity = 0;
-        view.Frame.Scale = 0.85;
-        CozyMotion.Fire(async () =>
-        {
-          await Task.Delay(delay);
-          await Task.WhenAll(
-            view.Row.FadeToAsync(1, 220, CozyMotion.Enter),
-            view.Frame.ScaleToAsync(scaleWhenSelected, 220, CozyMotion.Enter));
-        });
-        continue;
-      }
-
-      if (!isVisible && exiting.Contains(eventId))
-      {
-        if (!animate)
-        {
-          view.Row.IsVisible = false;
-          view.Row.Opacity = 1;
-          view.Frame.Scale = scaleWhenSelected;
-          continue;
-        }
-
-        CozyMotion.Fire(async () =>
-        {
-          await Task.WhenAll(
-            view.Row.FadeToAsync(0, 180, CozyMotion.Exit),
-            view.Frame.ScaleToAsync(0.7, 180, CozyMotion.Exit));
-          view.Row.IsVisible = false;
-          view.Row.Opacity = 1;
-          view.Frame.Scale = scaleWhenSelected;
-        });
-        continue;
-      }
-
-      if (!isVisible)
-      {
-        view.Row.IsVisible = false;
-        view.Row.Opacity = 0;
-      }
-    }
-  }
-
-  /// <summary>
-  /// Tells the layer how much of the page the selection sheet covers (0 = closed) so the pins can move
-  /// into the visible band instead of hiding behind the sheet.
-  /// </summary>
-  public void SetSheetFraction(double fraction)
-  {
-    var clamped = Math.Clamp(fraction, 0, SheetFractionOfPage);
-    LayoutPins(animate: true, sheetFraction: clamped);
-  }
-
-  /// <summary>Highlights the pin that owns the open selection sheet and reveals its label.</summary>
-  public void SetSelected(Guid? eventId)
-  {
-    if (_selectedEventId == eventId)
-    {
-      return;
-    }
-
-    var previous = _selectedEventId;
-    _selectedEventId = eventId;
-    ApplySelection(previous, animate: true);
-  }
-
-  protected override void OnSizeAllocated(double width, double height)
-  {
-    base.OnSizeAllocated(width, height);
-
-    if (width <= 0 || height <= 0)
-    {
-      return;
-    }
-
-    if (Math.Abs(width - _laidOutWidth) < 0.5 && Math.Abs(height - _laidOutHeight) < 0.5)
-    {
-      return;
-    }
-
-    _laidOutWidth = width;
-    _laidOutHeight = height;
-    LayoutPins(animate: false);
-  }
-
-  private void OnMapTapped(object? sender, TappedEventArgs e)
-  {
-    // Pin taps are handled by the pin's own recognizer; a tap that also reaches the map within the guard
-    // window is the same gesture bubbling up, not a tap on the empty map.
-    if (Environment.TickCount64 - _lastPinTapTicks < 300)
-    {
-      return;
-    }
-
-    MapTapped?.Invoke(this, EventArgs.Empty);
-  }
-
-  private void OnPinTapped(Guid eventId)
-  {
-    _lastPinTapTicks = Environment.TickCount64;
-    PinTapped?.Invoke(this, eventId);
-  }
-
-  private void LayoutPins(bool animate, double? sheetFraction = null)
-  {
-    if (_laidOutWidth <= 0 || _laidOutHeight <= 0)
-    {
-      return;
-    }
-
-    // Remember where the pins were so the sheet opening can glide them into the visible band instead of
-    // teleporting them.
-    var previousPositions = new Dictionary<Guid, double>(_pinViews.Count);
-
-    foreach (var (eventId, view) in _pinViews)
-    {
-      previousPositions[eventId] = AbsoluteLayout.GetLayoutBounds(view.Row).Y;
-    }
-
-    if (sheetFraction is { } fraction)
-    {
-      _sheetFraction = fraction;
-    }
-
-    var visibleHeight = Math.Max(220, _laidOutHeight * (1 - _sheetFraction));
-    var bottomReserve = _sheetFraction > 0 ? 18 : BottomPillReserve;
-
-    var top = TopReserve;
-    var bottom = Math.Max(top + 120, visibleHeight - bottomReserve);
-    var centerX = (float)(_laidOutWidth / 2);
-    var centerY = (float)((top + bottom) / 2);
-
-    // The dashed ring is illustrative, but it must still read as "this is the radius I picked": scale it
-    // with the radius around the 5 km default and cap it so a 10 km ring stays inside the map band.
-    _circleBaseRadius = Math.Min(_laidOutWidth * 0.34, (bottom - top) * 0.44);
-    _circleMaxRadius = Math.Min(_laidOutWidth * 0.46, (bottom - top) * 0.50);
-
-    _drawable.Center = new PointF(centerX, centerY);
-    _drawable.VisibleHeight = (float)visibleHeight;
-    _drawable.Width = (float)_laidOutWidth;
-    _drawable.Height = (float)_laidOutHeight;
-    _drawable.IsSampleLocation = _isSampleLocation;
-    _drawable.RadiusKm = (float)_radiusKm;
-    UpdateCircleRadius();
-
-    _pinLayer.Children.Clear();
-    _pinViews.Clear();
-
-    if (_pins.Count > 0)
-    {
-      var projected = ProjectPins();
-
-      // Split the results into two balanced columns, west of the centre first, then order each column
-      // from north to south. Balancing keeps every pin legible even when all venues sit on the same side
-      // of the centre; the projection order still decides which pin ends up where.
-      var ordered = projected.OrderBy(pin => pin.East).ToList();
-      var westCount = (ordered.Count + 1) / 2;
-      var westColumn = ordered.Take(westCount).OrderBy(pin => pin.South).ToList();
-      var eastColumn = ordered.Skip(westCount).OrderBy(pin => pin.South).ToList();
-
-      PlaceColumn(westColumn, (float)(_laidOutWidth * 0.185), labelLeft: false, top, bottom);
-      PlaceColumn(eastColumn, (float)(_laidOutWidth * 0.815), labelLeft: true, top, bottom);
-    }
-
-    ApplySelection(previous: null, animate: false);
-
-    // The client-side radius filter survives a layout pass (rotate, sheet open/close).
-    foreach (var (eventId, view) in _pinViews)
-    {
-      var isVisible = _visibleIds.Contains(eventId);
-      view.Row.IsVisible = isVisible && view.Row.Opacity > 0;
-      view.Row.Opacity = isVisible ? 1 : 0;
-    }
-
-    if (!animate || previousPositions.Count == 0)
-    {
-      return;
-    }
-
-    foreach (var (eventId, view) in _pinViews)
-    {
-      if (!previousPositions.TryGetValue(eventId, out var previousY))
-      {
-        continue;
-      }
-
-      var delta = previousY - AbsoluteLayout.GetLayoutBounds(view.Row).Y;
-
-      if (Math.Abs(delta) < 1)
-      {
-        continue;
-      }
-
-      view.Row.TranslationY = delta;
-      CozyMotion.Fire(async () =>
-      {
-        view.Row.CancelAnimations();
-        await view.Row.TranslateToAsync(0, 0, CozyMotion.Base + 40, CozyMotion.Enter);
-      });
-    }
-  }
-
-  /// <summary>
-  /// Lays one column's pins from north to south between the floating controls and the sheet.
-  /// </summary>
-  private void PlaceColumn(
-    IReadOnlyList<ProjectedPin> pins,
-    float columnX,
-    bool labelLeft,
-    double top,
-    double bottom)
-  {
-    if (pins.Count == 0)
-    {
-      return;
-    }
-
-    for (var index = 0; index < pins.Count; index++)
-    {
-      var y = pins.Count <= 1
-        ? (top + bottom) / 2
-        : top + ((bottom - top) * index / (pins.Count - 1));
-
-      var x = columnX + ((index % 2 == 0) ? 4 : -4);
-
-      _pinLayer.Children.Add(BuildPinRow(pins[index].Pin, x, (float)y, labelLeft));
-    }
-  }
-
-  private List<ProjectedPin> ProjectPins()
-  {
-    // Longitude degrees shrink with latitude; 111.32 km per degree is exact enough for a 10 km radar.
-    var kmPerDegreeLongitude = 111.32 * Math.Cos(ToRadians(_centerLatitude));
-    var projected = new List<ProjectedPin>(_pins.Count);
-
-    foreach (var pin in _pins)
-    {
-      var east = (pin.Longitude - _centerLongitude) * kmPerDegreeLongitude;
-      var south = (_centerLatitude - pin.Latitude) * 111.32;
-      projected.Add(new ProjectedPin(pin, east, south));
-    }
-
-    return projected;
-  }
-
-  private View BuildPinRow(FallbackMapPin pin, float pinX, float pinY, bool labelLeft)
-  {
-    var frame = BuildPinFrame(pin);
-    var labels = BuildPinLabels(pin, labelLeft);
-
-    var row = new HorizontalStackLayout { Spacing = PinLabelGap };
-
-    if (labelLeft)
-    {
-      row.Children.Add(labels);
-      row.Children.Add(frame);
-    }
-    else
-    {
-      row.Children.Add(frame);
-      row.Children.Add(labels);
-    }
-
-    // The pin centre has to land on the projected point, whatever the label side is.
-    var rowWidth = PinLabelWidth + PinLabelGap + PinSize;
-    var rowX = labelLeft ? pinX - (float)(rowWidth - (PinSize / 2)) : pinX - (float)(PinSize / 2);
-    var rowY = pinY - (float)(PinSize / 2);
-
-    AbsoluteLayout.SetLayoutBounds(row, new Rect(rowX, rowY, AbsoluteLayout.AutoSize, AbsoluteLayout.AutoSize));
-
-    _pinViews[pin.EventId] = new PinView(row, frame, labels);
-    return row;
-  }
-
-  private Border BuildPinFrame(FallbackMapPin pin)
-  {
-    var photo = new Border
-    {
-      StrokeThickness = 0,
-      StrokeShape = new RoundRectangle { CornerRadius = 10 },
-      BackgroundColor = Color.FromArgb("#252529"),
-      Content = new Image { Aspect = Aspect.AspectFill },
-    };
-
-    if (Uri.TryCreate(pin.ImageUrl, UriKind.Absolute, out var imageUri))
-    {
-      ((Image)photo.Content).Source = ImageSource.FromUri(imageUri);
-    }
-
-    var frame = new Border
-    {
-      WidthRequest = PinSize,
-      HeightRequest = PinSize,
-      Padding = 1,
-      BackgroundColor = Colors.White,
-      Stroke = Colors.White,
-      StrokeThickness = 2,
-      StrokeShape = new RoundRectangle { CornerRadius = 13 },
-      Content = photo,
-      Shadow = new Shadow
-      {
-        Brush = new SolidColorBrush(Color.FromRgba(40, 49, 59, 28)),
-        Radius = 6,
-        Offset = new Point(0, 2),
-      },
-    };
-
-    var tap = new TapGestureRecognizer();
-    tap.Tapped += (_, _) => OnPinTapped(pin.EventId);
-    frame.GestureRecognizers.Add(tap);
-
-    return frame;
-  }
-
-  private View BuildPinLabels(FallbackMapPin pin, bool labelLeft)
-  {
-    var alignment = labelLeft ? TextAlignment.End : TextAlignment.Start;
-
-    var labels = new VerticalStackLayout
-    {
-      WidthRequest = PinLabelWidth,
-      Spacing = 0,
-      Margin = new Thickness(0, 4, 0, 0),
-      Opacity = 0,
-      TranslationY = 5,
-      InputTransparent = true,
-      Children =
-      {
-        new Label
-        {
-          Text = pin.ArtistName,
-          FontFamily = "GoogleSansBold",
-          FontSize = 10,
-          TextColor = Color.FromArgb("#161616"),
-          MaxLines = 1,
-          LineBreakMode = LineBreakMode.TailTruncation,
-          HorizontalTextAlignment = alignment,
-        },
-        new Label
-        {
-          Text = pin.VenueName,
-          FontFamily = "GoogleSans",
-          FontSize = 9,
-          TextColor = Color.FromArgb("#4A4C52"),
-          MaxLines = 1,
-          LineBreakMode = LineBreakMode.TailTruncation,
-          HorizontalTextAlignment = alignment,
-        },
-        new Label
-        {
-          Text = pin.MetaText,
-          FontFamily = "GoogleSans",
-          FontSize = 8.5,
-          TextColor = Color.FromArgb("#72767C"),
-          MaxLines = 1,
-          LineBreakMode = LineBreakMode.TailTruncation,
-          HorizontalTextAlignment = alignment,
-        },
-      },
-    };
-
-    var tap = new TapGestureRecognizer();
-    tap.Tapped += (_, _) => OnPinTapped(pin.EventId);
-    labels.GestureRecognizers.Add(tap);
-
-    return labels;
-  }
-
-  private void ApplySelection(Guid? previous, bool animate)
-  {
-    foreach (var (eventId, view) in _pinViews)
-    {
-      var isSelected = eventId == _selectedEventId;
-
-      if (!animate)
-      {
-        ApplyPinState(view, isSelected);
-        continue;
-      }
-
-      if (eventId == _selectedEventId || eventId == previous)
-      {
-        AnimatePin(view, isSelected);
+        PinTapped?.Invoke(this, group.Pins[0].VenueId);
       }
       else
       {
-        ApplyPinState(view, isSelected);
+        GroupTapped?.Invoke(this, group.Pins);
       }
+    };
+    var mapTap = new TapGestureRecognizer();
+    mapTap.Tapped += (_, _) =>
+    {
+      if (Environment.TickCount64 - _lastPinTapTicks > 300)
+      {
+        MapTapped?.Invoke(this, EventArgs.Empty);
+      }
+    };
+    root.GestureRecognizers.Add(mapTap);
+    Content = root;
+    SizeChanged += (_, _) => LayoutPins();
+  }
+
+  public event EventHandler<Guid>? PinTapped;
+  public event EventHandler<IReadOnlyList<MapPin>>? GroupTapped;
+  public event EventHandler? MapTapped;
+  internal PointF PanOffset => _drawable.PanOffset;
+
+  public void SetAnimationActive(bool active) => _pinLayer.SetActive(active);
+
+  public void SetCenter(double latitude, double longitude)
+  {
+    _center = new GeoPoint(latitude, longitude);
+    SetPanOffset(0, 0);
+    LayoutPins();
+  }
+
+  private void OnPanUpdated(object? sender, PanUpdatedEventArgs e)
+  {
+    if (_focusedPin is not null)
+    {
+      return;
+    }
+    if (e.StatusType == GestureStatus.Started)
+    {
+      _panOrigin = new Point(_pinLayer.TranslationX, _pinLayer.TranslationY);
+    }
+    else if (e.StatusType == GestureStatus.Running)
+    {
+      SetPanOffset(_panOrigin.X + e.TotalX, _panOrigin.Y + e.TotalY);
     }
   }
 
-  private static void ApplyPinState(PinView view, bool isSelected)
+  internal void SetPanOffset(double x, double y)
   {
-    view.Frame.CancelAnimations();
-    view.Labels.CancelAnimations();
-    view.Frame.Scale = isSelected ? 1.08 : 1;
-    view.Labels.Opacity = isSelected ? 1 : 0;
-    view.Labels.TranslationY = isSelected ? 0 : 5;
-    view.Labels.InputTransparent = !isSelected;
+    _pinLayer.TranslationX = _focusedPin is null ? x : 0;
+    _pinLayer.TranslationY = _focusedPin is null ? y : 0;
+    _drawable.PanOffset = new PointF((float)x, (float)y);
+    _canvas.Invalidate();
   }
 
-  private void AnimatePin(PinView view, bool isSelected)
+  public void SetRadius(double radiusKm)
   {
-    CozyMotion.Fire(async () =>
+    if (_radiusKm != radiusKm)
     {
-      view.Frame.CancelAnimations();
-      view.Labels.CancelAnimations();
-
-      if (isSelected)
-      {
-        view.Labels.InputTransparent = false;
-        view.Labels.Opacity = 0;
-        view.Labels.TranslationY = 5;
-        await Task.WhenAll(
-          view.Frame.ScaleToAsync(1.08, 220, CozyMotion.Enter),
-          view.Labels.FadeToAsync(1, 200, CozyMotion.Enter),
-          view.Labels.TranslateToAsync(0, 0, 220, CozyMotion.Enter));
-        return;
-      }
-
-      await Task.WhenAll(
-        view.Frame.ScaleToAsync(1, 200, CozyMotion.Exit),
-        view.Labels.FadeToAsync(0, 160, CozyMotion.Exit),
-        view.Labels.TranslateToAsync(0, 5, 160, CozyMotion.Exit));
-      view.Labels.InputTransparent = true;
-    });
+      _radiusKm = radiusKm;
+      SetPanOffset(0, 0);
+      LayoutPins();
+    }
   }
 
-  /// <summary>Projects the displayed radius onto the ring and repaints just the map canvas.</summary>
-  private void UpdateCircleRadius()
+  public void SetSampleLocation(bool isSampleLocation)
   {
-    if (_circleBaseRadius <= 0)
+    _drawable.IsSampleLocation = isSampleLocation;
+    _canvas.Invalidate();
+  }
+
+  public void SetPins(IReadOnlyList<MapPin> pins, HashSet<Guid> visibleIds)
+  {
+    _pins = pins;
+    _visibleIds = visibleIds;
+    LayoutPins();
+  }
+
+  public void SetPinVisibility(HashSet<Guid> visibleIds)
+  {
+    if (!_visibleIds.SetEquals(visibleIds))
+    {
+      _visibleIds = visibleIds;
+      LayoutPins();
+    }
+  }
+
+  public void SetSelected(MapPin? pin)
+  {
+    if (_focusedPin != pin)
+    {
+      _focusedPin = pin;
+      SetPanOffset(_drawable.PanOffset.X, _drawable.PanOffset.Y);
+      LayoutPins();
+    }
+  }
+
+  private void LayoutPins()
+  {
+    if (Width <= 0 || Height <= 0)
     {
       return;
     }
 
-    var scale = Math.Clamp(_displayedRadiusKm / RadarDefaults.DefaultRadiusKm, 0.45, 1.6);
-    _drawable.CircleRadius = (float)Math.Min(_circleBaseRadius * scale, _circleMaxRadius);
+    var center = new PointF((float)(Width / 2), (float)(Height / 2));
+    var radius = RadarProjection.DisplayRadius(Width, Height);
+
+    _drawable.Center = center;
+    _drawable.Width = (float)Width;
+    _drawable.Height = (float)Height;
+    _drawable.CircleRadius = (float)radius;
+    _drawable.StreetZoom = (float)(RadarDefaults.DefaultRadiusKm / _radiusKm);
+    _pinLayer.ClearMarkers();
+
+    if (_focusedPin is { } focused)
+    {
+      var projected = RadarProjection.Place([focused], _center, RadarDefaults.MaxRadiusKm,
+        radius * RadarDefaults.MaxRadiusKm / RadarDefaults.DefaultRadiusKm, 0).FirstOrDefault();
+      _drawable.StreetFocus = new PointF(center.X + (float)(projected?.X ?? 0), center.Y + (float)(projected?.Y ?? 0));
+      center.Y = (float)(Height * RadarProjection.DetailCenterHeightFraction);
+      _drawable.Center = center;
+      _pinLayer.ShowFocusedVenue(focused, center.X, center.Y);
+      _canvas.Invalidate();
+      return;
+    }
+
+    _drawable.StreetFocus = null;
+    var groups = RadarProjection.Place(_pins.Where(pin => _visibleIds.Contains(pin.VenueId)),
+      _center, _radiusKm, radius, _radiusKm > 5 ? RadarMarkerLayer.GroupSpacing : 0);
+    foreach (var group in groups)
+    {
+      // Each dot is the venue location. Its touch badge needs room above the user even at the smallest radius.
+      var badgeX = group.X;
+      var badgeOffset = RadarMarkerLayer.Size(group) / 2 + 8;
+      var badgeY = group.Y - badgeOffset;
+      var length = Math.Sqrt(badgeX * badgeX + badgeY * badgeY);
+      var limit = Math.Max(badgeOffset, radius - RadarMarkerLayer.Size(group) / 2 - 2);
+      if (length > limit)
+      {
+        badgeX *= limit / length;
+        badgeY *= limit / length;
+      }
+
+      var badge = new PointF(center.X + (float)badgeX, center.Y + (float)badgeY);
+      _pinLayer.AddMarker(group, badge.X, badge.Y, null);
+    }
+
+    _pinLayer.ShowUserLocation(center.X, center.Y);
     _canvas.Invalidate();
   }
-
-  private static double ToRadians(double degrees) => degrees * Math.PI / 180;
-
-  private sealed record ProjectedPin(FallbackMapPin Pin, double East, double South);
-
-  private sealed record PinView(View Row, Border Frame, VisualElement Labels);
 }
 
-/// <summary>Paints the stylized paper map, the dashed radius circle and the user dot.</summary>
+/// <summary>Paints the stylized paper map, the radius circle and venue anchors.</summary>
 internal sealed class RadarFallbackMapDrawable : IDrawable
 {
   public PointF Center { get; set; }
+  public PointF PanOffset { get; set; }
+  public PointF? StreetFocus { get; set; }
+  public float StreetZoom { get; set; } = 1;
 
   public float CircleRadius { get; set; }
-
-  public float VisibleHeight { get; set; }
 
   public float Width { get; set; }
 
   public float Height { get; set; }
 
-  public float RadiusKm { get; set; } = 5;
 
   public bool IsSampleLocation { get; set; } = true;
 
@@ -726,29 +209,70 @@ internal sealed class RadarFallbackMapDrawable : IDrawable
     }
 
     DrawBase(canvas);
-    DrawBlocks(canvas);
-    DrawStreets(canvas);
+    canvas.SaveState();
+    const float detailZoom = 3f;
+    var zoom = StreetFocus.HasValue ? Math.Max(detailZoom, StreetZoom * detailZoom) : StreetZoom;
+    var focus = StreetFocus ?? Center;
+    var pan = StreetFocus.HasValue ? PointF.Zero : PanOffset;
+    var offset = new PointF(Center.X + pan.X - focus.X * zoom, Center.Y + pan.Y - focus.Y * zoom);
+    canvas.Translate(offset.X, offset.Y);
+    canvas.Scale(zoom, zoom);
+    DrawStreetTiles(canvas, offset, zoom);
 
-    if (IsSampleLocation)
+    if (IsSampleLocation && !StreetFocus.HasValue)
     {
       DrawAreaLabel(canvas, "THONG LOR", 0.06f, 0.10f, HorizontalAlignment.Left);
       DrawAreaLabel(canvas, "EKKAMAI", 0.94f, 0.72f, HorizontalAlignment.Right);
     }
 
+    canvas.RestoreState();
+    if (StreetFocus.HasValue)
+    {
+      DrawCaption(canvas);
+      return;
+    }
+
+    canvas.SaveState();
+    canvas.Translate(pan.X, pan.Y);
     DrawRadius(canvas);
-    DrawUserDot(canvas);
+    canvas.RestoreState();
     DrawCaption(canvas);
+  }
+
+  private void DrawStreetTiles(ICanvas canvas, PointF offset, float zoom)
+  {
+    var left = (int)Math.Floor(-offset.X / (Width * zoom));
+    var top = (int)Math.Floor(-offset.Y / (Height * zoom));
+    var right = (int)Math.Ceiling((Width - offset.X) / (Width * zoom));
+    var bottom = (int)Math.Ceiling((Height - offset.Y) / (Height * zoom));
+    for (var row = top; row < bottom; row++)
+    {
+      for (var column = left; column < right; column++)
+      {
+        canvas.SaveState();
+        canvas.Translate(column * Width, row * Height);
+        canvas.ClipRectangle(0, 0, Width, Height);
+        // Mirror adjacent tiles so streets meet at their shared edges.
+        var mirrorX = (column & 1) != 0;
+        var mirrorY = (row & 1) != 0;
+        canvas.Translate(mirrorX ? Width : 0, mirrorY ? Height : 0);
+        canvas.Scale(mirrorX ? -1 : 1, mirrorY ? -1 : 1);
+        DrawBlocks(canvas);
+        DrawStreets(canvas);
+        canvas.RestoreState();
+      }
+    }
   }
 
   private void DrawBase(ICanvas canvas)
   {
-    canvas.FillColor = Color.FromArgb("#F4F3F1");
+    canvas.FillColor = Color.FromArgb("#101010");
     canvas.FillRectangle(0, 0, Width, Height);
   }
 
   private void DrawBlocks(ICanvas canvas)
   {
-    canvas.FillColor = Color.FromArgb("#E4E7DF");
+    canvas.FillColor = Color.FromArgb("#1b1b1b");
     canvas.FillRoundedRectangle(Width * 0.03f, Height * 0.04f, Width * 0.20f, Height * 0.13f, 7);
     canvas.FillRoundedRectangle(Width * 0.70f, Height * 0.30f, Width * 0.27f, Height * 0.20f, 12);
     canvas.FillRoundedRectangle(Width * 0.24f, Height * 0.52f, Width * 0.17f, Height * 0.09f, 8);
@@ -758,7 +282,7 @@ internal sealed class RadarFallbackMapDrawable : IDrawable
   {
     canvas.StrokeLineCap = LineCap.Butt;
 
-    canvas.StrokeColor = Colors.White;
+    canvas.StrokeColor = Color.FromArgb("#252525");
     canvas.StrokeSize = 13;
     canvas.DrawLine(-Width * 0.05f, Height * 0.20f, Width * 1.05f, Height * 0.30f);
     canvas.DrawLine(-Width * 0.05f, Height * 0.52f, Width * 1.05f, Height * 0.64f);
@@ -770,13 +294,13 @@ internal sealed class RadarFallbackMapDrawable : IDrawable
     canvas.DrawLine(Width * 0.40f, -Height * 0.05f, Width * 0.58f, Height * 1.05f);
 
     // The pale diagonal expressway of the mock.
-    canvas.StrokeColor = Color.FromArgb("#D2CEC6");
+    canvas.StrokeColor = Color.FromArgb("#383838");
     canvas.StrokeSize = 4;
     canvas.StrokeDashPattern = [5, 4];
     canvas.DrawLine(-Width * 0.05f, Height * 0.78f, Width * 1.05f, Height * 0.04f);
     canvas.StrokeDashPattern = Array.Empty<float>();
 
-    canvas.StrokeColor = Color.FromArgb("#CBD4DB");
+    canvas.StrokeColor = Color.FromArgb("#303030");
     canvas.StrokeSize = 16;
     canvas.DrawLine(-Width * 0.07f, Height * 0.82f, Width * 1.05f, Height * 0.07f);
   }
@@ -785,33 +309,21 @@ internal sealed class RadarFallbackMapDrawable : IDrawable
   {
     canvas.FontColor = Color.FromArgb("#9B9B98");
     canvas.FontSize = 10;
-    canvas.DrawString(text, Width * relativeX, VisibleHeight * relativeY, alignment);
+    canvas.DrawString(text, Width * relativeX, Height * relativeY, alignment);
   }
 
   private void DrawRadius(ICanvas canvas)
   {
     var radius = CircleRadius;
 
-    canvas.FillColor = Colors.White.WithAlpha(0.12f);
+    canvas.FillColor = Colors.Transparent;
     canvas.FillCircle(Center.X, Center.Y, radius);
 
-    canvas.StrokeColor = Color.FromArgb("#90969A").WithAlpha(0.75f);
+    canvas.StrokeColor = Color.FromArgb("#ff3834").WithAlpha(0.75f);
     canvas.StrokeSize = 1.4f;
     canvas.StrokeDashPattern = [6, 4];
     canvas.DrawCircle(Center.X, Center.Y, radius);
     canvas.StrokeDashPattern = Array.Empty<float>();
-  }
-
-  private void DrawUserDot(ICanvas canvas)
-  {
-    canvas.FillColor = Color.FromArgb("#171717").WithAlpha(0.06f);
-    canvas.FillCircle(Center.X, Center.Y, 13);
-
-    canvas.FillColor = Colors.White;
-    canvas.FillCircle(Center.X, Center.Y, 10);
-
-    canvas.FillColor = Color.FromArgb("#151515");
-    canvas.FillCircle(Center.X, Center.Y, 6);
   }
 
   private void DrawCaption(ICanvas canvas)
@@ -819,6 +331,6 @@ internal sealed class RadarFallbackMapDrawable : IDrawable
     var caption = IsSampleLocation ? "แผนที่จำลอง · ตำแหน่งตัวอย่าง" : "แผนที่จำลอง";
     canvas.FontColor = Color.FromArgb("#88888D");
     canvas.FontSize = 10.5f;
-    canvas.DrawString(caption, 16, VisibleHeight - 18, HorizontalAlignment.Left);
+    canvas.DrawString(caption, 16, Height - 18, HorizontalAlignment.Left);
   }
 }

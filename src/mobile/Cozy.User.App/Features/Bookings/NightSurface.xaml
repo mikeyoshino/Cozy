@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+ xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" x:Class="Cozy.User.App.Features.Bookings.NightSurface"
+ BackgroundColor="#111112">
+ <Grid x:Name="Host">
+  <Grid x:Name="Sheet" RowDefinitions="Auto,*,Auto">
+   <Grid x:Name="Header" ColumnDefinitions="42,*,42" Padding="14,5" BackgroundColor="#171619">
+    <Button x:Name="Back" Text="&#xE5C4;" FontFamily="MaterialIcons" FontSize="20" Padding="0" BackgroundColor="Transparent" TextColor="White" />
+    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+     <Label x:Name="TitleLabel" HorizontalTextAlignment="Center" FontAttributes="Bold" FontSize="16" TextColor="White"/>
+     <Label x:Name="Subtitle" HorizontalTextAlignment="Center" FontSize="11" TextColor="#af9fac"/>
+    </VerticalStackLayout>
+   </Grid>
+   <ScrollView x:Name="Scroll" Grid.Row="1"><VerticalStackLayout x:Name="Rows" Padding="18,12" Spacing="12"/></ScrollView>
+   <Grid Grid.Row="2" x:Name="Footer" Padding="18,9" ColumnDefinitions="*,Auto" BackgroundColor="#1c181e">
+    <Label x:Name="FootText" TextColor="#f4eeee" VerticalTextAlignment="Center"/>
+    <Button x:Name="Primary" Grid.Column="1" CornerRadius="22" BackgroundColor="#fc4553" TextColor="White" FontAttributes="Bold" Padding="18,8"/>
+   </Grid>
+  </Grid>
+ </Grid>
+</ContentView>

@@ -1,3 +1,6 @@
+> The customer Feed, Radar, booking screens and startup animation now use native MAUI. The Android emulator run covers the flows listed in the [device verification record](features/mobile-native-migration/DEVICE-VERIFICATION.md). iOS and real Stripe settlement still require verification. See the [native architecture](features/mobile-native-migration/ARCHITECTURE.md).
+
+
 # Cozy — Architecture Overview (Draft v0.1)
 
 > **⚠️ โครงสร้างเปลี่ยนแล้ว (v0.4):** 5 projects — `Cozy.Contracts` · `Cozy.Api` · `Cozy.Application` · `Cozy.Domain` · `Cozy.Infrastructure` — `Cozy.Api` (Controllers) · `Cozy.Application`

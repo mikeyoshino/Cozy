@@ -1,0 +1,6 @@
+@typeparam TValue where TValue : struct
+@inherits CozyFieldControl
+<CozyField Id="@Id" Label="@Label" Error="@validationError">
+    <input id="@Id" type="@Type" value="@Formatted" @attributes="Attributes" @onchange="ChangeAsync"
+           aria-invalid="@(validationError is not null)" />
+</CozyField>

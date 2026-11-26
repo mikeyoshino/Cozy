@@ -1,6 +1,6 @@
 namespace Cozy.Contracts.Common;
 
-/// <summary>Declares the HTTP status and the default (Thai) message of a business error code.</summary>
+/// <summary>Declares the HTTP status and the default English message of a business error code.</summary>
 [AttributeUsage(AttributeTargets.Field)]
 public sealed class ApiErrorAttribute(int status, string message) : Attribute
 {

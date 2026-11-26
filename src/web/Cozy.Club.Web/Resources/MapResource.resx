@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Label" xml:space="preserve"><value>Venue address</value></data>
+  <data name="Pick" xml:space="preserve"><value>Choose venue location</value></data>
+  <data name="PickHint" xml:space="preserve"><value>Search for an address or place a pin</value></data>
+  <data name="Title" xml:space="preserve"><value>Choose venue location</value></data>
+  <data name="Close" xml:space="preserve"><value>Close location picker</value></data>
+  <data name="Loading" xml:space="preserve"><value>Loading Google Maps…</value></data>
+  <data name="NoKey" xml:space="preserve"><value>Google Maps hasn’t been configured. Enter the venue’s address and coordinates below.</value></data>
+  <data name="AccessDenied" xml:space="preserve"><value>Google Maps denied access. Enter the venue’s address and coordinates below.</value></data>
+  <data name="LoadFailed" xml:space="preserve"><value>Google Maps couldn’t load. Try again or enter the venue’s address and coordinates below.</value></data>
+  <data name="Ready" xml:space="preserve"><value>Search for a venue or address, or click the map to place a pin.</value></data>
+  <data name="Searching" xml:space="preserve"><value>Looking up the address…</value></data>
+  <data name="Selected" xml:space="preserve"><value>Check the address below. Drag the pin to adjust the location.</value></data>
+  <data name="MissingAddress" xml:space="preserve"><value>No address was available for this pin. Enter the address below.</value></data>
+  <data name="SearchFailed" xml:space="preserve"><value>Couldn’t find that location. Search again or click the map to place a pin.</value></data>
+  <data name="Search" xml:space="preserve"><value>Search for a venue or address</value></data>
+  <data name="Marker" xml:space="preserve"><value>Venue location. Drag to adjust.</value></data>
+  <data name="Map" xml:space="preserve"><value>Map of the venue location</value></data>
+  <data name="Retry" xml:space="preserve"><value>Retry Google Maps</value></data>
+  <data name="Address" xml:space="preserve"><value>Street address</value></data>
+  <data name="Latitude" xml:space="preserve"><value>Latitude</value></data>
+  <data name="Longitude" xml:space="preserve"><value>Longitude</value></data>
+  <data name="Coordinates" xml:space="preserve"><value>Coordinates {0:F6}, {1:F6}</value></data>
+  <data name="AddressError" xml:space="preserve"><value>Enter an address of up to 500 characters.</value></data>
+  <data name="LatitudeError" xml:space="preserve"><value>Enter a latitude between −90 and 90.</value></data>
+  <data name="LongitudeError" xml:space="preserve"><value>Enter a longitude between −180 and 180.</value></data>
+  <data name="ChoosePin" xml:space="preserve"><value>Search for an address or select a point on the map.</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Save" xml:space="preserve"><value>Use this location</value></data>
+</root>

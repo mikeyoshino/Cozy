@@ -1,0 +1,38 @@
+@inherits StudioPanel
+@using Cozy.Contracts.Features.Bookings
+@inject IStringLocalizer<SharedResource> L
+
+<StudioFeedback Busy="Busy" Error="@Error" Notice="@Notice" Reload="ReloadAsync" />
+@if (Loaded)
+{
+  <fieldset class="studio-fields" disabled="@Busy">
+    <CozyDropdown Label="@L["BkState"]" Options="Filters" Value="@Filter" ValueChanged="ChangeFilter" />
+    <CozyTable TItem="PaymentCase" Label="@L["BkCases"]" Items="Page.Items" PageSize="40">
+      <Header><th>@L["BkReference"]</th><th>@L["BkExpected"]</th><th>@L["BkReceived"]</th><th>@L["BkReason"]</th></Header>
+      <Row Context="item">
+        <td><CozyButton @onclick="() => Open(item.Id)">@item.BookingId</CozyButton></td>
+        <td>@item.Expected.ToString("N2") THB</td><td>@item.Received.ToString("N2") @item.Currency</td><td>@L["Bk" + item.Reason]</td>
+      </Row>
+      <Pagination>
+        <CozyCursorPagination HasPrevious="@(History.Count > 0)" HasNext="@(Page.NextCursor != null)" Previous="Previous" Next="Next" />
+      </Pagination>
+    </CozyTable>
+    @if (Selected is { } item)
+    {
+      <form class="card" @onsubmit="Resolve" @onsubmit:preventDefault>
+        <h2>@item.BookingId</h2>
+        @if (item.Disposition == null)
+        {
+          <CozyDropdown Label="@L["BkDisposition"]" Options="Dispositions" @bind-Value="Disposition" />
+          <CozyTextInput Label="@L["BkEvidence"]" @bind-Value="Evidence" maxlength="160" required />
+          <CozyTextInput Label="@L["BkNote"]" @bind-Value="Note" maxlength="500" />
+          <CozyButton type="submit" Class="primary">@L["BkResolve"]</CozyButton>
+        }
+        else
+        {
+          <p>@L["Bk" + item.Disposition] · @item.EvidenceRef · @item.Note</p>
+        }
+      </form>
+    }
+  </fieldset>
+}

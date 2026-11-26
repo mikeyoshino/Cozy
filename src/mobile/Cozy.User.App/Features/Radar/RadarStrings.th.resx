@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+ <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+ <resheader name="version"><value>2.0</value></resheader>
+ <data name="Filters" xml:space="preserve"><value>ตัวกรองร้าน</value></data>
+ <data name="Radius" xml:space="preserve"><value>รัศมีค้นหา</value></data>
+ <data name="Distance" xml:space="preserve"><value>{0:0.0} กม.</value></data>
+ <data name="Genres" xml:space="preserve"><value>แนวเพลง</value></data>
+ <data name="All" xml:space="preserve"><value>ทั้งหมด</value></data>
+ <data name="Nearby" xml:space="preserve"><value>ร้านใกล้คุณ</value></data>
+ <data name="VenueCount" xml:space="preserve"><value>● {0} ร้านในรัศมีนี้</value></data>
+</root>

@@ -1,0 +1,10 @@
+@page "/studio/artists"
+@attribute [Authorize]
+@rendermode InteractiveServer
+@inject IStringLocalizer<SharedResource> L
+
+<PageTitle>@L["Artists"] — Cozy Club</PageTitle>
+<CozyPageHeader Title="@L["Artists"]" />
+<StudioVenueContext Context="venue">
+    <ArtistCatalog @key="venue.Id" Venue="venue" />
+</StudioVenueContext>

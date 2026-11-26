@@ -1,0 +1,11 @@
+@page "/studio/payment-exceptions"
+@rendermode InteractiveServer
+@attribute [Authorize]
+@using Cozy.Club.Web.Components.Pages.Bookings
+@inject IStringLocalizer<SharedResource> L
+
+<PageTitle>@L["BkCases"]</PageTitle>
+<CozyPageHeader Title="@L["BkCases"]" />
+<StudioVenueContext Required="ClubPermission.PaymentsReconcile" Context="venue">
+  <PaymentCasesPanel Venue="@venue" @key="venue.Id" />
+</StudioVenueContext>

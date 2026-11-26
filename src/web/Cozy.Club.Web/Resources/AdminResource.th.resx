@@ -1,0 +1,273 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+  <data name="Text001" xml:space="preserve">
+    <value>เข้าสู่ระบบผู้ดูแลแพลตฟอร์ม ·</value>
+  </data>
+  <data name="Text002" xml:space="preserve">
+    <value>ผู้ดูแลแพลตฟอร์ม</value>
+  </data>
+  <data name="Text003" xml:space="preserve">
+    <value>เข้าสู่ระบบเพื่อดูแลโพสต์ รายงาน และสื่อของชุมชน</value>
+  </data>
+  <data name="Text004" xml:space="preserve">
+    <value>เข้าสู่ระบบไม่สำเร็จ กรุณาตรวจสอบข้อมูลและลองอีกครั้ง</value>
+  </data>
+  <data name="Text005" xml:space="preserve">
+    <value>หมายเลขโทรศัพท์</value>
+  </data>
+  <data name="Text006" xml:space="preserve">
+    <value>รหัสผ่าน</value>
+  </data>
+  <data name="Text007" xml:space="preserve">
+    <value>เข้าสู่ระบบ</value>
+  </data>
+  <data name="Text008" xml:space="preserve">
+    <value>กลับหน้าหลัก</value>
+  </data>
+  <data name="Text009" xml:space="preserve">
+    <value>การดูแลชุมชน</value>
+  </data>
+  <data name="Text010" xml:space="preserve">
+    <value>ข้อความในโพสต์</value>
+  </data>
+  <data name="Text011" xml:space="preserve">
+    <value>โพสต์</value>
+  </data>
+  <data name="Text012" xml:space="preserve">
+    <value>ไม่พบโพสต์</value>
+  </data>
+  <data name="Text013" xml:space="preserve">
+    <value>รายงาน</value>
+  </data>
+  <data name="Text014" xml:space="preserve">
+    <value>ไม่พบรายงาน</value>
+  </data>
+  <data name="Text015" xml:space="preserve">
+    <value>งานสื่อ</value>
+  </data>
+  <data name="Text016" xml:space="preserve">
+    <value>ไม่พบงานสื่อ</value>
+  </data>
+  <data name="Text017" xml:space="preserve">
+    <value>รายละเอียดการตรวจสอบ</value>
+  </data>
+  <data name="Text018" xml:space="preserve">
+    <value>ภาพประกอบโพสต์</value>
+  </data>
+  <data name="Text019" xml:space="preserve">
+    <value>ระบุเหตุผลเพื่อบันทึกประวัติ</value>
+  </data>
+  <data name="Text020" xml:space="preserve">
+    <value>สำหรับผู้ดูแลแพลตฟอร์ม</value>
+  </data>
+  <data name="Text021" xml:space="preserve">
+    <value>ทั้งหมด</value>
+  </data>
+  <data name="Text022" xml:space="preserve">
+    <value>ค้นหา</value>
+  </data>
+  <data name="Text023" xml:space="preserve">
+    <value>ยังไม่มอบหมาย</value>
+  </data>
+  <data name="Text024" xml:space="preserve">
+    <value>รายละเอียดการตรวจสอบ</value>
+  </data>
+  <data name="Text025" xml:space="preserve">
+    <value>คืนค่าโพสต์</value>
+  </data>
+  <data name="Text026" xml:space="preserve">
+    <value>นำโพสต์ออก</value>
+  </data>
+  <data name="Text027" xml:space="preserve">
+    <value>ยกเลิกรายงาน</value>
+  </data>
+  <data name="Text028" xml:space="preserve">
+    <value>ดูแลชุมชน ·</value>
+  </data>
+  <data name="Text029" xml:space="preserve">
+    <value>เข้าสู่ระบบผู้ดูแล</value>
+  </data>
+  <data name="Text030" xml:space="preserve">
+    <value>ดูแลชุมชน</value>
+  </data>
+  <data name="Text031" xml:space="preserve">
+    <value>ตรวจสอบโพสต์ รายงาน และการประมวลผลสื่อ</value>
+  </data>
+  <data name="Text032" xml:space="preserve">
+    <value>ออกจากระบบ</value>
+  </data>
+  <data name="Text033" xml:space="preserve">
+    <value>สถานะ</value>
+  </data>
+  <data name="Text034" xml:space="preserve">
+    <value>ค้นหา / โหลดใหม่</value>
+  </data>
+  <data name="Text035" xml:space="preserve">
+    <value>กำลังโหลด…</value>
+  </data>
+  <data name="Text036" xml:space="preserve">
+    <value>ผู้โพสต์ / เนื้อหา</value>
+  </data>
+  <data name="Text037" xml:space="preserve">
+    <value>เผยแพร่</value>
+  </data>
+  <data name="Text038" xml:space="preserve">
+    <value>การจัดการ</value>
+  </data>
+  <data name="Text039" xml:space="preserve">
+    <value>ตรวจสอบ</value>
+  </data>
+  <data name="Text040" xml:space="preserve">
+    <value>เหตุผล</value>
+  </data>
+  <data name="Text041" xml:space="preserve">
+    <value>สถานะ / ผู้รับผิดชอบ</value>
+  </data>
+  <data name="Text042" xml:space="preserve">
+    <value>วันที่รายงาน</value>
+  </data>
+  <data name="Text043" xml:space="preserve">
+    <value>รหัสสื่อ / เจ้าของ</value>
+  </data>
+  <data name="Text044" xml:space="preserve">
+    <value>จำนวนครั้ง / ข้อผิดพลาด</value>
+  </data>
+  <data name="Text045" xml:space="preserve">
+    <value>ลองใหม่</value>
+  </data>
+  <data name="Text046" xml:space="preserve">
+    <value>ปิด</value>
+  </data>
+  <data name="Text047" xml:space="preserve">
+    <value>สถานที่:</value>
+  </data>
+  <data name="Text048" xml:space="preserve">
+    <value>ผู้รายงาน:</value>
+  </data>
+  <data name="Text049" xml:space="preserve">
+    <value>ผู้รับผิดชอบ:</value>
+  </data>
+  <data name="Text050" xml:space="preserve">
+    <value>ผลพิจารณา:</value>
+  </data>
+  <data name="Text051" xml:space="preserve">
+    <value>สื่อ</value>
+  </data>
+  <data name="Text052" xml:space="preserve">
+    <value>เหตุผลการดำเนินการ</value>
+  </data>
+  <data name="Text053" xml:space="preserve">
+    <value>รับเรื่องนี้</value>
+  </data>
+  <data name="Text054" xml:space="preserve">
+    <value>ผลพิจารณา</value>
+  </data>
+  <data name="Text055" xml:space="preserve">
+    <value>ยืนยันผลพิจารณา</value>
+  </data>
+  <data name="Text056" xml:space="preserve">
+    <value>ยืนยันลองประมวลผลใหม่</value>
+  </data>
+  <data name="Text057" xml:space="preserve">
+    <value>ประวัติการดำเนินการ</value>
+  </data>
+  <data name="Text058" xml:space="preserve">
+    <value>ยังไม่มีประวัติการดำเนินการ</value>
+  </data>
+  <data name="Text059" xml:space="preserve">
+    <value>ผู้ดำเนินการ:</value>
+  </data>
+  <data name="Text060" xml:space="preserve">
+    <value>ไม่สามารถเชื่อมต่อบริการได้ กรุณาลองอีกครั้ง</value>
+  </data>
+  <data name="Text061" xml:space="preserve">
+    <value>บันทึกการดำเนินการแล้ว</value>
+  </data>
+  <data name="Text062" xml:space="preserve">
+    <value>ส่งคำขอประมวลผลใหม่แล้ว</value>
+  </data>
+  <data name="Text063" xml:space="preserve">
+    <value>บันทึกข้อมูลแล้ว</value>
+  </data>
+  <data name="Text064" xml:space="preserve">
+    <value>บริการประมวลผลไม่พร้อมใช้งาน</value>
+  </data>
+  <data name="Text065" xml:space="preserve">
+    <value>ไฟล์ภาพไม่ถูกต้อง</value>
+  </data>
+  <data name="Text066" xml:space="preserve">
+    <value>อัปโหลดแล้ว</value>
+  </data>
+  <data name="Text067" xml:space="preserve">
+    <value>หมดอายุ</value>
+  </data>
+  <data name="Text068" xml:space="preserve">
+    <value>จัดการรายงาน</value>
+  </data>
+  <data name="Text069" xml:space="preserve">
+    <value>จัดการโพสต์</value>
+  </data>
+  <data name="Text070" xml:space="preserve">
+    <value>ยกเลิกรายงาน</value>
+  </data>
+  <data name="Text071" xml:space="preserve">
+    <value>เผยแพร่แล้ว</value>
+  </data>
+  <data name="Text072" xml:space="preserve">
+    <value>รอสื่อ</value>
+  </data>
+  <data name="Text073" xml:space="preserve">
+    <value>ไม่สำเร็จ</value>
+  </data>
+  <data name="Text074" xml:space="preserve">
+    <value>นำออกแล้ว</value>
+  </data>
+  <data name="Text075" xml:space="preserve">
+    <value>ลบแล้ว</value>
+  </data>
+  <data name="Text076" xml:space="preserve">
+    <value>ใหม่</value>
+  </data>
+  <data name="Text077" xml:space="preserve">
+    <value>กำลังตรวจสอบ</value>
+  </data>
+  <data name="Text078" xml:space="preserve">
+    <value>เสร็จสิ้น</value>
+  </data>
+  <data name="Text079" xml:space="preserve">
+    <value>รอดำเนินการ</value>
+  </data>
+  <data name="Text080" xml:space="preserve">
+    <value>กำลังประมวลผล</value>
+  </data>
+  <data name="Text081" xml:space="preserve">
+    <value>พร้อมใช้งาน</value>
+  </data>
+  <data name="Text082" xml:space="preserve">
+    <value>การคุกคาม</value>
+  </data>
+  <data name="Text083" xml:space="preserve">
+    <value>ความเกลียดชัง</value>
+  </data>
+  <data name="Text084" xml:space="preserve">
+    <value>สแปม</value>
+  </data>
+  <data name="Text085" xml:space="preserve">
+    <value>ละเมิดความเป็นส่วนตัว</value>
+  </data>
+  <data name="Text086" xml:space="preserve">
+    <value>อื่น ๆ</value>
+  </data>
+  <data name="Text087" xml:space="preserve">
+    <value>เซสชันหมดอายุ กรุณาเข้าสู่ระบบอีกครั้ง</value>
+  </data>
+  <data name="Text088" xml:space="preserve">
+    <value>ข้อมูลเปลี่ยนแปลงแล้ว กรุณาโหลดใหม่ก่อนดำเนินการ</value>
+  </data>
+  <data name="Text089" xml:space="preserve">
+    <value>ไม่สามารถดำเนินการได้ กรุณาตรวจสอบสิทธิ์และลองอีกครั้ง</value>
+  </data>
+  <data name="Text090" xml:space="preserve">
+    <value>ไม่พบข้อมูล</value>
+  </data>
+</root>

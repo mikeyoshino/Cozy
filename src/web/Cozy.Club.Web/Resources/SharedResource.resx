@@ -1,0 +1,437 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Artists" xml:space="preserve"><value>Artists and bands</value></data>
+  <data name="SearchArtists" xml:space="preserve"><value>Search artists by name</value></data>
+  <data name="Genre" xml:space="preserve"><value>Genre</value></data>
+  <data name="AllGenres" xml:space="preserve"><value>All genres</value></data>
+  <data name="AddArtist" xml:space="preserve"><value>Add artist</value></data>
+  <data name="Artist" xml:space="preserve"><value>Artist</value></data>
+  <data name="Status" xml:space="preserve"><value>Status</value></data>
+  <data name="Manage" xml:space="preserve"><value>Manage</value></data>
+  <data name="Edit" xml:space="preserve"><value>Edit</value></data>
+  <data name="EditArtist" xml:space="preserve"><value>Edit artist</value></data>
+  <data name="AddVenueArtist" xml:space="preserve"><value>Add a venue artist</value></data>
+  <data name="ArtistName" xml:space="preserve"><value>Artist or band name</value></data>
+  <data name="ArtistType" xml:space="preserve"><value>Artist type</value></data>
+  <data name="SoloArtist" xml:space="preserve"><value>Solo artist</value></data>
+  <data name="ChooseGenres" xml:space="preserve"><value>Select genres</value></data>
+  <data name="ConfirmGenre" xml:space="preserve"><value>OK</value></data>
+  <data name="ArtistImage" xml:space="preserve"><value>Artist image</value></data>
+  <data name="Band" xml:space="preserve"><value>Band</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="SaveArtist" xml:space="preserve"><value>Save artist</value></data>
+  <data name="ArtistSaved" xml:space="preserve"><value>Artist saved.</value></data>
+  <data name="NoArtists" xml:space="preserve"><value>No artists found.</value></data>
+  <data name="AddGenre" xml:space="preserve"><value>Add genre</value></data>
+  <data name="GenreName" xml:space="preserve"><value>Genre name</value></data>
+  <data name="ImageHint" xml:space="preserve"><value>Choose a JPEG or PNG image up to 5 MiB.</value></data>
+  <data name="ImageTooLarge" xml:space="preserve"><value>Choose a nonempty image up to 5 MiB.</value></data>
+  <data name="ImageInvalid" xml:space="preserve"><value>Choose a valid JPEG or PNG image.</value></data>
+  <data name="ImageUploadFailed" xml:space="preserve"><value>Couldn’t upload the image. Please try again.</value></data>
+  <data name="GenreFailed" xml:space="preserve"><value>Couldn’t save the genre. Please try again.</value></data>
+  <data name="GenreNameInvalid" xml:space="preserve"><value>Enter a valid genre name.</value></data>
+  <data name="InvalidImageUrl" xml:space="preserve"><value>Enter a valid image URL.</value></data>
+  <data name="InvalidText" xml:space="preserve"><value>Check the text and try again.</value></data>
+  <data name="ClearFile" xml:space="preserve"><value>Clear selected file</value></data>
+  <data name="ChooseImage" xml:space="preserve"><value>Choose an image</value></data>
+  <data name="StoredImageInvalid" xml:space="preserve"><value>The saved image is unavailable. Choose another image.</value></data>
+  <data name="ApiLogin" xml:space="preserve"><value>Please sign in again.</value></data>
+  <data name="ApiIncomplete" xml:space="preserve"><value>The response was incomplete.</value></data>
+  <data name="ApiForbidden" xml:space="preserve"><value>You don’t have permission to do this at this venue.</value></data>
+  <data name="ApiConflict" xml:space="preserve"><value>This information has changed. Reload it before saving again.</value></data>
+  <data name="ApiFailed" xml:space="preserve"><value>Couldn’t complete the request. Please try again.</value></data>
+  <data name="ApiOffline" xml:space="preserve"><value>Couldn’t reach the Club API. Please try again.</value></data>
+  <data name="ApiTimeout" xml:space="preserve"><value>The request timed out. Please try again.</value></data>
+  <data name="ApiUnreadable" xml:space="preserve"><value>Couldn’t read the response from the Club API.</value></data>
+  <data name="PerformanceCalendar" xml:space="preserve"><value>Performance calendar</value></data>
+  <data name="ManagedVenue" xml:space="preserve"><value>Managed venue</value></data>
+  <data name="LoadingVenue" xml:space="preserve"><value>Loading venue details…</value></data>
+  <data name="Retry" xml:space="preserve"><value>Try again</value></data>
+  <data name="NoVenues" xml:space="preserve"><value>This account has no venues to manage.</value></data>
+  <data name="PageAccessDenied" xml:space="preserve"><value>You don’t have permission to open this page for the selected venue.</value></data>
+  <data name="VenueAccessDenied" xml:space="preserve"><value>This account cannot access the selected venue.</value></data>
+  <data name="NoResults" xml:space="preserve"><value>No results found.</value></data>
+  <data name="Pagination" xml:space="preserve"><value>Pagination</value></data>
+  <data name="ResultRange" xml:space="preserve"><value>{0}–{1} of {2}</value></data>
+  <data name="Previous" xml:space="preserve"><value>Previous</value></data>
+  <data name="PageNumber" xml:space="preserve"><value>Page {0} of {1}</value></data>
+  <data name="Next" xml:space="preserve"><value>Next</value></data>
+  <data name="MainMenu" xml:space="preserve"><value>Main menu</value></data>
+  <data name="VenueAccount" xml:space="preserve"><value>Venue account</value></data>
+  <data name="ExpandSidebar" xml:space="preserve"><value>Expand sidebar</value></data>
+  <data name="CollapseSidebar" xml:space="preserve"><value>Collapse sidebar</value></data>
+  <data name="Workspace" xml:space="preserve"><value>Workspace</value></data>
+  <data name="Tonight" xml:space="preserve"><value>Tonight</value></data>
+  <data name="TablesAndBookings" xml:space="preserve"><value>Tables and bookings</value></data>
+  <data name="LiveFloorPlan" xml:space="preserve"><value>Live floor plan</value></data>
+  <data name="Reservations" xml:space="preserve"><value>All reservations</value></data>
+  <data name="WalkIns" xml:space="preserve"><value>Walk-ins</value></data>
+  <data name="Waitlist" xml:space="preserve"><value>Waitlist</value></data>
+  <data name="TablesZonesSessions" xml:space="preserve"><value>Tables, zones and sessions</value></data>
+  <data name="BookingRules" xml:space="preserve"><value>Booking rules</value></data>
+  <data name="EventsAndArtists" xml:space="preserve"><value>Events and artists</value></data>
+  <data name="AllEvents" xml:space="preserve"><value>All events</value></data>
+  <data name="ShowDetails" xml:space="preserve"><value>Performance details</value></data>
+  <data name="TicketsAndEntry" xml:space="preserve"><value>Tickets and entry</value></data>
+  <data name="TicketTypes" xml:space="preserve"><value>Ticket types and pricing</value></data>
+  <data name="TicketOrders" xml:space="preserve"><value>Ticket orders</value></data>
+  <data name="CheckIn" xml:space="preserve"><value>Scan tickets</value></data>
+  <data name="Attendees" xml:space="preserve"><value>Attendees</value></data>
+  <data name="GuestList" xml:space="preserve"><value>Guest list</value></data>
+  <data name="PromotionsAndMarketing" xml:space="preserve"><value>Promotions and marketing</value></data>
+  <data name="VenuePromotions" xml:space="preserve"><value>Venue promotions</value></data>
+  <data name="FlashDeals" xml:space="preserve"><value>Flash deals</value></data>
+  <data name="Redemptions" xml:space="preserve"><value>Check and redeem benefits</value></data>
+  <data name="PromoteOnRadar" xml:space="preserve"><value>Promote venue on Radar</value></data>
+  <data name="CampaignResults" xml:space="preserve"><value>Campaign results</value></data>
+  <data name="Customers" xml:space="preserve"><value>Customers</value></data>
+  <data name="CustomerList" xml:space="preserve"><value>Customer list</value></data>
+  <data name="RegularsAndVip" xml:space="preserve"><value>Regulars and VIPs</value></data>
+  <data name="RequestsAndIssues" xml:space="preserve"><value>Requests and issues</value></data>
+  <data name="CustomerNotifications" xml:space="preserve"><value>Customer notifications</value></data>
+  <data name="Finance" xml:space="preserve"><value>Finance</value></data>
+  <data name="Payments" xml:space="preserve"><value>Payments received</value></data>
+  <data name="VerifyPayments" xml:space="preserve"><value>Verify payments</value></data>
+  <data name="Refunds" xml:space="preserve"><value>Cancellations and refunds</value></data>
+  <data name="Payouts" xml:space="preserve"><value>Venue payouts</value></data>
+  <data name="NightlyClose" xml:space="preserve"><value>Nightly close</value></data>
+  <data name="DocumentsAndExports" xml:space="preserve"><value>Documents and exports</value></data>
+  <data name="Reports" xml:space="preserve"><value>Reports</value></data>
+  <data name="BookingsAndTables" xml:space="preserve"><value>Bookings and table use</value></data>
+  <data name="TicketSalesAndEntry" xml:space="preserve"><value>Ticket sales and attendance</value></data>
+  <data name="VenueDiscovery" xml:space="preserve"><value>Venue discovery</value></data>
+  <data name="AcquisitionChannels" xml:space="preserve"><value>Customer acquisition channels</value></data>
+  <data name="PromotionsAndAds" xml:space="preserve"><value>Promotions and ads</value></data>
+  <data name="ArtistInterest" xml:space="preserve"><value>Artists and audience interest</value></data>
+  <data name="VenueAndTeam" xml:space="preserve"><value>Venue and team</value></data>
+  <data name="VenueProfile" xml:space="preserve"><value>Venue profile</value></data>
+  <data name="HoursAndClosures" xml:space="preserve"><value>Opening hours and closures</value></data>
+  <data name="StaffPermissions" xml:space="preserve"><value>Staff and permissions</value></data>
+  <data name="AuditHistory" xml:space="preserve"><value>Activity history</value></data>
+  <data name="Integrations" xml:space="preserve"><value>Integrations</value></data>
+  <data name="HoseyPlan" xml:space="preserve"><value>Hosey plan</value></data>
+  <data name="VenueOperations" xml:space="preserve"><value>Venue operations</value></data>
+  <data name="OrdersAndBills" xml:space="preserve"><value>Orders and bills</value></data>
+  <data name="ProductsAndMenu" xml:space="preserve"><value>Products and menu</value></data>
+  <data name="InventoryAndPurchasing" xml:space="preserve"><value>Inventory and purchasing</value></data>
+  <data name="BottleStorage" xml:space="preserve"><value>Bottle storage</value></data>
+  <data name="StaffShifts" xml:space="preserve"><value>Staff shifts and duties</value></data>
+  <data name="ArtistFees" xml:space="preserve"><value>Artist fees</value></data>
+  <data name="VenueExpenses" xml:space="preserve"><value>Venue expenses</value></data>
+  <data name="RejoiningServer" xml:space="preserve"><value>Reconnecting to the server…</value></data>
+  <data name="ReconnectCountdownStart" xml:space="preserve"><value>Connection failed. Trying again in</value></data>
+  <data name="ReconnectCountdownEnd" xml:space="preserve"><value>seconds.</value></data>
+  <data name="ReconnectFailed" xml:space="preserve"><value>Couldn’t reconnect.</value></data>
+  <data name="RetryOrReload" xml:space="preserve"><value>Try again or reload the page.</value></data>
+  <data name="SessionPaused" xml:space="preserve"><value>The server paused this session.</value></data>
+  <data name="ResumeFailed" xml:space="preserve"><value>Couldn’t resume the session.</value></data>
+  <data name="Resume" xml:space="preserve"><value>Resume</value></data>
+  <data name="LandingDiscover" xml:space="preserve"><value>Discover Hosey</value></data>
+  <data name="LandingForVenues" xml:space="preserve"><value>For your venue</value></data>
+  <data name="LandingFaq" xml:space="preserve"><value>FAQs</value></data>
+  <data name="LandingDashboard" xml:space="preserve"><value>View dashboard</value></data>
+  <data name="LandingRegister" xml:space="preserve"><value>Register your venue</value></data>
+  <data name="LandingHeroStart" xml:space="preserve"><value>Make going out</value></data>
+  <data name="LandingHeroLead" xml:space="preserve"><value>feel</value></data>
+  <data name="LandingHeroHighlight" xml:space="preserve"><value>easy.</value></data>
+  <data name="LandingHeroDescription" xml:space="preserve"><value>Help guests find their night. Make running yours easier.</value></data>
+  <data name="LandingHeroConnection" xml:space="preserve"><value>Every table, booking and show, connected by Hosey.</value></data>
+  <data name="LandingTry" xml:space="preserve"><value>Start your free trial</value></data>
+  <data name="LandingExplore" xml:space="preserve"><value>Experience Hosey</value></data>
+  <data name="LandingAudience" xml:space="preserve"><value>Built for clubs, bars and live music venues</value></data>
+  <data name="LandingPause" xml:space="preserve"><value>Pause lights</value></data>
+  <data name="LandingIntroFirst" xml:space="preserve"><value>All the colour out front.</value></data>
+  <data name="LandingIntroLead" xml:space="preserve"><value>Behind the scenes, keep it</value></data>
+  <data name="LandingIntroHighlight" xml:space="preserve"><value>simple.</value></data>
+  <data name="LandingIntroBookings" xml:space="preserve"><value>From the first table booking to the last set of the night,</value></data>
+  <data name="LandingIntroTools" xml:space="preserve"><value>Hosey brings your venue’s tools together,</value></data>
+  <data name="LandingIntroTeam" xml:space="preserve"><value>so your team has more time for your guests.</value></data>
+  <data name="LandingFloorFirst" xml:space="preserve"><value>See the whole venue</value></data>
+  <data name="LandingFloorSecond" xml:space="preserve"><value>at a glance.</value></data>
+  <data name="LandingFloorCopy" xml:space="preserve"><value>Drag and drop your floor plan, set table numbers, seats and prices, and let guests book straight from the map.</value></data>
+  <data name="LandingFloorFlexible" xml:space="preserve"><value>A floor plan made for your venue</value></data>
+  <data name="LandingFloorStatus" xml:space="preserve"><value>See available and booked tables</value></data>
+  <data name="LandingFloorEditor" xml:space="preserve"><value>Full Editor for venues with 100 tables</value></data>
+  <data name="LandingTryStudio" xml:space="preserve"><value>Explore the demo venue</value></data>
+  <data name="LandingDemo" xml:space="preserve"><value>System preview</value></data>
+  <data name="LandingFloorName" xml:space="preserve"><value>Floor plan · Main floor</value></data>
+  <data name="LandingAvailable" xml:space="preserve"><value>Available</value></data>
+  <data name="LandingBooked" xml:space="preserve"><value>Booked</value></data>
+  <data name="LandingTapTable" xml:space="preserve"><value>Select a table for details</value></data>
+  <data name="LandingDefaultTable" xml:space="preserve"><value>Table T04 is ready for tonight</value></data>
+  <data name="LandingBookingDetail" xml:space="preserve"><value>4 seats · Guests can book from the floor plan</value></data>
+  <data name="LandingMomentsFirst" xml:space="preserve"><value>From opening time to last call,</value></data>
+  <data name="LandingMomentsSecond" xml:space="preserve"><value>everything works together.</value></data>
+  <data name="LandingLineup" xml:space="preserve"><value>Lineup</value></data>
+  <data name="LandingPublished" xml:space="preserve"><value>✓ Tonight’s lineup is live</value></data>
+  <data name="LandingScheduleTitle" xml:space="preserve"><value>Let guests know who’s playing tonight</value></data>
+  <data name="LandingScheduleCopy" xml:space="preserve"><value>Update the lineup and promotions in Venue Studio and share them with guests in the app.</value></data>
+  <data name="LandingDiscoveryTitle" xml:space="preserve"><value>Reach people who share your kind of night</value></data>
+  <data name="LandingDiscoveryCopy" xml:space="preserve"><value>Guests can discover venues nearby, check the lineup and choose a table that suits them.</value></data>
+  <data name="LandingCheckedIn" xml:space="preserve"><value>✓ Checked in</value></data>
+  <data name="LandingTicketTitle" xml:space="preserve"><value>Ready to welcome guests at the door</value></data>
+  <data name="LandingTicketCopy" xml:space="preserve"><value>Scan a QR code and check bookings and tickets to keep the door moving.</value></data>
+  <data name="LandingPreviewNote" xml:space="preserve"><value>Illustrations show sample venue data</value></data>
+  <data name="LandingFaqTitle" xml:space="preserve"><value>Before your next night.</value></data>
+  <data name="LandingVenueQuestion" xml:space="preserve"><value>Which venues is Hosey for?</value></data>
+  <data name="LandingVenueAnswer" xml:space="preserve"><value>For clubs, bars and live music venues that want to manage tables, bookings, lineups and check-in in one place.</value></data>
+  <data name="LandingSizeQuestion" xml:space="preserve"><value>Can I lay out a large venue?</value></data>
+  <data name="LandingSizeAnswer" xml:space="preserve"><value>Full Editor lets you zoom, pan and find tables across a 100-table floor plan, with stages and zones.</value></data>
+  <data name="LandingTrialQuestion" xml:space="preserve"><value>How can I try the system?</value></data>
+  <data name="LandingTrialAnswer" xml:space="preserve"><value>Choose Start your free trial to create an account, add your venue details and select its location on the map.</value></data>
+  <data name="LandingClosingFirst" xml:space="preserve"><value>Your venue’s next night</value></data>
+  <data name="LandingClosingLead" xml:space="preserve"><value>starts with</value></data>
+  <data name="LandingClosingCopy" xml:space="preserve"><value>Keep operations simple and make the night yours</value></data>
+  <data name="LandingViewDemo" xml:space="preserve"><value>View the demo</value></data>
+  <data name="LandingSignupFirst" xml:space="preserve"><value>Start a new night</value></data>
+  <data name="LandingSignupSecond" xml:space="preserve"><value>together.</value></data>
+  <data name="LandingSignupLead" xml:space="preserve"><value>Enter your venue details to try the signup flow.</value></data>
+  <data name="LandingSignupNote" xml:space="preserve"><value>This is a demo. It does not send your data or create an account.</value></data>
+  <data name="LandingVenueName" xml:space="preserve"><value>Venue name</value></data>
+  <data name="LandingContact" xml:space="preserve"><value>Contact name</value></data>
+  <data name="LandingVenueType" xml:space="preserve"><value>Venue type</value></data>
+  <data name="LandingSelectType" xml:space="preserve"><value>Choose a venue type</value></data>
+  <data name="LandingClub" xml:space="preserve"><value>Pub / Nightclub</value></data>
+  <data name="LandingBar" xml:space="preserve"><value>Bar</value></data>
+  <data name="LandingMusicVenue" xml:space="preserve"><value>Live music venue</value></data>
+  <data name="LandingOther" xml:space="preserve"><value>Other</value></data>
+  <data name="LandingEmail" xml:space="preserve"><value>Email</value></data>
+  <data name="LandingSubmit" xml:space="preserve"><value>Try venue registration</value></data>
+  <data name="LandingSuccessFirst" xml:space="preserve"><value>Your venue is</value></data>
+  <data name="LandingSuccessSecond" xml:space="preserve"><value>ready to go.</value></data>
+  <data name="LandingPrivacy" xml:space="preserve"><value>This is a demo signup. Your personal information is never sent or stored.</value></data>
+  <data name="LandingOpenDemo" xml:space="preserve"><value>Open the demo dashboard</value></data>
+  <data name="LandingHome" xml:space="preserve"><value>Hosey home</value></data>
+  <data name="LandingNavigation" xml:space="preserve"><value>Main navigation</value></data>
+  <data name="LandingPauseLabel" xml:space="preserve"><value>Pause animated lights</value></data>
+  <data name="LandingPlayLabel" xml:space="preserve"><value>Play animated lights</value></data>
+  <data name="LandingPlay" xml:space="preserve"><value>Play lights</value></data>
+  <data name="LandingCloseForm" xml:space="preserve"><value>Close form</value></data>
+  <data name="LandingVenuePlaceholder" xml:space="preserve"><value>e.g. Midnight Social</value></data>
+  <data name="LandingContactPlaceholder" xml:space="preserve"><value>Your name</value></data>
+  <data name="LandingDescription" xml:space="preserve"><value>Hosey connects every night at your venue, from floor plans and bookings to live music and check-in.</value></data>
+  <data name="LandingTableFreeLabel" xml:space="preserve"><value>Table {0} available</value></data>
+  <data name="LandingTableBookedLabel" xml:space="preserve"><value>Table {0} booked</value></data>
+  <data name="LandingTableFreeTitle" xml:space="preserve"><value>Table {0} is ready for tonight</value></data>
+  <data name="LandingTableBookedTitle" xml:space="preserve"><value>Table {0} is booked</value></data>
+  <data name="LandingBookedDetail" xml:space="preserve"><value>4 seats · Demo status</value></data>
+  <data name="LandingWelcome" xml:space="preserve"><value>Welcome, {0}. Explore tables, lineups and bookings in the demo dashboard.</value></data>
+  <data name="ClubPasswordSignIn" xml:space="preserve"><value>Sign in with email</value></data>
+  <data name="ClubPassword" xml:space="preserve"><value>Password</value></data>
+  <data name="ClubEmailInvalid" xml:space="preserve"><value>Enter a valid email address.</value></data>
+  <data name="ClubPasswordRequired" xml:space="preserve"><value>Enter your password.</value></data>
+  <data name="ClubLoginInvalid" xml:space="preserve"><value>The email or password is incorrect.</value></data>
+  <data name="ClubLoginThrottled" xml:space="preserve"><value>Too many sign-in attempts. Try again later.</value></data>
+  <data name="ClubRegistrationSaved" xml:space="preserve"><value>Your account and venue have been created. Sign in to open Venue Studio.</value></data>
+  <data name="ClubOpenStudio" xml:space="preserve"><value>Open Venue Studio</value></data>
+  <data name="ClubOrganizationSignIn" xml:space="preserve"><value>Sign in with your organization</value></data>
+  <data name="ManageFloorPlans" xml:space="preserve"><value>Floor plans</value></data>
+  <data name="FloorSubtitle" xml:space="preserve"><value>Create floor plans and arrange tables for your venue.</value></data>
+  <data name="FloorEmpty" xml:space="preserve"><value>No floor plans yet</value></data>
+  <data name="FloorEmptyHint" xml:space="preserve"><value>Add your first floor plan to start placing tables.</value></data>
+  <data name="FloorAdd" xml:space="preserve"><value>Add floor plan</value></data>
+  <data name="FloorList" xml:space="preserve"><value>Venue floor plans</value></data>
+  <data name="FloorTableCount" xml:space="preserve"><value>{0} tables</value></data>
+  <data name="FloorEdit" xml:space="preserve"><value>Edit floor plan</value></data>
+  <data name="FloorName" xml:space="preserve"><value>Floor plan name</value></data>
+  <data name="FloorNameError" xml:space="preserve"><value>Enter a floor plan name of up to 80 characters.</value></data>
+  <data name="FloorTableLabel" xml:space="preserve"><value>Table name</value></data>
+  <data name="FloorObjectError" xml:space="preserve"><value>Enter a unique object name of up to 24 characters.</value></data>
+  <data name="FloorPosition" xml:space="preserve"><value>Row {0}, column {1}</value></data>
+  <data name="FloorMove" xml:space="preserve"><value>Move table</value></data>
+  <data name="FloorRemoveTable" xml:space="preserve"><value>Remove table</value></data>
+  <data name="FloorMoveHint" xml:space="preserve"><value>Choose an empty cell for this table.</value></data>
+  <data name="FloorGridHint" xml:space="preserve"><value>Select an empty cell to add a table. Select a table to rename or move it.</value></data>
+  <data name="FloorSave" xml:space="preserve"><value>Save floor plan</value></data>
+  <data name="SignOut" xml:space="preserve"><value>Sign out</value></data>
+  <data name="UseBranch" xml:space="preserve"><value>Use this branch</value></data>
+  <data name="FloorPalette" xml:space="preserve"><value>Floor plan objects</value></data>
+  <data name="FloorDragHint" xml:space="preserve"><value>Drag an item onto the plan, then drag it to reposition. You can also press a tool to add it and use the arrow keys to move it.</value></data>
+  <data name="FloorInspector" xml:space="preserve"><value>Object details</value></data>
+  <data name="FloorObjectName" xml:space="preserve"><value>Object name</value></data>
+  <data name="FloorSelectObject" xml:space="preserve"><value>Select an item on the plan to edit it.</value></data>
+  <data name="FloorRemoveObject" xml:space="preserve"><value>Remove object</value></data>
+  <data name="FloorLimit" xml:space="preserve"><value>A plan supports up to {0} objects.</value></data>
+  <data name="FloorKind_rect" xml:space="preserve"><value>4-seat table</value></data>
+  <data name="FloorKind_round" xml:space="preserve"><value>Round table</value></data>
+  <data name="FloorKind_sofa" xml:space="preserve"><value>VIP sofa</value></data>
+  <data name="FloorKind_stage" xml:space="preserve"><value>Stage</value></data>
+  <data name="FloorKind_bar" xml:space="preserve"><value>Bar</value></data>
+  <data name="FloorKind_entry" xml:space="preserve"><value>Entrance</value></data>
+  <data name="FloorKind_label" xml:space="preserve"><value>Area label</value></data>
+  <data name="LiveSubtitle" xml:space="preserve"><value>Every table and reservation in one view.</value></data>
+  <data name="LiveTables" xml:space="preserve"><value>tables</value></data>
+  <data name="LiveTotal" xml:space="preserve"><value>Total tables</value></data>
+  <data name="LiveCapacity" xml:space="preserve"><value>{0} seats · {1} zones</value></data>
+  <data name="LiveReady" xml:space="preserve"><value>Ready for guests</value></data>
+  <data name="LiveCurrentSession" xml:space="preserve"><value>Available in the current session</value></data>
+  <data name="LiveAdvance" xml:space="preserve"><value>Reserved</value></data>
+  <data name="LiveReservationCaption" xml:space="preserve"><value>Includes active holds in this session</value></data>
+  <data name="LiveSeated" xml:space="preserve"><value>Guests seated</value></data>
+  <data name="LiveNoCheckIn" xml:space="preserve"><value>Table check-in is not available yet</value></data>
+  <data name="LiveAllZones" xml:space="preserve"><value>All zones</value></data>
+  <data name="LiveZone" xml:space="preserve"><value>Zone</value></data>
+  <data name="LiveFree" xml:space="preserve"><value>Available</value></data>
+  <data name="LiveClosed" xml:space="preserve"><value>Not on sale</value></data>
+  <data name="LiveReserved" xml:space="preserve"><value>Reserved / held</value></data>
+  <data name="LiveOpenSales" xml:space="preserve"><value>Bookings open</value></data>
+  <data name="LiveUnknown" xml:space="preserve"><value>Status unavailable</value></data>
+  <data name="LiveSeats" xml:space="preserve"><value>{0} seats</value></data>
+  <data name="LiveEmptyPlan" xml:space="preserve"><value>No tables on this plan yet</value></data>
+  <data name="LivePlaceTables" xml:space="preserve"><value>Edit this plan to place tables and fixtures.</value></data>
+  <data name="LiveZoomIn" xml:space="preserve"><value>Zoom in</value></data>
+  <data name="LiveZoomOut" xml:space="preserve"><value>Zoom out</value></data>
+  <data name="LiveFit" xml:space="preserve"><value>Fit</value></data>
+  <data name="LiveTableDetails" xml:space="preserve"><value>Table details</value></data>
+  <data name="LiveSelectTable" xml:space="preserve"><value>Select a table on the plan</value></data>
+  <data name="LiveInspectHint" xml:space="preserve"><value>View its seats, session and booking status.</value></data>
+  <data name="LiveStage" xml:space="preserve"><value>On stage tonight</value></data>
+  <data name="LiveSchedule" xml:space="preserve"><value>View performance calendar</value></data>
+  <data name="LiveBookingPending" xml:space="preserve"><value>Front desk bookings are not yet available</value></data>
+  <data name="LiveAddBooking" xml:space="preserve"><value>Add reservation</value></data>
+  <data name="LiveSeatCount" xml:space="preserve"><value>Seats</value></data>
+  <data name="LivePrice" xml:space="preserve"><value>Table price</value></data>
+  <data name="LiveSession" xml:space="preserve"><value>Session</value></data>
+  <data name="LiveNoShow" xml:space="preserve"><value>No upcoming performances tonight.</value></data>
+  <data name="ArtistPickerPrompt" xml:space="preserve"><value>Type to search or select an artist</value></data>
+  <data name="ArtistPickerOpen" xml:space="preserve"><value>Open artist list</value></data>
+  <data name="ArtistPickerEmpty" xml:space="preserve"><value>No matching artists</value></data>
+  <data name="ArtistPickerRemove" xml:space="preserve"><value>Remove {0} from lineup</value></data>
+  <data name="CalendarSelectColor" xml:space="preserve"><value>Choose {0}</value></data>
+  <data name="CalendarMoreColors" xml:space="preserve"><value>Choose a custom color</value></data>
+  <data name="CalendarHue" xml:space="preserve"><value>Drag to choose the hue</value></data>
+  <data name="CalendarArtistColor" xml:space="preserve"><value>Artist’s calendar color</value></data>
+  <data name="ArtistNameRequired" xml:space="preserve"><value>Enter an artist name of up to 160 characters.</value></data>
+  <data name="ArtistNameDuplicate" xml:space="preserve"><value>An artist with this name already exists in the catalog.</value></data>
+  <data name="ArtistGenreRequired" xml:space="preserve"><value>Select at least one genre.</value></data>
+  <data name="CalendarInvalidColor" xml:space="preserve"><value>Enter a color in #RRGGBB format.</value></data>
+  <data name="ScheduleStageConflict" xml:space="preserve"><value>Another performance is scheduled on this stage at that time.</value></data>
+  <data name="ScheduleArtistConflict" xml:space="preserve"><value>An artist is already scheduled at this venue at that time.</value></data>
+  <data name="ChooseTime" xml:space="preserve"><value>Choose time</value></data>
+  <data name="TimeHours" xml:space="preserve"><value>Hours</value></data>
+  <data name="TimeMinutes" xml:space="preserve"><value>Minutes</value></data>
+  <data name="TimeDone" xml:space="preserve"><value>Done</value></data>
+  <data name="DurationDecrease" xml:space="preserve"><value>Decrease duration by one minute</value></data>
+  <data name="DurationIncrease" xml:space="preserve"><value>Increase duration by one minute</value></data>
+  <data name="DurationValue" xml:space="preserve"><value>{0} minutes</value></data>
+  <data name="SchedulePastDate" xml:space="preserve"><value>Past calendar dates are read-only.</value></data>
+  <data name="Delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="ManageArtist" xml:space="preserve"><value>Manage {0}</value></data>
+  <data name="DeleteArtist" xml:space="preserve"><value>Delete artist</value></data>
+  <data name="DeleteArtistQuestion" xml:space="preserve"><value>Delete {0} from this venue’s artist list?</value></data>
+  <data name="ArtistDeleted" xml:space="preserve"><value>Artist deleted.</value></data>
+  <data name="ArtistInUse" xml:space="preserve"><value>This artist has a performance on the calendar and cannot be deleted.</value></data>
+  <data name="SharedArtistReadOnly" xml:space="preserve"><value>Shared artist. Only venue artists can be edited or deleted here.</value></data>
+  <data name="AccountMenu" xml:space="preserve"><value>Account menu</value></data>
+  <data name="PersonalDetails" xml:space="preserve"><value>Personal details</value></data>
+  <data name="ProfileEmail" xml:space="preserve"><value>Email</value></data>
+  <data name="ProfileRole" xml:space="preserve"><value>Role</value></data>
+  <data name="VenueDetails" xml:space="preserve"><value>Venue details</value></data>
+  <data name="ProfileVenueName" xml:space="preserve"><value>Name</value></data>
+  <data name="ProfileAddress" xml:space="preserve"><value>Address</value></data>
+  <data name="UnavailableDetail" xml:space="preserve"><value>—</value></data>
+  <data name="RoleOwner" xml:space="preserve"><value>Owner</value></data>
+  <data name="RoleManager" xml:space="preserve"><value>Manager</value></data>
+  <data name="RoleScheduler" xml:space="preserve"><value>Scheduler</value></data>
+  <data name="RoleFrontDesk" xml:space="preserve"><value>Front desk</value></data>
+  <data name="BkAll" xml:space="preserve"><value>All</value></data>
+  <data name="BkAlreadyArrived" xml:space="preserve"><value>Previously checked in</value></data>
+  <data name="BkArrival" xml:space="preserve"><value>Check in group</value></data>
+  <data name="BkArrivalDeadline" xml:space="preserve"><value>Set an arrival deadline</value></data>
+  <data name="BkArrived" xml:space="preserve"><value>Checked in</value></data>
+  <data name="BkBalance" xml:space="preserve"><value>Due at venue (THB)</value></data>
+  <data name="BkCapacity" xml:space="preserve"><value>Total tickets</value></data>
+  <data name="BkCases" xml:space="preserve"><value>Payment exceptions</value></data>
+  <data name="BkClosed" xml:space="preserve"><value>Closed for the night</value></data>
+  <data name="BkCloses" xml:space="preserve"><value>Closing time</value></data>
+  <data name="BkCover" xml:space="preserve"><value>Cover image URL (HTTPS)</value></data>
+  <data name="BkCoverUpload" xml:space="preserve"><value>Booking banner (JPG or PNG, up to 5 MiB)</value></data>
+  <data name="BkCoverPreview" xml:space="preserve"><value>Venue booking banner preview</value></data>
+  <data name="BkRemoveCover" xml:space="preserve"><value>Remove banner</value></data>
+  <data name="BkCutoff" xml:space="preserve"><value>Stop sales before closing (minutes)</value></data>
+  <data name="BkDeals" xml:space="preserve"><value>Table deals</value></data>
+  <data name="BkDeposit" xml:space="preserve"><value>Deposit due now (THB)</value></data>
+  <data name="BkDisposition" xml:space="preserve"><value>Resolution</value></data>
+  <data name="BkEligible" xml:space="preserve"><value>Eligible tables</value></data>
+  <data name="BkEvidence" xml:space="preserve"><value>External transaction reference</value></data>
+  <data name="BkException" xml:space="preserve"><value>Override date</value></data>
+  <data name="BkExpected" xml:space="preserve"><value>Expected</value></data>
+  <data name="BkFrom" xml:space="preserve"><value>From</value></data>
+  <data name="BkGenerate" xml:space="preserve"><value>Create inventory</value></data>
+  <data name="BkGeneration" xml:space="preserve"><value>To create or created: {0} · Skipped: {1} · Conflicts: {2}</value></data>
+  <data name="BkGrace" xml:space="preserve"><value>Arrival grace period (minutes)</value></data>
+  <data name="BkGuests" xml:space="preserve"><value>guests</value></data>
+  <data name="BkHold" xml:space="preserve"><value>Hold duration (minutes)</value></data>
+  <data name="BkHorizon" xml:space="preserve"><value>Advance booking window (days)</value></data>
+  <data name="BkIncludes" xml:space="preserve"><value>Inclusions, one per line</value></data>
+  <data name="BkMinimum" xml:space="preserve"><value>Minimum spend (THB)</value></data>
+  <data name="BkName" xml:space="preserve"><value>Name</value></data>
+  <data name="BkNewTier" xml:space="preserve"><value>Add ticket tier</value></data>
+  <data name="BkNext" xml:space="preserve"><value>Next</value></data>
+  <data name="BkNight" xml:space="preserve"><value>Service night</value></data>
+  <data name="BkNote" xml:space="preserve"><value>Note</value></data>
+  <data name="BkOpen" xml:space="preserve"><value>Open</value></data>
+  <data name="BkOpens" xml:space="preserve"><value>Opening time</value></data>
+  <data name="BkOrderLimit" xml:space="preserve"><value>Maximum tickets per booking</value></data>
+  <data name="BkPackage" xml:space="preserve"><value>Fixed package price</value></data>
+  <data name="BkPaid" xml:space="preserve"><value>Paid (THB)</value></data>
+  <data name="BkParty" xml:space="preserve"><value>Maximum group size</value></data>
+  <data name="BkPartyOptional" xml:space="preserve"><value>Group limit (0 uses the venue limit)</value></data>
+  <data name="BkPrepare" xml:space="preserve"><value>Prepare tables for sale</value></data>
+  <data name="BkPreview" xml:space="preserve"><value>Preview</value></data>
+  <data name="BkPreviewChanges" xml:space="preserve"><value>Preview the updated selection before creating inventory.</value></data>
+  <data name="BkPrevious" xml:space="preserve"><value>Previous</value></data>
+  <data name="BkPrice" xml:space="preserve"><value>Price (THB)</value></data>
+  <data name="BkPricing" xml:space="preserve"><value>Booking price basis</value></data>
+  <data name="BkPublished" xml:space="preserve"><value>Open for booking</value></data>
+  <data name="BkPublishNight" xml:space="preserve"><value>Night sales</value></data>
+  <data name="BkReason" xml:space="preserve"><value>Reason</value></data>
+  <data name="BkReceived" xml:space="preserve"><value>Received</value></data>
+  <data name="BkReference" xml:space="preserve"><value>Booking reference</value></data>
+  <data name="BkRefundVerified" xml:space="preserve"><value>External refund verified</value></data>
+  <data name="BkRemaining" xml:space="preserve"><value>Remaining</value></data>
+  <data name="BkResolve" xml:space="preserve"><value>Record resolution</value></data>
+  <data name="BkResolved" xml:space="preserve"><value>Resolved</value></data>
+  <data name="BkSave" xml:space="preserve"><value>Save</value></data>
+  <data name="BkSaved" xml:space="preserve"><value>Saved</value></data>
+  <data name="BkSaveFloor" xml:space="preserve"><value>Save a floor plan with tables first.</value></data>
+  <data name="BkScan" xml:space="preserve"><value>Check ticket</value></data>
+  <data name="BkSearch" xml:space="preserve"><value>Name, table or reference</value></data>
+  <data name="BkSearchAction" xml:space="preserve"><value>Search</value></data>
+  <data name="BkSeats" xml:space="preserve"><value>Seats</value></data>
+  <data name="BkSettledExternally" xml:space="preserve"><value>Settled externally</value></data>
+  <data name="BkStandard" xml:space="preserve"><value>Standard offer</value></data>
+  <data name="BkState" xml:space="preserve"><value>Status</value></data>
+  <data name="BkStep" xml:space="preserve"><value>Arrival interval (minutes)</value></data>
+  <data name="BkTable" xml:space="preserve"><value>Table</value></data>
+  <data name="BkTables" xml:space="preserve"><value>Tables</value></data>
+  <data name="BkTerms" xml:space="preserve"><value>Booking terms</value></data>
+  <data name="BkTime" xml:space="preserve"><value>Time</value></data>
+  <data name="BkTo" xml:space="preserve"><value>To</value></data>
+  <data name="BkZone" xml:space="preserve"><value>Zone</value></data>
+  <data name="BkHeld" xml:space="preserve"><value>Awaiting payment</value></data>
+  <data name="BkConfirmed" xml:space="preserve"><value>Confirmed</value></data>
+  <data name="BkExpired" xml:space="preserve"><value>Expired</value></data>
+  <data name="BkFailed" xml:space="preserve"><value>Failed</value></data>
+  <data name="BkReleased" xml:space="preserve"><value>Released</value></data>
+  <data name="BkReconciliation" xml:space="preserve"><value>Under payment review</value></data>
+  <data name="BkAmountMismatch" xml:space="preserve"><value>Amount differs</value></data>
+  <data name="BkCurrencyMismatch" xml:space="preserve"><value>Currency differs</value></data>
+  <data name="BkRecipientMismatch" xml:space="preserve"><value>Recipient differs</value></data>
+  <data name="BkLatePayment" xml:space="preserve"><value>Payment after expiry</value></data>
+  <data name="BkConflictingCapture" xml:space="preserve"><value>Conflicting payment</value></data>
+  <data name="BkBookingSettingsManage" xml:space="preserve"><value>Manage booking rules and hours</value></data>
+  <data name="BkBookingsView" xml:space="preserve"><value>View venue bookings</value></data>
+  <data name="BkBookingsCheckIn" xml:space="preserve"><value>Record table group arrivals</value></data>
+  <data name="BkPaymentsReconcile" xml:space="preserve"><value>Resolve payment exceptions</value></data>
+  <data name="BkArrivals" xml:space="preserve"><value>Allowed arrivals (comma-separated, blank uses venue hours)</value></data>
+  <data name="BkSaleWindow" xml:space="preserve"><value>Set sale dates</value></data>
+  <data name="BkArrivalFormat" xml:space="preserve"><value>Use arrival times such as 19:00, 20:30.</value></data>
+  <data name="FloorWidth" xml:space="preserve"><value>Width ({0})</value></data>
+  <data name="FloorHeight" xml:space="preserve"><value>Height ({0})</value></data>
+  <data name="FloorResetSize" xml:space="preserve"><value>Restore default size</value></data>
+</root>

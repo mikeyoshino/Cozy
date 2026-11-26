@@ -1,0 +1,11 @@
+@page "/studio/check-in"
+@rendermode InteractiveServer
+@attribute [Authorize]
+@using Cozy.Club.Web.Components.Pages.Bookings
+@inject IStringLocalizer<SharedResource> L
+
+<PageTitle>@L["CheckIn"]</PageTitle>
+<CozyPageHeader Title="@L["CheckIn"]" />
+<StudioVenueContext Required="ClubPermission.BenefitsRedeem" Context="venue">
+  <BookingScanPanel Venue="@venue" @key="venue.Id" />
+</StudioVenueContext>

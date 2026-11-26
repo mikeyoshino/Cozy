@@ -1,0 +1,19 @@
+:root {
+  color-scheme: dark;
+  --bg: #09090b;
+  --side: #070709;
+  --panel: #131315;
+  --panel2: #202023;
+  --line: #353538;
+  --control-border: #69696f;
+  --text: #f7f5f5;
+  --muted: #b1aeb1;
+  --disabled-text: #959397;
+  --accent: #ff5057;
+  --accent-hover: #ff7478;
+  --on-accent: #150608;
+  --accent-soft: #ffb7b9;
+  --accent-surface: #351719;
+  --accent-border: #944449;
+  accent-color: var(--accent);
+}

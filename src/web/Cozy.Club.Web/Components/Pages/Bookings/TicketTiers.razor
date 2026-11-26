@@ -1,0 +1,11 @@
+@page "/studio/ticket-types"
+@rendermode InteractiveServer
+@attribute [Authorize]
+@using Cozy.Club.Web.Components.Pages.Bookings
+@inject IStringLocalizer<SharedResource> L
+
+<PageTitle>@L["TicketTypes"]</PageTitle>
+<CozyPageHeader Title="@L["TicketTypes"]" />
+<StudioVenueContext Required="ClubPermission.InventoryManage" Context="venue">
+  <BookingTiersPanel Venue="@venue" @key="venue.Id" />
+</StudioVenueContext>

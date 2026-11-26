@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <style name="CozyLaunchTheme" parent="Maui.SplashTheme">
+    <item name="android:windowSplashScreenAnimatedIcon">@drawable/cozy_launch_orbit</item>
+    <item name="android:windowSplashScreenAnimationDuration">1800</item>
+  </style>
+</resources>

@@ -9,6 +9,9 @@
 
   <!-- Plain .NET so the API client, auth and MVVM base are unit-testable without a device. -->
   <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.SignalR.Client" />
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+    <Compile Include="../../shared/Presentation/ThaiApiMessages.cs" Link="Presentation/ThaiApiMessages.cs" />
     <ProjectReference Include="..\..\server\Cozy.Contracts\Cozy.Contracts.csproj" />
   </ItemGroup>
 

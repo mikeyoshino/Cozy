@@ -1,0 +1,85 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="CalendarTitle" xml:space="preserve"><value>ปฏิทินศิลปิน</value></data>
+  <data name="CalendarSubtitle" xml:space="preserve"><value>วางตารางการแสดงทั้งเดือน เลือกวันเพื่อเพิ่มศิลปิน</value></data>
+  <data name="CalendarLabel" xml:space="preserve"><value>ปฏิทินการแสดง</value></data>
+  <data name="AddArtist" xml:space="preserve"><value>เพิ่มศิลปิน</value></data>
+  <data name="AddOn" xml:space="preserve"><value>เพิ่มการแสดงวันที่ {0}</value></data>
+  <data name="Previous" xml:space="preserve"><value>ช่วงเวลาก่อนหน้า</value></data>
+  <data name="Next" xml:space="preserve"><value>ช่วงเวลาถัดไป</value></data>
+  <data name="ThisMonth" xml:space="preserve"><value>เดือนนี้</value></data>
+  <data name="ThisWeek" xml:space="preserve"><value>สัปดาห์นี้</value></data>
+  <data name="WeekRange" xml:space="preserve"><value>{0} – {1}</value></data>
+  <data name="Minutes" xml:space="preserve"><value>{0} นาที</value></data>
+  <data name="Artist" xml:space="preserve"><value>ศิลปิน</value></data>
+  <data name="ShowDescription" xml:space="preserve"><value>{0} วันที่ {1} เวลา {2} น. ระยะเวลา {3} นาที {4} {5}</value></data>
+  <data name="MainStage" xml:space="preserve"><value>เวทีหลัก</value></data>
+  <data name="Archived" xml:space="preserve"><value>เก็บถาวรแล้ว</value></data>
+  <data name="Published" xml:space="preserve"><value>เผยแพร่แล้ว</value></data>
+  <data name="Ended" xml:space="preserve"><value>จบการแสดงแล้ว</value></data>
+  <data name="Cancelled" xml:space="preserve"><value>ยกเลิกแล้ว</value></data>
+  <data name="CalendarOptions" xml:space="preserve"><value>ตัวเลือกปฏิทิน</value></data>
+  <data name="WeekView" xml:space="preserve"><value>มุมมองรายสัปดาห์</value></data>
+  <data name="JumpDate" xml:space="preserve"><value>ไปยังวันที่</value></data>
+  <data name="Reload" xml:space="preserve"><value>โหลดอีกครั้ง</value></data>
+  <data name="CancelledShows" xml:space="preserve"><value>ประวัติการแสดงที่ยกเลิก</value></data>
+  <data name="ArchivedShows" xml:space="preserve"><value>การแสดงที่เก็บถาวร</value></data>
+  <data name="CopyWeek" xml:space="preserve"><value>คัดลอกตารางทั้งสัปดาห์</value></data>
+  <data name="SourceWeek" xml:space="preserve"><value>สัปดาห์ต้นทาง</value></data>
+  <data name="TargetWeek" xml:space="preserve"><value>สัปดาห์ปลายทาง</value></data>
+  <data name="Copy" xml:space="preserve"><value>คัดลอก</value></data>
+  <data name="StageName" xml:space="preserve"><value>ชื่อเวที</value></data>
+  <data name="AddStage" xml:space="preserve"><value>เพิ่มเวที</value></data>
+  <data name="NewShow" xml:space="preserve"><value>เพิ่มการแสดง</value></data>
+  <data name="EditShow" xml:space="preserve"><value>แก้ไขการแสดง</value></data>
+  <data name="ShowDetails" xml:space="preserve"><value>รายละเอียดการแสดง</value></data>
+  <data name="Close" xml:space="preserve"><value>ปิด</value></data>
+  <data name="ArtistLabel" xml:space="preserve"><value>นักร้อง / วงดนตรี</value></data>
+  <data name="Start" xml:space="preserve"><value>เวลาเริ่มแสดง</value></data>
+  <data name="Duration" xml:space="preserve"><value>ระยะเวลา</value></data>
+  <data name="EndsAt" xml:space="preserve"><value>สิ้นสุด {0}</value></data>
+  <data name="Stage" xml:space="preserve"><value>เวที</value></data>
+  <data name="MoreDetails" xml:space="preserve"><value>รายละเอียดเพิ่มเติม</value></data>
+  <data name="ServiceDate" xml:space="preserve"><value>วันที่ให้บริการ</value></data>
+  <data name="NextDayStart" xml:space="preserve"><value>เริ่มแสดงในวันถัดจากวันที่ให้บริการ</value></data>
+  <data name="CardColor" xml:space="preserve"><value>สีการ์ดบนปฏิทิน</value></data>
+  <data name="UseArtistColor" xml:space="preserve"><value>ใช้สีประจำตัวศิลปิน</value></data>
+  <data name="ShowTitle" xml:space="preserve"><value>ชื่อการแสดง</value></data>
+  <data name="Image" xml:space="preserve"><value>URL รูปโปรโมต</value></data>
+  <data name="CustomerMessage" xml:space="preserve"><value>ข้อความถึงลูกค้า</value></data>
+  <data name="InternalNote" xml:space="preserve"><value>หมายเหตุภายใน</value></data>
+  <data name="Genres" xml:space="preserve"><value>แนวเพลงเฉพาะรอบ</value></data>
+  <data name="Weekly" xml:space="preserve"><value>แสดงทุกสัปดาห์</value></data>
+  <data name="RepeatThrough" xml:space="preserve"><value>แสดงซ้ำถึงวันที่</value></data>
+  <data name="Following" xml:space="preserve"><value>แก้ไขรอบนี้และรอบถัดไปในชุดเดียวกัน</value></data>
+  <data name="Occurrences" xml:space="preserve"><value>{0} รอบ</value></data>
+  <data name="Save" xml:space="preserve"><value>บันทึก</value></data>
+  <data name="CancelShow" xml:space="preserve"><value>ยกเลิกการแสดง</value></data>
+  <data name="Confirm" xml:space="preserve"><value>ยืนยันการนำการแสดงออก</value></data>
+  <data name="ConfirmCancel" xml:space="preserve"><value>ยกเลิกการแสดงนี้หรือไม่ คุณสามารถดูรายการจองที่ได้รับผลกระทบในประวัติการแสดงที่ยกเลิก</value></data>
+  <data name="KeepShow" xml:space="preserve"><value>เก็บการแสดงไว้</value></data>
+  <data name="CheckBookings" xml:space="preserve"><value>ดูรายการจองที่ได้รับผลกระทบ</value></data>
+  <data name="NoBookings" xml:space="preserve"><value>ไม่มีรายการจองที่ได้รับผลกระทบ</value></data>
+  <data name="Booking" xml:space="preserve"><value>การจอง {0} · บัญชี {1}</value></data>
+  <data name="CopyShow" xml:space="preserve"><value>คัดลอกการแสดง</value></data>
+  <data name="CopyDate" xml:space="preserve"><value>คัดลอกไปวันที่</value></data>
+  <data name="SelectArtist" xml:space="preserve"><value>เลือกศิลปินอย่างน้อยหนึ่งคน</value></data>
+  <data name="ValidDate" xml:space="preserve"><value>กรอกวันที่ให้บริการที่ถูกต้อง</value></data>
+  <data name="ValidStart" xml:space="preserve"><value>กรอกเวลาเริ่มแสดงในรูปแบบ 24 ชั่วโมง (HH:mm)</value></data>
+  <data name="ValidDuration" xml:space="preserve"><value>กรอกระยะเวลาเป็นจำนวนเต็มตั้งแต่ 1 ถึง 1,439 นาที</value></data>
+  <data name="ValidRepeat" xml:space="preserve"><value>เลือกวันที่สิ้นสุดภายในหนึ่งปีนับจากการแสดงครั้งแรก</value></data>
+  <data name="ValidImage" xml:space="preserve"><value>กรอก URL รูปภาพที่ขึ้นต้นด้วย HTTP หรือ HTTPS</value></data>
+  <data name="StageOverlap" xml:space="preserve"><value>เวทีนี้มีการแสดงของ {0} เวลา {1} ซ้อนกับรอบนี้</value></data>
+  <data name="ArtistOverlap" xml:space="preserve"><value>ศิลปินมีการแสดง {0} เวลา {1} ซ้อนกับรอบนี้</value></data>
+  <data name="Saved" xml:space="preserve"><value>บันทึกการแสดงแล้ว</value></data>
+  <data name="CancelledNotice" xml:space="preserve"><value>ยกเลิกการแสดงแล้ว</value></data>
+  <data name="Copied" xml:space="preserve"><value>คัดลอกการแสดงแล้ว</value></data>
+  <data name="WeekCopied" xml:space="preserve"><value>คัดลอกตารางทั้งสัปดาห์แล้ว</value></data>
+  <data name="StageAdded" xml:space="preserve"><value>เพิ่มเวทีแล้ว</value></data>
+  <data name="ReadOnlyDay" xml:space="preserve"><value>{0} ดูได้อย่างเดียว</value></data>
+  <data name="PastDayHint" xml:space="preserve"><value>วันที่ผ่านไปแล้วดูได้อย่างเดียว</value></data>
+</root>

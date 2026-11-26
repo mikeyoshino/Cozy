@@ -1,0 +1,204 @@
+@page "/"
+@layout AccountLayout
+@attribute [ExcludeFromInteractiveRouting]
+@inject IStringLocalizer<SharedResource> L
+
+<PageTitle>Hosey — Every night, connected.</PageTitle>
+<HeadContent>
+    <meta name="description" content="@L["LandingDescription"]" />
+</HeadContent>
+
+<header>
+    <a class="brand" href="#" aria-label="@L["LandingHome"]">hosey<span>®</span></a>
+    <nav aria-label="@L["LandingNavigation"]">
+        <a href="#experience">@L["LandingDiscover"]</a>
+        <a href="#features">@L["LandingForVenues"]</a>
+        <a href="#questions">@L["LandingFaq"]</a>
+    </nav>
+    <div class="nav-actions">
+        <a class="login" href="/studio/floor">@L["LandingDashboard"]</a>
+        <a class="button small" href="/onboarding">@L["LandingRegister"]</a>
+    </div>
+</header>
+<main>
+    <section class="hero">
+        <div class="lights" aria-hidden="true">
+            <div class="beam b1"></div>
+            <div class="beam b2"></div>
+            <div class="beam b3"></div>
+            <div class="haze"></div>
+            <div class="orbit"></div>
+            <div class="grid"></div>
+            <div class="grain"></div>
+        </div>
+        <div class="hero-content">
+            <p class="eyebrow">THE NIGHT STARTS WITH HOSEY</p>
+            <h1>@L["LandingHeroStart"]<br />@L["LandingHeroLead"]<span class="serif">@L["LandingHeroHighlight"]</span></h1>
+            <p class="hero-description">@L["LandingHeroDescription"]<br />@L["LandingHeroConnection"]</p>
+            <div class="actions">
+                <a class="button" href="/onboarding">@L["LandingTry"] <span class="plus">＋</span></a>
+                <a class="text-link" href="#experience">@L["LandingExplore"] <span class="play">▷</span></a>
+            </div>
+            <p class="micro">@L["LandingAudience"]</p>
+        </div>
+        <div class="hero-bottom">
+            <span>LESS WORK. MORE NIGHT.</span>
+            <button id="motion" data-play="@L["LandingPlay"]" data-pause="@L["LandingPause"]" data-play-label="@L["LandingPlayLabel"]" data-pause-label="@L["LandingPauseLabel"]" aria-pressed="false" aria-label="@L["LandingPauseLabel"]">Ⅱ <span>@L["LandingPause"]</span></button>
+            <a href="#experience">SCROLL TO EXPLORE <span>↓</span></a>
+        </div>
+        <div class="vertical-label" aria-hidden="true">VENUE MANAGEMENT / REIMAGINED</div>
+    </section>
+    <section class="intro section reveal" id="experience">
+        <div>
+            <p class="eyebrow mint">BUILT AROUND YOUR NIGHT</p>
+            <h2>@L["LandingIntroFirst"]<br />@L["LandingIntroLead"]<span class="muted">@L["LandingIntroHighlight"]</span></h2>
+        </div>
+        <p>@L["LandingIntroBookings"]<br />@L["LandingIntroTools"]<br />@L["LandingIntroTeam"]</p>
+    </section>
+    <section class="product section reveal" id="features">
+        <div class="product-copy">
+            <p class="eyebrow mint">EVERY TABLE, IN VIEW</p>
+            <h2>@L["LandingFloorFirst"]<br />@L["LandingFloorSecond"]</h2>
+            <p>@L["LandingFloorCopy"]</p>
+            <div class="feature-lines">
+                <span>@L["LandingFloorFlexible"]</span><span>@L["LandingFloorStatus"]</span><span>@L["LandingFloorEditor"]</span>
+            </div>
+            <a class="text-link" href="/demo/floor">@L["LandingTryStudio"] <span class="play">▷</span></a>
+        </div>
+        <div class="studio">
+            <div class="studio-top">
+                <strong><i class="mark">h</i> Venue Studio</strong><span>@L["LandingDemo"]</span>
+            </div>
+            <div class="studio-body">
+                <div class="studio-side">
+                    <span class="active">▦</span><span>◷</span><span>♫</span><span>▥</span><span>⚙</span>
+                </div>
+                <div class="floor">
+                    <div class="floor-heading">
+                        <div>
+                            <h3>MIDNIGHT SOCIAL</h3>
+                            <span>@L["LandingFloorName"]</span>
+                        </div>
+                        <span class="live">● LIVE VIEW</span>
+                    </div>
+                    <div class="stage">LIVE STAGE <span>♫</span></div>
+                    <div id="tables" class="tables">
+                        @for (var i = 1; i <= 16; i++)
+                        {
+                            var tableCode = $"T{i:00}";
+                            var booked = i is 2 or 5 or 8 or 10 or 15;
+                            <button type="button" class="table @(booked ? "booked" : null) @(i == 4 ? "selected" : null)" aria-pressed="@(i == 4 ? "true" : "false")"
+                                    aria-label="@L[booked ? "LandingTableBookedLabel" : "LandingTableFreeLabel", tableCode]"
+                                    data-title="@L[booked ? "LandingTableBookedTitle" : "LandingTableFreeTitle", tableCode]"
+                                    data-detail="@L[booked ? "LandingBookedDetail" : "LandingBookingDetail"]">@tableCode</button>
+                        }
+                    </div>
+                    <div class="floor-legend">
+                        <span><i></i> @L["LandingAvailable"]</span><span><i></i> @L["LandingBooked"]</span><span>@L["LandingTapTable"]</span>
+                    </div>
+                </div>
+            </div>
+            <div class="table-detail" id="table-detail" aria-live="polite">
+                <span class="check">✓</span>
+                <div>
+                    <strong>@L["LandingDefaultTable"]</strong>
+                    <p>@L["LandingBookingDetail"]</p>
+                </div>
+            </div>
+        </div>
+    </section>
+    <section class="night-strip reveal">
+        <div class="strip-inner">
+            <span>YOUR VENUE.</span><span class="outline">YOUR MUSIC.</span><span>YOUR NIGHT.</span><span class="star">✳</span>
+        </div>
+    </section>
+    <section class="section moments reveal">
+        <div class="section-heading">
+            <p class="eyebrow mint">ONE CONNECTED EXPERIENCE</p>
+            <h2>@L["LandingMomentsFirst"]<br /><span class="muted">@L["LandingMomentsSecond"]</span></h2>
+        </div>
+        <div class="feature-grid">
+            <article>
+                <div class="visual calendar">
+                    <div class="tiny-top">FRIDAY NIGHT <span>@L["LandingLineup"]</span></div>
+                    <div class="schedule"><b>21:00</b>
+                        <div>
+                            <strong>THE MIDNIGHT BAND</strong><span>Indie / Pop</span>
+                        </div>
+                        <i class="wave">▂▆▃█▅▂▆</i>
+                    </div>
+                    <div class="schedule dim"><b>23:00</b>
+                        <div>
+                            <strong>AFTER HOURS</strong><span>DJ set</span>
+                        </div>
+                        <i>♫</i>
+                    </div>
+                    <div class="publish">@L["LandingPublished"]</div>
+                </div>
+                <p class="eyebrow">SCHEDULE & PROMOTIONS</p>
+                <h3>@L["LandingScheduleTitle"]</h3>
+                <p>@L["LandingScheduleCopy"]</p>
+            </article>
+            <article>
+                <div class="visual radar">
+                    <div class="radar-ring r1"></div>
+                    <div class="radar-ring r2"></div>
+                    <div class="radar-ring r3"></div>
+                    <div class="radar-scan"></div>
+                    <span class="radar-point p1">♫</span><span class="radar-point p2">h</span><span class="venue-tag">MIDNIGHT SOCIAL <small>Live music tonight</small></span><span class="radar-center"></span>
+                </div>
+                <p class="eyebrow">DISCOVERY & BOOKING</p>
+                <h3>@L["LandingDiscoveryTitle"]</h3>
+                <p>@L["LandingDiscoveryCopy"]</p>
+            </article>
+            <article>
+                <div class="visual ticket">
+                    <div class="ticket-card">
+                        <div>
+                            <small>HOSEY / TONIGHT</small><strong>YOUR NIGHT<br />IS CONFIRMED.</strong><span>TABLE T04 · 4 GUESTS</span>
+                        </div>
+                        <div class="fake-qr" aria-hidden="true">▦</div>
+                    </div>
+                    <div class="checkin">@L["LandingCheckedIn"]</div>
+                </div>
+                <p class="eyebrow">TICKETING & CHECK-IN</p>
+                <h3>@L["LandingTicketTitle"]</h3>
+                <p>@L["LandingTicketCopy"]</p>
+            </article>
+        </div>
+        <p class="demo-note">@L["LandingPreviewNote"]</p>
+    </section>
+    <section class="section faq reveal" id="questions">
+        <div>
+            <p class="eyebrow mint">GOOD TO KNOW</p>
+            <h2>@L["LandingFaqTitle"]</h2>
+        </div>
+        <div>
+            <details open>
+                <summary>@L["LandingVenueQuestion"]</summary>
+                <p>@L["LandingVenueAnswer"]</p>
+            </details>
+            <details>
+                <summary>@L["LandingSizeQuestion"]</summary>
+                <p>@L["LandingSizeAnswer"]</p>
+            </details>
+            <details>
+                <summary>@L["LandingTrialQuestion"]</summary>
+                <p>@L["LandingTrialAnswer"]</p>
+            </details>
+        </div>
+    </section>
+    <section class="closing reveal">
+        <div class="closing-glow"></div>
+        <p class="eyebrow">MAKE ROOM FOR A BETTER NIGHT</p>
+        <h2>@L["LandingClosingFirst"]<br />@L["LandingClosingLead"] <span>Hosey.</span></h2>
+        <a class="button" href="/onboarding">@L["LandingTry"] <span class="plus">＋</span></a>
+        <p>@L["LandingClosingCopy"]</p>
+    </section>
+</main>
+<footer>
+    <a class="brand" href="#">hosey<span>®</span></a><span>Every night, connected.</span>
+    <div>
+        <a href="/demo/floor">@L["LandingViewDemo"]</a><span>© 2026 Hosey</span>
+    </div>
+</footer>

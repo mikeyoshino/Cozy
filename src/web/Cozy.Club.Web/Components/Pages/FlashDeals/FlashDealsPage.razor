@@ -1,0 +1,15 @@
+@page "/studio/flash-deals"
+@rendermode InteractiveServer
+
+<PageTitle>Flash Deal — Hosey</PageTitle>
+<CozyPageHeader Title="Flash Deal" Subtitle="เลือกข้อเสนอ ตรวจจำนวนที่ขายได้ และเปิดรับสิทธิ์" />
+<StudioVenueContext Context="venue">
+  @if (venue.HasAny(ClubPermissionGroups.DealReader))
+  {
+    <FlashDealManager Venue="@venue" @key="venue.Id" />
+  }
+  else
+  {
+    <p class="notice neutral">คุณไม่มีสิทธิ์จัดการดีลในสาขานี้</p>
+  }
+</StudioVenueContext>

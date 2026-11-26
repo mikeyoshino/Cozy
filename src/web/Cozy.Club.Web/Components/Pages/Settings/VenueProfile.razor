@@ -1,0 +1,16 @@
+@page "/studio/venue"
+
+<PageTitle>ข้อมูลร้านบนแอป — Hosey</PageTitle>
+<CozyPageHeader Title="ข้อมูลร้านบนแอป" Subtitle="ตั้งค่าและดูแลการดำเนินงานของร้าน" />
+
+<section class="card" style="max-width:760px">
+    <div>
+        <CozyTextInput Id="f-name" Label="ชื่อร้าน" name="name" Value="MIDNIGHT SOCIAL" required="required" />
+        <CozyTextInput Id="f-address" Label="ที่อยู่" name="address" Value="ทองหล่อ กรุงเทพฯ" required="required" />
+        <CozyTextInput Id="f-music" Label="แนวเพลง" name="music" Value="Indie / Soul / Alternative" />
+        <CozyTextInput Id="f-phone" Label="โทรศัพท์" name="phone" Type="tel" Value="021234567" required="required" />
+        <div class="modal-foot">
+            <CozyButton class="primary">บันทึกข้อมูลร้าน</CozyButton>
+        </div>
+    </div>
+</section>

@@ -1,0 +1,63 @@
+> The customer Feed, Radar, booking screens and startup animation now use native MAUI. The Android emulator run covers the flows listed in the [device verification record](../mobile-native-migration/DEVICE-VERIFICATION.md). iOS and real Stripe settlement still require verification. See the [native architecture](../mobile-native-migration/ARCHITECTURE.md).
+
+
+# Screen contract
+
+[Flow](FLOW.md) · [API](API.md). Use the supplied MOON Bar mock as the interaction reference and the existing dark/red mobile theme. The sample dates, prices, table labels and guest counts are data. Use localized strings, locale-aware currency and venue-local date/time. Show the next calendar date explicitly for times after midnight.
+
+| ID / entry | Content, primary action and navigation | Loading, empty, error and recovery |
+|---|---|---|
+| U01 Radar → venue peek | Tap a numbered cluster to fit its venues on the map as individually selectable pins. The search radius stays selected. A venue pin shows the featured artist and opens a sheet with the venue cover, artist names and performance times. Closing the sheet restores the fitted map. The nearby count opens the venue list. | Loading the venue picture and loading the lineup are independent. Venues without a cover use a placeholder. |
+| U02 Venue night | Cover image, venue tags, hours, horizontal date strip, lineup with artist/time/duration, appropriate “admission from” or “deposit from” footer. Open U03 on selected date. | Load profile once, skeleton for the selected night. Quiet night shows no lineup and still exposes tables. Distinguish cancelled acts from empty lineup; retain date on retry. |
+| U03 Night and party | U02 is the only date selector. U03 shows that date across Tables, Tickets and Deals. Changing the party size updates eligible tables and deals in place using the current night's inventory. A compatible table and arrival stay selected. Ticket quantities update the total in place. Back returns to U02 with that date selected. | Keep the scroll position and open table list. Disable Review when a selection is no longer valid. Live inventory changes use the latest party size; the server revalidates the selection on hold. |
+| U04 Choose | Tables shows stage, bar, entry, zones and labelled seats. Show selected/available/unavailable/too small/deal-ineligible, plus an accessible list with identical choices. Show one choice per physical table for the night. Label the time picker “Arrival time”. Once another guest holds or books the table, disable it across all arrival times and both table tabs. Tickets shows one event and counters per tier. Deals shows terms, quantity, inclusions, qualifying tables, arrival cutoff. Sticky footer shows pay-now and remaining obligation. Review opens U05. | Reserved and unsellable furniture remain visible in the layout. Missing layout is a configuration/unpublished state for tables; ticket-only events remain usable. Empty Tickets/Deals offers navigation to Tables. Changing day clears the selection, changing guests only clears invalid choices. Realtime updates preserve valid choices and explain removed ones. |
+| U05 Review + authentication | Return from existing login to the selected draft; acquire A05. Show name (trimmed, required), server total, fee, deposit or full amount, balance basis, guests/lines, pass inclusions and policy acceptance. Show hold countdown. Back to edit releases the hold. Submit A06 only once while in flight. | Hold conflict returns to U04 on the same night. Field validation is localized. Expiry disables Pay and offers reselection. Pending hold request survives restart. Changing the agreed price or terms requires new explicit consent. |
+| U06 Payment | Display the payment QR for a verified, unexpired PromptPay hold. Offer native QR export. Open an existing hosted session in the external browser only. Show “awaiting payment” or “checking payment” and access to My Bookings. Restore from provider redirect, app resume or process restart via booking ID and authenticated lookup. | No success animation on browser return alone. Use bounded polling with backoff while visible; pending can outlive the view. On verified failure or expiry offer another booking. On uncertain or late funds show a support reference; suppress another payment on the same uncertain attempt. |
+| U07 Pass | Show venue snapshot, reference, booked-for name, service night, table / zone / ticket quantities, arrival or first performance, amount paid and onsite balance. Table group pass and ticket QR codes follow separate admission rules. Back to Radar; link to U08. | Only confirmed, valid entitlements are scannable. Mark redeemed/checked-in, cancelled or superseded entitlements. Hide unavailable historical fields; keep actual paid amount. |
+| U08 My Bookings | Profile or pass → owned list → U06 for pending or U07 for confirmed. Show expired/failed entries and support instructions for exceptions. | Skeleton for first load; empty list links to Radar; offline shows last known status labelled with update time. Re-authentication restores only that customer's data. |
+| U09 Club sales setup | Existing floor editor selects physical tables and furniture. Inventory editor maps tables to dated sessions, capacities, zones, price basis and deposit. Calendar generates sessions with preview of exceptions; a separate Publish action opens the configured night. Ticket-only publication works without a floor. Editors configure ticket tiers and deals. | New venue starts with no published layout. Show unmatched legacy rows and per-date generation conflicts. Stale versions offer reload; closing or editing sold stock lists affected bookings. |
+| U10 Club hours/rules | Venue account → rules and opening hours → weekly periods, exceptions, hold/grace, horizon, cutoff and versioned policy. Use shared Cozy input/validation components. | Populate actual persisted settings. Render actionable “configure before publishing” for missing rules. Disable save until valid; version conflict preserves the pending edit for comparison. |
+| U11 Club service-night roster | Choose night, filter status, search booking name/reference/table. Paged results lead to booking breakdown, arrival, benefit verification/redemption or ticket check-in. Show paid and remaining amounts distinctly. | Empty night offers another date. Expired QR, wrong venue, duplicate scan and unavailable camera each have a text result or manual lookup. Refresh the current row and preserve filters. |
+| U12 Club payment exceptions | Authorized finance operator sees reason, booking reference, expected vs received amounts, timestamps and resolution history. Submit disposition with evidence. | Empty queue is a valid state. A version conflict reloads case history. A retry must not perform another financial action. |
+
+## Original UI reference
+
+The visual reference is the owner's [cozy-booking-flow.html](C:/Users/Admin/Downloads/cozy-booking-flow.html). It lives outside the repository. The Android app bundles the [booking styles and artwork](../../../src/mobile/Cozy.User.App/Resources/Raw/booking), so rendering does not require access to Downloads. The original renderer names below identify the relevant mock screens.
+
+[View the initial mock comparison](booking-ui-comparison.webp) for the venue, floor and confirmed pass. This baseline predates the Thai-first revision and single date selector. The right column uses real responses from an isolated development API, including the MOON Bar floor published for 4 December and a confirmed Friday booking.
+
+| Screens | Reference in the mockup |
+|---|---|
+| U01–U02 · Radar, venue and nightly lineup | `radar()`, `venue()`, `dateButtons()` |
+| U03–U04 · Future date, table, tickets and deals | `booking()`, `dateButtons()`, `floorPlan()`, `ticketsPanel()`, `dealsPanel()` |
+| U05 · Review | `review()` |
+| U07–U08 · Confirmation and booking history | `confirmation()`, `bookingsModal()` |
+
+U06 replaces the mock?s demo confirmation with server-authoritative payment state and native PromptPay QR presentation. U09–U12 describe the Club Web workflows that support those customer screens.
+
+## Implemented entry points
+
+From Android Radar, tap a venue and open its detail page. The venue and product screens share a selected service night. Tables, tickets and deals read the published options for that date. Review shows the payment due now and the remaining amount at the venue. The Android payment return and My Bookings both restore server-side status. A confirmed group or ticket pass can display its admission code as a QR.
+
+The Android customer app starts in Thai. The selected-venue Radar card uses the shop's banner and a readable lineup. The map header contains filter and recenter controls. Dragging the radius refits the map around the current GPS point while the filter panel stays open. At the fitted scale, venues appear individually up to 5 km and nearby pins can cluster beyond 5 km. Selecting a genre searches immediately. Closing the panel keeps both selections. The booking options open directly on party size and product tabs. The 411 × 914 CSS-pixel design comparison uses the original mock for shared components and separate assertions for these product changes.
+
+Selecting a Radar venue from a pin or the nearby list opens its sheet immediately. The camera pans and zooms from the current view to the selected pin above the sheet over 650 ms. Reduced-motion preferences skip the animation. Google Maps keeps one dark style and uses subdued expressway names for orientation. The fallback overview has no place labels and shows one main road when zoomed in. Map pins show the venue icon or artist portrait, with a numeric badge for clusters. Venue names remain accessible to screen readers and appear visually in the nearby list and the selected venue sheet alongside the address. Closing it restores the earlier viewport and keeps the chosen search radius.
+
+[View the current Thai flow on the Android emulator](booking-thai-flow.webp). The three screens show the radar artist portrait and venue sheet, the uploaded banner and date picker, and the same selected night on the table tab. The development artists use illustrative concert photography. Catalog images for venue-managed artists come from their saved profiles.
+
+| Studio route | Staff interaction |
+|---|---|
+| `/studio/rules`, `/studio/hours` | Manage the venue cover, policy and booking limits on Rules. Edit weekly hours, closures and special dates on Hours. |
+| `/studio/booking-nights` | Select a saved layout, preview table generation by date range and weekday, create inventory, then publish a particular night. |
+| `/studio/inventory` | Adjust prices, deposits, capacity, arrival choices and sale windows on existing nightly tables. |
+| `/studio/ticket-types` | Choose a performance, edit tier capacity, price, sale dates and maximum quantity. |
+| `/studio/promotions` | Select package or minimum-spend terms, deposit, eligible tables, arrival deadline and inclusions. Activate the offer via the existing deal screen. |
+| `/studio/reservations`, `/studio/check-in` | Filter the nightly roster, view balances, record group arrival or enter an individual ticket's code. A keyboard-emulating scanner can enter the same code. |
+| `/studio/payment-exceptions` | Filter open/resolved cases, inspect amounts and record the external evidence and disposition. |
+
+## Interaction invariants
+
+* Preserve the chosen service date when switching tabs, pushing login, entering checkout or returning from details. On Tables ↔ Deals ↔ Tickets clear incompatible product state. Editing party, chosen tier, arrival or terms invalidates consent. Explicitly show the event selector if the same night has multiple ticketed gigs.
+* Screen reader order follows date → choices → price → action. Add descriptive names to map objects and plus/minus buttons. Maintain touch targets of at least 48 dp on Android. Announce material availability changes without moving focus. Scale text and allow long localized values to wrap above the sticky footer.
+* Server field keys map to component validation; the UI translates business reasons. Native Android and Blazor may use different components while sharing the same DTO meanings. Club pages use .razor for markup, .razor.cs for behavior, scoped CSS where needed and existing Cozy controls. HTML demo consent and demo-only stamps become venue policy consent and actual fulfillment status.
+* Primary fixture: 24 Nov Early Night displays THB 400 now and THB 1,200 at venue. Move to 25 Nov: selected offer and Review clear, tables remain available, no shows/tickets is an ordinary state. Move to 27 Nov: correct new lineup and chosen night persist through the pass.

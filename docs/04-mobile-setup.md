@@ -1,7 +1,10 @@
+> The customer Feed, Radar, booking screens and startup animation now use native MAUI. The Android emulator run covers the flows listed in the [device verification record](features/mobile-native-migration/DEVICE-VERIFICATION.md). iOS and real Stripe settlement still require verification. See the [native architecture](features/mobile-native-migration/ARCHITECTURE.md).
+
+
 # Mobile
 
-สถานะ: Radar implemented (compile-verified) — แท็บ Radar มีแผนที่ Google + GPS + ตัวกรอง + sheet/detail ครบแล้ว
-และ compile ผ่านทั้ง solution แต่ยังไม่ได้รันบน emulator เพราะเครื่องนี้ยังไม่มี Google Maps API key (ดูหัวข้อ Google Maps key)
+แท็บ Radar แสดงร้านจากพิกัดที่ลงทะเบียนไว้ใน Club App ทดสอบบน Android Emulator ด้วย GPS จำลองที่ทองหล่อและแผนที่สำรองแล้ว ทั้งการปรับรัศมี เปิดรายการร้าน และดูรายละเอียดร้าน หากต้องการแผนที่ถนนของ Google ให้ตั้งค่าตามหัวข้อ Google Maps key
+
 ส่วน Feed/Profile ใช้งานได้จริงด้วย API client — Community/Marketplace ยังเป็นหน้าเปล่าเพราะฝั่ง server ยังไม่มี endpoint ให้อ่าน
 
 ## Projects
@@ -21,7 +24,7 @@ src/mobile/
 
 ```csharp
 var result = await api.GetFeedAsync(new GetFeedQuery());
-if (!result.Success) { Error = result.Message; }   // result.Code = 1400 ฯลฯ
+if (!result.Success) { Error = result.UserMessage; }   // result.Code = 1400 ฯลฯ
 else foreach (var post in result.Data!.Posts) { ... }
 ```
 
@@ -41,7 +44,7 @@ Google Sans ไม่มี glyph ไทย (เจตนา) ข้อควา
 | หน้า | เรียกใช้อะไร | หมายเหตุ |
 |---|---|---|
 | `Features/Feed/FeedPage` | `GetFeedQuery` | RefreshView + CollectionView |
-| `Features/Radar/RadarPage` | `GetGenresQuery`, `SearchRadarQuery` | แผนที่ Google (MPowerKit) + pin ศิลปิน + วงรัศมี; center จาก GPS หรือทองหล่อเมื่อไม่ได้สิทธิ์ |
+| `Features/Radar/RadarPage` | `GetGenresQuery`, `SearchRadarQuery`, `GetVenueScheduleQuery` | หมุดและรายการร้านตามพิกัดที่ร้านลงทะเบียน เรียงตามระยะทาง แตะร้านเพื่อดูตารางแสดงและข้อเสนอ |
 | `Features/Profile/ProfilePage` | `GetMeQuery`, `VerifyOtpCommand` | กรอกเบอร์ → กดเข้าสู่ระบบ (OTP ตอนนี้รับ `123456`) |
 
 `Community` / `Marketplace` เป็น `ContentPage` เปล่า — รอ endpoint ฝั่ง server
@@ -57,31 +60,29 @@ Google Sans ไม่มี glyph ไทย (เจตนา) ข้อควา
 
 ## Google Maps key
 
-ซอร์สในเครื่องนี้ยังใช้ placeholder `REPLACE_WITH_GOOGLE_MAPS_API_KEY` — ยังไม่มี key จริง จึงยังไม่เคยรันแผนที่บน emulator
-ถ้าไม่มี/ไม่ถูกต้อง key แผนที่จะไม่ขึ้น (เจอช่องว่างหรือเทา) แต่หน้า Radar ยังแสดงลิสต์ได้
+หน้า Radar ใช้แผนที่สำรองแสดงตำแหน่งผู้ใช้ วงรัศมี และหมุดจาก API ได้เมื่อใช้ placeholder หากต้องการแผนที่ถนนของ Google ให้กำหนด Maps SDK key สำหรับแอป
 
-- **Android:** แทน `REPLACE_WITH_GOOGLE_MAPS_API_KEY` ใน `src/mobile/Cozy.User.App/Platforms/Android/AndroidManifest.xml`
-  (`com.google.android.geo.API_KEY`) — Android build อ่าน key จาก manifest เท่านั้น
+- **Android:** วาง API key หนึ่งบรรทัดใน `src/mobile/Cozy.User.App/.env.android-maps` (Git ignore) หรือกำหนด environment variable `COZY_ANDROID_MAPS_API_KEY` ก่อน build แล้วติดตั้งแอปใหม่ ตัวแปร environment มีลำดับสูงกว่าไฟล์ในเครื่อง
 - **iOS:** ส่ง key เป็น argument ของ `UseMPowerKitGoogleMaps(...)` ใน `src/mobile/Cozy.User.App/MauiProgram.cs`
   ภายใน `#if IOS` (Android ไม่ใช้ค่านี้)
 - **Billing:** ต้องเปิด billing ใน Google Cloud project และเปิด Maps SDK for Android (และ Maps SDK for iOS ถ้าทำ iOS) ก่อน key ถึงจะใช้ได้
 - ห้าม commit key จริง — ใช้ placeholder ใน repo แล้วใส่ key เฉพาะเครื่อง/CI secret
 
-## ทดสอบบน emulator (ยัง unverified)
+## ทดสอบร้านในรัศมีบน Android emulator
 
-checklist นี้ยังไม่ได้รัน เพราะไม่มี Google Maps key — ต้องใช้ system image ที่มี Google Play services/Google APIs (ไม่ใช่ AOSP image)
+1. รัน Customer API ในโหมด Development ตามคำสั่งด้านล่าง เพื่อสร้างข้อมูลตัวอย่างใน PostgreSQL ฐานเดียวกับที่ Club API ใช้ลงทะเบียนร้าน
+2. ตั้งตำแหน่ง emulator เป็นทองหล่อด้วย `adb emu geo fix 100.5820 13.7400` (ลองจิจูดก่อนละติจูด) เปิดแท็บเรดาร์และอนุญาตตำแหน่ง หากปฏิเสธสิทธิ์ แอปจะระบุว่าใช้ตำแหน่งตัวอย่างทองหล่อ
+3. เลือกแนวเพลงทั้งหมด ที่รัศมี 1 กม. จะพบ **Soi Corner Café** ห่างประมาณ 0.2 กม. ขยายเป็น 5 กม. แล้วจะพบ **Phrom Phong Terrace** ห่างประมาณ 1.8 กม. ทั้งสองร้านมาจาก server seed และไม่มีรอบแสดง
+4. แตะหมุดหรือชื่อร้านเพื่อตรวจรายละเอียด ร้านที่ลงทะเบียนผ่าน Club App และเปิดใช้งานจะแสดงตามพิกัดจริงเมื่ออยู่ภายในวงรัศมี
 
-- [ ] ใส่ key แล้วเปิดแอป: แผนที่ Google ขึ้นจริง (ไม่ใช่ช่องว่าง/เทา) — ยืนยัน key + billing
-- [ ] ตั้ง location ของ emulator (Extended controls → Location → เช่น `13.7400, 100.5820`) แล้วเปิดแท็บ Radar: center = ตำแหน่งเครื่อง, ป้าย "ตำแหน่งของคุณ"
-- [ ] กด "ตำแหน่งฉัน" แล้ว **อนุญาต** permission: center ขยับตาม GPS ปัจจุบัน
-- [ ] **ปฏิเสธ** permission: center = ทองหล่อ + ป้าย "ตำแหน่งตัวอย่าง · ทองหล่อ" (fallback)
-- [ ] pin รูปศิลปินขึ้นครบตามข้อมูล seed + วงรัศมีตามสไลเดอร์
-- [ ] แตะ pin → pin ถูก highlight และ sheet เลื่อนไปอีเวนต์นั้น
-- [ ] แตะรายการใน sheet → detail แสดงอีเวนต์ + ตารางงานถัดไปของร้าน (`GetVenueSchedule`)
-- [ ] แตะ chip genre → โหลดใหม่ด้วย `genreIds` ที่เลือก; แตะ "ทั้งหมด" → เคลียร์ตัวกรอง
-- [ ] ลากสไลเดอร์รัศมี → debounce 400ms แล้วยิง API ครั้งเดียว (ไม่ยิงรัว)
-- [ ] ปิด API แล้วเปิดหน้า → error banner + ปุ่ม "ลองใหม่"; ตั้ง location ไกลจนไม่มีอีเวนต์ → empty state
-- [ ] หมุน/สลับ tab แล้วกลับมา → แผนที่ยังแสดง center/radius/pins เดิม (ViewModel เป็น singleton)
+## ทดสอบการอัปเดตสดและจองตั๋วใบสุดท้าย
+
+1. เปิดรายละเอียดร้านบน Android แล้วแก้เวลาการแสดงจาก Club App ที่ใช้ฐานข้อมูลเดียวกัน เมื่อบันทึกแล้วให้สังเกตเวลาในแถวเดิมและตำแหน่งที่เลื่อนอ่านอยู่
+2. เปิดหน้าจองของร้านเดียวกันด้วยบัญชีลูกค้าสองบัญชี เลือกตั๋วที่เหลือหนึ่งใบ เมื่อบัญชีแรกกดจอง ยอดที่อีกบัญชีเห็นจะลดลง หากกดพร้อมกัน API จะให้สิทธิ์เพียงบัญชีเดียว
+3. การจองจะกันตั๋วหรือโต๊ะไว้สูงสุด 10 นาที ตรวจเวลาหมดอายุจากรายการจอง เมื่อหมดเวลาโดยยังไม่ได้ชำระ สิทธิ์จะกลับมาให้จองได้ ใน Development ระบบใช้ผู้ให้บริการชำระเงินจำลอง
+4. หากเน็ตหลุดขณะกดจอง ให้เปิดร้านเดิมด้วยบัญชีเดิมแล้วลองคำขอเดิมอีกครั้ง แอปเก็บจำนวนและรหัสคำขอไว้บนเครื่องจนได้รับผลยืนยัน เมื่อชำระสำเร็จแล้วจะดูรหัสเข้าชมแต่ละใบได้ในรายการจอง
+
+Customer API รับเหตุการณ์หลัง PostgreSQL ยืนยันธุรกรรม แล้วแจ้งมือถือผ่าน SignalR ที่ `/hubs/venues` แอปโหลดข้อมูลจาก HTTP เมื่อเปิดหน้าและหลังเชื่อมต่อใหม่ ในระบบที่ติดตั้งแยกเครื่องให้ใช้ฐานข้อมูลเดียวกันสำหรับ Club API และ Customer API และเปิดเส้นทาง Hub ผ่าน reverse proxy ด้วย
 
 ## Build / run
 

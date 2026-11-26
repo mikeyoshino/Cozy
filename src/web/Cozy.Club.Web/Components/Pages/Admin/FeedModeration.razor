@@ -1,0 +1,219 @@
+@page "/admin/feed"
+@layout AccountLayout
+@rendermode InteractiveServer
+@attribute [Authorize(Policy = PlatformAdminSessions.Policy)]
+@using Microsoft.AspNetCore.Components.Authorization
+@using Cozy.Contracts.Features.Feed.V2
+
+<PageTitle>@L["Text028"] Cozy</PageTitle>
+<AuthorizeView Policy="@PlatformAdminSessions.Policy">
+  <NotAuthorized>
+    <main class="admin-shell">
+      <h1>@L["Text020"]</h1>
+      <a href="/admin/login">@L["Text029"]</a>
+    </main>
+  </NotAuthorized>
+  <Authorized>
+    <main class="admin-shell">
+      <header class="admin-header">
+        <div>
+          <span class="eyebrow">COZY / PLATFORM</span>
+          <h1>@L["Text030"]</h1>
+          <p>@L["Text031"]</p>
+        </div>
+        <form method="post" action="/admin/sign-out">
+          <AntiforgeryToken />
+          <CozyButton type="submit">@L["Text032"]</CozyButton>
+        </form>
+      </header>
+      <nav class="admin-tabs" aria-label="@L["Text009"]">
+        <CozyButton Class="@(tab == "posts" ? "active" : "")" @onclick='() => SwitchAsync("posts")'>@L["Text011"]</CozyButton>
+        <CozyButton Class="@(tab == "reports" ? "active" : "")" @onclick='() => SwitchAsync("reports")'>@L["Text013"]</CozyButton>
+        <CozyButton Class="@(tab == "media" ? "active" : "")" @onclick='() => SwitchAsync("media")'>@L["Text015"]</CozyButton>
+      </nav>
+      <form class="admin-filters" @onsubmit="RefreshAsync" @onsubmit:preventDefault>
+        <label>@L["Text033"]<select @bind="status">
+            <option value="">@L["Text021"]</option>
+            @foreach (var value in Statuses)
+            {
+              <option value="@value">@Label(value)</option>
+            }
+          </select>
+        </label>
+        @if (tab == "posts")
+        {
+          <label>@L["Text022"]<input @bind="query" placeholder="@L["Text010"]" maxlength="200" />
+          </label>
+        }
+        <CozyButton type="submit" disabled="@busy">@L["Text034"]</CozyButton>
+      </form>
+      @if (error is not null)
+      {
+        <p class="admin-error" role="alert">@error</p>
+      }
+      @if (notice is not null)
+      {
+        <p role="status">@notice</p>
+      }
+      @if (busy)
+      {
+        <p role="status">@L["Text035"]</p>
+      }
+      @if (tab == "posts")
+      {
+        <CozyTable TItem="PostDetails" Label="@L["Text011"]" Items="posts" PageSize="20" EmptyText="@L["Text012"]">
+          <Header>
+            <th>@L["Text036"]</th>
+            <th>@L["Text033"]</th>
+            <th>@L["Text037"]</th>
+            <th>@L["Text038"]</th>
+          </Header>
+          <Row Context="post">
+            <td>
+              <strong>@post.Author.DisplayName</strong>
+              <p class="admin-excerpt">@post.Text</p>
+            </td>
+            <td>@Label(post.Status)</td>
+            <td>@Date(post.PublishedAt)</td>
+            <td>
+              <CozyButton disabled="@busy" @onclick="() => OpenPostAsync(post.Id)">@L["Text039"]</CozyButton>
+            </td>
+          </Row>
+          <Pagination>
+            <CozyCursorPagination HasPrevious="@(cursors.Count > 0)" HasNext="hasMore" Previous="PreviousAsync" Next="NextAsync" />
+          </Pagination>
+        </CozyTable>
+      }
+      else if (tab == "reports")
+      {
+        <CozyTable TItem="ReportRow" Label="@L["Text013"]" Items="reports" PageSize="20" EmptyText="@L["Text014"]">
+          <Header>
+            <th>@L["Text040"]</th>
+            <th>@L["Text041"]</th>
+            <th>@L["Text042"]</th>
+            <th>@L["Text038"]</th>
+          </Header>
+          <Row Context="report">
+            <td>@Label(report.Reason)</td>
+            <td>@Label(report.Status)<br />@(report.ReviewerId?.ToString() ?? L["Text023"])</td>
+            <td>@Date(report.CreatedAt)</td>
+            <td>
+              <CozyButton disabled="@busy" @onclick="() => OpenReportAsync(report.Id)">@L["Text039"]</CozyButton>
+            </td>
+          </Row>
+          <Pagination>
+            <CozyCursorPagination HasPrevious="@(cursors.Count > 0)" HasNext="hasMore" Previous="PreviousAsync" Next="NextAsync" />
+          </Pagination>
+        </CozyTable>
+      }
+      else
+      {
+        <CozyTable TItem="MediaRow" Label="@L["Text015"]" Items="media" PageSize="20" EmptyText="@L["Text016"]">
+          <Header>
+            <th>@L["Text043"]</th>
+            <th>@L["Text033"]</th>
+            <th>@L["Text044"]</th>
+            <th>@L["Text038"]</th>
+          </Header>
+          <Row Context="job">
+            <td>@job.MediaId<br />
+              <small>@job.OwnerId</small>
+            </td>
+            <td>@Label(job.Status)</td>
+            <td>@job.Attempts / @Label(job.ErrorCode ?? "")</td>
+            <td>
+              <CozyButton disabled="@(busy || job.Status != "Failed" || job.ErrorCode != "media_processing_unavailable")" @onclick="() => SelectMedia(job)">@L["Text045"]</CozyButton>
+            </td>
+          </Row>
+          <Pagination>
+            <CozyCursorPagination HasPrevious="@(mediaPage > 1)" HasNext="hasMore" Previous="PreviousAsync" Next="NextAsync" />
+          </Pagination>
+        </CozyTable>
+      }
+      @if (selectedPost is not null || selectedMedia is not null)
+      {
+        <section class="card admin-detail" aria-label="@L["Text017"]">
+          <div class="admin-header">
+            <h2>@L["Text017"]</h2>
+            <CozyButton @onclick="Close">@L["Text046"]</CozyButton>
+          </div>
+          @if (selectedPost is { } detail)
+          {
+            <p>
+              <strong>@detail.Author.DisplayName</strong> · @Label(detail.Status) · @Date(detail.PublishedAt)</p>
+            <p class="admin-post-text">@detail.Text</p>
+            @if (detail.Venue is not null)
+            {
+              <p>@L["Text047"] @detail.Venue.Name</p>
+            }
+            <div class="admin-images">
+              @foreach (var item in detail.Media)
+              {
+                var image = item.Variants.FirstOrDefault();
+                if (image is not null)
+                {
+                  <a href="@($"/admin/media/{item.Id}/{image.Type}")" target="_blank" rel="noopener">
+                    <img src="@($"/admin/media/{item.Id}/{image.Type}")" alt="@L["Text018"]" loading="lazy" />
+                  </a>
+                }
+              }
+            </div>
+            @if (selectedReport is { } report)
+            {
+              <h3>@L["Text013"]</h3>
+              <p>@Label(report.Reason) · @Label(report.Status)</p>
+              <p>@L["Text048"] @report.ReporterId</p>
+              <p>@L["Text049"] @(report.ReviewerId?.ToString() ?? L["Text023"])</p>
+              @if (report.Resolution is not null)
+              {
+                <p>@L["Text050"] @Label(report.Resolution)</p>
+              }
+            }
+          }
+          @if (selectedMedia is { } selected)
+          {
+            <p>@L["Text051"] @selected.MediaId · @Label(selected.ErrorCode ?? "")</p>
+          }
+          <label>@L["Text052"]<textarea @bind="reason" @bind:event="oninput" maxlength="1000" placeholder="@L["Text019"]" />
+          </label>
+          <div class="admin-actions">
+            @if (selectedPost is { } actionable)
+            {
+              <CozyButton disabled="@(busy || string.IsNullOrWhiteSpace(reason) || actionable.Status is not ("Published" or "Removed"))" @onclick="ModerateAsync">@(actionable.Status == "Removed" ? L["Text025"] : L["Text026"])</CozyButton>
+            }
+            @if (selectedReport is { Status: not "Resolved" })
+            {
+              <CozyButton disabled="@(busy || string.IsNullOrWhiteSpace(reason))" @onclick="AssignAsync">@L["Text053"]</CozyButton>
+              <label>@L["Text054"]<select @bind="decision">
+                  <option value="dismiss">@L["Text027"]</option>
+                  <option value="remove">@L["Text026"]</option>
+                </select>
+              </label>
+              <CozyButton disabled="@(busy || string.IsNullOrWhiteSpace(reason))" @onclick="ResolveAsync">@L["Text055"]</CozyButton>
+            }
+            @if (selectedMedia is not null)
+            {
+              <CozyButton disabled="@(busy || string.IsNullOrWhiteSpace(reason))" @onclick="RetryAsync">@L["Text056"]</CozyButton>
+            }
+          </div>
+          @if (selectedPost is not null)
+          {
+            <h3>@L["Text057"]</h3>
+            @if (audit.Count == 0)
+            {
+              <p>@L["Text058"]</p>
+            }
+            @foreach (var entry in audit)
+            {
+              <article class="admin-audit">
+                <strong>@Label(entry.Permission)</strong> · @Date(entry.Timestamp)<p>@AuditState(entry.Before) → @AuditState(entry.After)</p>
+                <p>@entry.Reason</p>
+                <small>@L["Text059"] @entry.ActorId</small>
+              </article>
+            }
+          }
+        </section>
+      }
+    </main>
+  </Authorized>
+</AuthorizeView>

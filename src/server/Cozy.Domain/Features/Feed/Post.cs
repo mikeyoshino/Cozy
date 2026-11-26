@@ -11,6 +11,15 @@ public enum PostVisibility
   Group = 2
 }
 
+public enum PostStatus
+{
+  Published = 0,
+  PendingMedia = 1,
+  Failed = 2,
+  Removed = 3,
+  Deleted = 4
+}
+
 /// <summary>A feed post written by a user or a venue. Media is referenced, not embedded.</summary>
 public sealed class Post : AggregateRoot<PostId>
 {
@@ -35,6 +44,12 @@ public sealed class Post : AggregateRoot<PostId>
 
   public int LikeCount { get; private set; }
 
+  public PostStatus Status { get; private set; } = PostStatus.Published;
+
+  public DateTimeOffset? PublishedAt { get; private set; }
+
+  public long Version { get; private set; }
+
   public DateTimeOffset CreatedAt { get; private set; } = DateTimeOffset.UtcNow;
 
   public static Post Publish(
@@ -52,8 +67,68 @@ public sealed class Post : AggregateRoot<PostId>
     return new Post(new PostId(Guid.NewGuid()), Guard.NotEmpty(authorUserId, nameof(authorUserId)), venueId, text.Trim())
     {
       MediaUrl = mediaUrl,
-      Visibility = visibility
+      Visibility = visibility,
+      PublishedAt = DateTimeOffset.UtcNow
     };
+  }
+
+  public static Post RequestPublication(Guid authorUserId, string text, Guid? taggedVenueId,
+    bool hasAttachments, bool attachmentsReady, DateTimeOffset now)
+  {
+    if (text is null || text.Length > 500 ||
+        (string.IsNullOrWhiteSpace(text) && taggedVenueId is null && !hasAttachments) ||
+        taggedVenueId == Guid.Empty)
+    {
+      throw new DomainException("post_invalid", "Provide text, photos or a venue; text must not exceed 500 characters.");
+    }
+    return new Post(new PostId(Guid.NewGuid()), Guard.NotEmpty(authorUserId, nameof(authorUserId)), taggedVenueId, text)
+    {
+      CreatedAt = now,
+      Status = hasAttachments && !attachmentsReady ? PostStatus.PendingMedia : PostStatus.Published,
+      PublishedAt = hasAttachments && !attachmentsReady ? null : now
+    };
+  }
+
+  public bool ReconcileMedia(bool allReady, bool permanentlyFailed, DateTimeOffset now)
+  {
+    if (Status != PostStatus.PendingMedia || (!allReady && !permanentlyFailed))
+    {
+      return false;
+    }
+    Status = permanentlyFailed ? PostStatus.Failed : PostStatus.Published;
+    PublishedAt = permanentlyFailed ? null : now;
+    Version++;
+    return true;
+  }
+
+  public void Delete(Guid caller)
+  {
+    if (caller != AuthorUserId)
+    {
+      throw new DomainException("post_forbidden", "Only the author can delete this post.");
+    }
+    Status = PostStatus.Deleted;
+    Version++;
+  }
+
+  public void RetryPublication()
+  {
+    if (Status != PostStatus.Failed)
+    {
+      throw new DomainException("post_conflict", "Only a failed post can be retried.");
+    }
+    Status = PostStatus.PendingMedia;
+    Version++;
+  }
+
+  public void Moderate(bool restore)
+  {
+    if ((restore && Status != PostStatus.Removed) || (!restore && Status != PostStatus.Published))
+    {
+      throw new DomainException("post_conflict", "Post is not in a moderatable state.");
+    }
+    Status = restore ? PostStatus.Published : PostStatus.Removed;
+    Version++;
   }
 
   public void Like() => LikeCount++;

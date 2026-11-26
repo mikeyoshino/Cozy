@@ -9,6 +9,8 @@ public sealed class TicketTypeConfiguration : IEntityTypeConfiguration<TicketTyp
     builder.Property(ticketType => ticketType.Name).HasMaxLength(120).IsRequired();
     builder.Property(ticketType => ticketType.Price).HasPrecision(12, 2);
     builder.Ignore(ticketType => ticketType.Remaining);
+    builder.Property(ticketType => ticketType.Sold).IsConcurrencyToken();
+    builder.Property(ticketType => ticketType.BookingVersion).IsConcurrencyToken();
     builder.HasIndex(ticketType => ticketType.GigId);
   }
 }
@@ -22,6 +24,7 @@ public sealed class TicketOrderConfiguration : IEntityTypeConfiguration<TicketOr
     builder.Property(order => order.UnitPrice).HasPrecision(12, 2);
     builder.Ignore(order => order.Total);
     builder.HasIndex(order => order.BuyerUserId);
+    builder.HasIndex(order => new { order.BuyerUserId, order.RequestKey }).IsUnique().HasFilter("request_key IS NOT NULL");
   }
 }
 
@@ -33,6 +36,8 @@ public sealed class TicketConfiguration : IEntityTypeConfiguration<Ticket>
     builder.Property(ticket => ticket.Id).HasConversion(id => id.Value, value => new TicketId(value));
     builder.Property(ticket => ticket.Code).HasMaxLength(32).IsRequired();
     builder.Property(ticket => ticket.FaceValue).HasPrecision(12, 2);
+    builder.Property(ticket => ticket.Status).IsConcurrencyToken();
+    builder.Property(ticket => ticket.OwnerUserId).IsConcurrencyToken();
     builder.HasIndex(ticket => ticket.Code).IsUnique();
     builder.HasIndex(ticket => ticket.OwnerUserId);
   }

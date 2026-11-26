@@ -3,5 +3,5 @@ namespace Cozy.Contracts.Features.Artists;
 
 public enum ArtistsErrorCode
 {
-  [ApiError(404, "ไม่พบศิลปินที่ระบุ")] ArtistNotFound = 1150
+  [ApiError(404, "Artist not found.")] ArtistNotFound = 1150
 }

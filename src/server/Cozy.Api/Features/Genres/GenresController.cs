@@ -10,6 +10,8 @@ public sealed class GenresController(ISender sender) : ApiControllerBase
   [HttpGet(GetGenresQuery.RouteTemplate)]
   [EndpointName(GetGenresQuery.RouteName)]
   [AllowAnonymous]
-  public async Task<IActionResult> Get(CancellationToken cancellationToken) =>
-    ToActionResult(await sender.Send(new GetGenresQuery(), cancellationToken));
+  public async Task<IActionResult> Get(CancellationToken cancellationToken)
+  {
+    return ToActionResult(await sender.Send(new GetGenresQuery(), cancellationToken));
+  }
 }

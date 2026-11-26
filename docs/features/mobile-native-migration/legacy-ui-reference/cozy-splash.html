@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080609">
+<meta name="color-scheme" content="dark">
+<title>Cozy — Your night starts here</title>
+<!--
+COZY · lightweight local WebView loading screen. No fonts, images, video or network requests.
+MAUI: package this file as Resources/Raw/cozy-splash.html (MauiAsset), read its text,
+then assign to WebView.Source = new HtmlWebViewSource { Html = html }.
+Wait for WebView.Navigated before invoking JavaScript; retain any earlier native ready/error state.
+Ready: await webView.EvaluateJavaScriptAsync("window.CozySplash.ready()");
+Then navigate/remove this WebView immediately; no animation delay is required.
+Error: CozySplash.error('Unable to load. Please try again.'); reset: CozySplash.reset();
+Status text: CozySplash.setStatus('Loading your experience'); state: CozySplash.state
+Calls are idempotent; reset explicitly starts a new loading cycle. Do not pass unescaped user text to JS.
+Optional design preview controls: append #preview when opening the HTML in a browser.
+This is an in-app loading view, not the operating system's native launch/splash asset.
+-->
+<style>
+:root{color-scheme:dark;--bg:#080609;--red:#ff354f;--soft:#ff8b95;--white:#fff3f3;--muted:#8e757d}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;background:var(--bg)}
+body{font-family:system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;color:var(--white);overflow:hidden;-webkit-tap-highlight-color:transparent}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid var(--soft);outline-offset:5px}
+.splash{position:relative;isolation:isolate;display:grid;place-items:center;width:100%;height:100%;min-height:240px;overflow:hidden;padding:max(24px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left));background:radial-gradient(ellipse at 50% 42%,#29091255,transparent 58%),var(--bg)}
+.atmosphere{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.wash{position:absolute;width:min(120vw,700px);height:min(120vw,700px);left:50%;top:42%;background:radial-gradient(ellipse,#ca142821,transparent 65%);transform:translate(-50%,-50%);opacity:.6;animation:wash 8s ease-in-out infinite alternate}
+.beam{position:absolute;top:-22%;left:65%;width:145px;height:200%;transform-origin:50% 0;transform:rotate(28deg);background:linear-gradient(90deg,transparent 5%,#e71a3503 30%,#f12b4530 49.3%,#ff8e9c66 50%,#f12b4522 50.7%,#e71a3503 70%,transparent 95%);animation:light-sweep 11s ease-in-out infinite alternate;opacity:.65}
+.beam.second{left:12%;width:210px;opacity:.3;transform:rotate(-27deg);animation:light-cross 15s ease-in-out infinite alternate}
+.beam.third{left:110%;width:90px;opacity:.3;animation-duration:17s;animation-delay:-7s}
+.floor{position:absolute;left:-20%;right:-20%;bottom:-16%;height:32%;border-top:1px solid #e9414d17;border-radius:50%;background:radial-gradient(ellipse at 50% 0,#c9213922,transparent 68%)}
+.brand-block{text-align:center;position:relative;width:min(100%,350px);padding-bottom:66px}
+.emblem{width:134px;height:134px;position:relative;margin:0 auto 30px;display:grid;place-items:center}
+.rim{position:absolute;inset:0;border:1px solid #c72d4130;border-radius:50%}
+.rim:after{content:'';position:absolute;inset:8px;border:1px solid #c72d4118;border-radius:50%}
+.arc{position:absolute;inset:0;border:1px solid transparent;border-top-color:#ff6a7b;border-right-color:#f32f4744;border-radius:50%;transform:rotate(-35deg);animation:orbit 6s linear infinite}
+.arc:after{content:'';position:absolute;right:17px;top:16px;width:4px;height:4px;border-radius:50%;background:#ffdce0;box-shadow:0 0 5px #ffb6c2,0 0 12px #f63753}
+.aura{position:absolute;inset:-29px;background:radial-gradient(circle,#f02b4019 15%,#e5253e09 40%,transparent 68%);animation:breathe 4s ease-in-out infinite alternate}
+.emblem svg{position:relative;width:80px;height:80px;overflow:visible}
+.logo{font-family:Arial,Helvetica,sans-serif;font-weight:750;font-size:72px;line-height:1.12;letter-spacing:-4.4px;margin:0;color:#fff2f2}
+.logo .period{color:var(--red)}
+.tagline{font-size:10px;letter-spacing:3.4px;font-weight:500;color:#c99da5;margin:19px 0 0}
+.subline{font-size:14px;line-height:1.9;color:#8e777e;margin:13px 0 0;font-weight:400}
+.loader{position:absolute;bottom:-18px;left:0;right:0;display:flex;align-items:center;justify-content:center;gap:11px;min-height:36px}
+.equalizer{height:17px;width:21px;display:flex;align-items:center;gap:3px;color:var(--red);flex-shrink:0}
+.equalizer i{display:block;background:currentColor;width:2px;height:14px;border-radius:2px;transform:scaleY(.4);animation:beat 1.15s ease-in-out infinite;transform-origin:center}
+.equalizer i:nth-child(2){height:19px;animation-delay:-.45s}
+.equalizer i:nth-child(3){height:13px;animation-delay:-.75s}
+.equalizer i:nth-child(4){height:16px;animation-delay:-.2s}
+.status{font-size:12px;color:#ad8993;line-height:1.8;margin:0;max-width:260px}
+.footer{position:absolute;bottom:max(35px,calc(env(safe-area-inset-bottom) + 18px));left:24px;right:24px;text-align:center;font-size:9px;letter-spacing:2.8px;color:#69535a}
+.footer b{font-weight:500;color:#a07a84}
+.motion{position:absolute;right:max(16px,env(safe-area-inset-right));bottom:max(21px,calc(env(safe-area-inset-bottom) + 4px));width:44px;height:44px;background:transparent;color:#7a5b65;border:0;border-radius:50%;font-size:13px}
+.motion:hover{color:#e99aa7;background:#ffffff05}
+.preview{position:absolute;bottom:84px;left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:5}
+.preview[hidden]{display:none}
+.preview button{border:1px solid #6a2838;background:#1c0d13;color:#e0b8c1;border-radius:8px;padding:10px 12px;font-size:12px;white-space:nowrap}
+.splash[data-state=ready] .equalizer{color:#ff9caa}
+.splash[data-state=ready] .equalizer i{animation:none;transform:scaleY(.7)}
+.splash[data-state=error] .equalizer{display:none}
+.splash[data-state=error] .status{color:#ff9ca9}
+.splash[data-state=ready] .arc,.splash[data-state=error] .arc,.splash[data-state=ready] .beam,.splash[data-state=error] .beam,.splash[data-state=ready] .aura,.splash[data-state=error] .aura,.splash[data-state=ready] .wash,.splash[data-state=error] .wash{animation-play-state:paused}
+.is-paused *, .is-hidden *{animation-play-state:paused!important}
+@keyframes orbit{to{transform:rotate(325deg)}}
+@keyframes beat{0%,100%{transform:scaleY(.3);opacity:.45}50%{transform:scaleY(1);opacity:1}}
+@keyframes light-sweep{from{transform:rotate(24deg);opacity:.35}to{transform:rotate(42deg);opacity:.65}}
+@keyframes light-cross{from{transform:rotate(-24deg)}to{transform:rotate(-43deg)}}
+@keyframes breathe{from{transform:scale(.9);opacity:.5}to{transform:scale(1.08);opacity:1}}
+@keyframes wash{to{opacity:1}}
+
+@media(max-height:560px){.emblem{width:96px;height:96px;margin-bottom:15px}.emblem svg{width:60px;height:60px}.logo{font-size:54px}.tagline{margin-top:13px;font-size:9px}.subline{margin-top:7px;font-size:12px}.brand-block{padding-bottom:35px}.loader{bottom:-6px}.footer{bottom:16px;font-size:8px}.motion{bottom:1px}.preview{bottom:46px}}
+@media(max-height:370px){.emblem{display:none}.brand-block{padding-bottom:30px}.footer{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}.beam{opacity:.35}.equalizer i{transform:scaleY(.65)}.motion{display:none}}
+
+.phone{width:100%;height:100%;position:relative;overflow:hidden;background:var(--bg)}
+.device-status,.home-indicator{display:none}
+@media(min-width:600px){
+ body{display:grid;place-items:center;background:#171417;padding:20px}
+ .phone{width:auto;height:min(844px,calc(100svh - 40px));aspect-ratio:390 / 844;border-radius:42px;border:1px solid #54434a;box-shadow:0 0 0 6px #0b090b,0 22px 65px #0008}
+ .device-status{position:absolute;z-index:10;left:26px;right:26px;top:19px;display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:600;color:#d9c8cd;pointer-events:none}
+ .device-island{position:absolute;top:-8px;left:50%;transform:translateX(-50%);width:88px;height:25px;background:#000;border-radius:20px}
+ .device-signal{display:flex;align-items:center}
+ .home-indicator{display:block;position:absolute;z-index:10;bottom:9px;left:50%;transform:translateX(-50%);height:4px;width:112px;background:#d2bdc3;border-radius:5px;opacity:.6;pointer-events:none}
+ .wash{width:120%;height:auto;aspect-ratio:1}
+ .tagline{font-size:9px;letter-spacing:2.6px}
+ .footer{font-size:8px;letter-spacing:2px;bottom:34px}
+ .motion{right:8px;bottom:20px}
+}
+</style>
+</head>
+<body>
+<div class="phone">
+<div class="device-status" aria-hidden="true"><span>9:41</span><span class="device-island"></span><span class="device-signal"><svg viewBox="0 0 48 14" width="48" height="14" fill="none"><path d="M1 12V9m4 3V6m4 6V3m4 9V1" stroke="currentColor" stroke-width="2"/><path d="M18 4a9 9 0 0 1 12 0m-10 3a6 6 0 0 1 8 0m-6 3a2 2 0 0 1 4 0" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><rect x="34" y="3" width="11" height="8" rx="2" stroke="currentColor"/><rect x="36" y="5" width="7" height="4" rx="1" fill="currentColor"/><path d="M47 5v4" stroke="currentColor"/></svg></span></div>
+<main class="splash" id="splash" data-state="loading" aria-busy="true" aria-label="Cozy Loading">
+<div class="atmosphere" aria-hidden="true"><div class="wash"></div><div class="beam"></div><div class="beam second"></div><div class="beam third"></div><div class="floor"></div></div>
+<div class="brand-block">
+<div class="emblem" aria-hidden="true"><span class="aura"></span><span class="rim"></span><span class="arc"></span><svg viewBox="0 0 80 80" fill="none"><defs><linearGradient id="red" x1="15" y1="15" x2="65" y2="65" gradientUnits="userSpaceOnUse"><stop stop-color="#ff9caa"/><stop offset=".45" stop-color="#ff3c58"/><stop offset="1" stop-color="#a50d2b"/></linearGradient></defs><path d="M56 23a23 23 0 1 0 0 34" stroke="url(#red)" stroke-width="9" stroke-linecap="round"/><circle cx="59" cy="40" r="4" fill="#ff405b"/></svg></div>
+<h1 class="logo" aria-label="Cozy">Cozy<span class="period" aria-hidden="true">.</span></h1>
+<p class="tagline">YOUR NIGHT STARTS HERE</p>
+<p class="subline">Good nights, made easy.</p>
+<div class="loader"><span class="equalizer" aria-hidden="true"><i></i><i></i><i></i><i></i></span><p class="status" id="status" role="status" aria-live="polite" aria-atomic="true">Getting your night ready</p></div>
+</div>
+<div class="footer" aria-hidden="true">GOOD NIGHTS. <b>GREAT STORIES.</b></div>
+<button class="motion" id="motion" type="button" aria-label="Pause animation" aria-pressed="false">II</button>
+<div class="preview" id="preview" hidden><button type="button" data-action="reset">Replay</button><button type="button" data-action="ready">Ready</button><button type="button" data-action="error">Error</button></div>
+</main>
+<div class="home-indicator" aria-hidden="true"></div>
+</div>
+<script>
+(function(){
+'use strict';
+var root=document.getElementById('splash'),label=document.getElementById('status'),motion=document.getElementById('motion');
+var state='loading',paused=false;
+function notify(){window.dispatchEvent(new CustomEvent('cozy:state',{detail:{state:state}}));}
+function change(next,message){
+ state=next;root.dataset.state=next;root.setAttribute('aria-busy',String(next==='loading'));
+ root.setAttribute('aria-label','Cozy '+(next==='loading'?'Loading':next==='ready'?'Ready':'Unable to load'));
+ label.textContent=message;notify();return state;
+}
+window.CozySplash={
+ get state(){return state;},
+ setStatus:function(message){if(state==='loading'&&typeof message==='string'&&message.trim())label.textContent=message;return state;},
+ ready:function(){if(state==='loading')change('ready','Ready. The night is yours.');return state;},
+ error:function(message){if(state==='loading')change('error',typeof message==='string'&&message.trim()?message:'Unable to load. Please try again.');return state;},
+ reset:function(){return change('loading','Getting your night ready');},
+ pause:function(value){paused=value!==false;root.classList.toggle('is-paused',paused);motion.setAttribute('aria-pressed',String(paused));motion.setAttribute('aria-label',paused?'Play animation':'Pause animation');motion.textContent=paused?'▷':'II';return paused;}
+};
+motion.addEventListener('click',function(){window.CozySplash.pause(!paused);});
+function visibility(){root.classList.toggle('is-hidden',document.hidden);}
+document.addEventListener('visibilitychange',visibility);visibility();
+if(window.location.hash==='#preview'){
+ document.getElementById('preview').hidden=false;
+ document.querySelectorAll('[data-action]').forEach(function(button){button.addEventListener('click',function(){var action=button.dataset.action;if(action==='error'){window.CozySplash.reset();window.CozySplash.error();}else{window.CozySplash[action]();}});});
+}
+window.dispatchEvent(new CustomEvent('cozy:loaded'));
+})();
+</script>
+</body></html>

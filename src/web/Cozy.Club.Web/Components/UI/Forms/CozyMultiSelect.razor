@@ -1,0 +1,33 @@
+@typeparam TItem
+@typeparam TValue
+@inherits CozyFieldControl
+
+<div class="field multi-select">
+    <div class="multi-heading">
+        <label id="@(Id + "-label")" for="@Id">@Label</label>
+        @LabelAction
+    </div>
+    <button type="button" class="multi-trigger" id="@Id" popovertarget="@ListId"
+            aria-invalid="@(Error == null ? null : "true")" aria-describedby="@(Error == null ? null : Id + "-error")"
+            aria-labelledby="@(Id + "-label " + Id + "-summary")" @attributes="Attributes">
+        <span id="@(Id + "-summary")" class="multi-values">
+            @if (Selected.Count == 0)
+            {
+                <span class="multi-placeholder">@Placeholder</span>
+            }
+            @foreach (var option in Options.Where(item => Selected.Contains(ItemValue(item))))
+            {
+                <span class="multi-chip">@ItemText(option)</span>
+            }
+        </span>
+        <CozyIcon Name="down" />
+    </button>
+    <div popover="auto" class="multi-options" role="group" id="@ListId" aria-labelledby="@(Id + "-label")">
+        @foreach (var option in Options)
+        {
+            var key = ItemValue(option);
+            <CozyCheckbox @key="key" Label="@ItemText(option)" Checked="@Selected.Contains(key)" CheckedChanged="value => Change(key, value)" />
+        }
+    </div>
+    <CozyValidationMessage Id="@(Id + "-error")" Message="@Error" />
+</div>

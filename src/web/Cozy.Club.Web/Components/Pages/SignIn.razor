@@ -1,0 +1,25 @@
+@page "/account/sign-in"
+@layout AccountLayout
+@attribute [ExcludeFromInteractiveRouting]
+@inject IStringLocalizer<SharedResource> L
+
+<PageTitle>@L["ClubPasswordSignIn"] — Hosey</PageTitle>
+<main class="signin-page">
+    <a class="signin-brand" href="/">hosey</a>
+    <section class="card">
+        <h1>@L["ClubPasswordSignIn"]</h1>
+        @if (Registered)
+        {
+            <p role="status">@L["ClubRegistrationSaved"]</p>
+        }
+        <EditForm Model="Model" FormName="club-password-login" OnSubmit="SubmitAsync" novalidate>
+            <CozyTextInput Id="signin-email" Label="@L["LandingEmail"]" Type="email" name="Input.Email"
+                           Value="@Model.Email" Error="@EmailError" autocomplete="username" />
+            <CozyTextInput Id="signin-password" Label="@L["ClubPassword"]" Type="password" name="Input.Password"
+                           Error="@PasswordError" autocomplete="current-password" />
+            <CozyValidationMessage Message="@Error" />
+            <CozyButton class="primary" type="submit">@L["ClubPasswordSignIn"]</CozyButton>
+        </EditForm>
+        <a href="/onboarding" data-enhance-nav="false">@L["LandingRegister"]</a>
+    </section>
+</main>

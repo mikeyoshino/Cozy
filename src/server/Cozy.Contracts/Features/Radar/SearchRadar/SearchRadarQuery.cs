@@ -1,6 +1,7 @@
 namespace Cozy.Contracts.Features.Radar.SearchRadar;
 
 using System.Globalization;
+using Cozy.Contracts.Features.Promotions;
 
 public sealed record SearchRadarQuery(
   double Latitude,
@@ -36,7 +37,18 @@ public sealed record SearchRadarQuery(
   }
 }
 
-public sealed record SearchRadarResponse(IReadOnlyList<RadarEvent> Events);
+public sealed record SearchRadarResponse(IReadOnlyList<RadarEvent> Events, IReadOnlyList<RadarOfferVenue>? Venues = null,
+  IReadOnlyList<RadarVenue>? NearbyVenues = null, DateTimeOffset? NextArtistChangeAtUtc = null);
+
+public sealed record RadarVenue(Guid VenueId, string VenueName, double Latitude, double Longitude,
+  double DistanceKm, string AddressLine, string? VenueArea = null, RadarFeaturedArtist? FeaturedArtist = null,
+  string TimeZoneId = "Asia/Bangkok");
+
+public sealed record RadarFeaturedArtist(Guid ArtistId, string ArtistName, string? ArtistImageUrl,
+  DateTimeOffset StartsAtUtc, DateTimeOffset EndsAtUtc);
+
+public sealed record RadarOfferVenue(Guid VenueId, string VenueName, double Latitude, double Longitude,
+  double DistanceKm, IReadOnlyList<PublicOffer> Offers);
 
 public sealed record RadarEvent(
   Guid Id,
@@ -52,7 +64,8 @@ public sealed record RadarEvent(
   decimal? PriceFrom,
   string Currency,
   double DistanceKm,
-  IReadOnlyList<Guid> GenreIds);
+  IReadOnlyList<Guid> GenreIds,
+  string? Title = null, string? StageName = null, string? CustomerMessage = null);
 
 public sealed class SearchRadarValidator : AbstractValidator<SearchRadarQuery>
 {

@@ -1,3 +1,5 @@
+using CommunityToolkit.Mvvm.Input;
+
 namespace Cozy.User.App.Features.Profile;
 
 using Cozy.Contracts.Features.Identity.VerifyOtp;
@@ -17,7 +19,7 @@ public sealed class ProfileViewModel : BaseViewModel
   {
     _api = api;
     _authStore = authStore;
-    SignInCommand = new AsyncCommand(SignInAsync);
+    SignInCommand = new AsyncRelayCommand(SignInAsync);
   }
 
   public string PhoneNumber
@@ -55,13 +57,27 @@ public sealed class ProfileViewModel : BaseViewModel
 
   public bool IsSignedOut => !IsSignedIn;
 
-  public AsyncCommand SignInCommand { get; }
+  public AsyncRelayCommand SignInCommand { get; }
 
-  public override Task OnAppearingAsync() => IsSignedIn ? Task.CompletedTask : LoadMeAsync();
+  public override Task OnAppearingAsync() => LoadMeAsync();
 
   private Task LoadMeAsync() => RunAsync(async () =>
   {
+    if (string.IsNullOrWhiteSpace(await _authStore.GetTokenAsync()))
+    {
+      IsSignedIn = false;
+      DisplayName = null;
+      return;
+    }
+
     var result = await _api.GetMeAsync();
+
+    if (result.HttpStatus == 401)
+    {
+      IsSignedIn = false;
+      DisplayName = null;
+      return;
+    }
 
     if (!result.Success || result.Data is null)
     {
@@ -72,13 +88,13 @@ public sealed class ProfileViewModel : BaseViewModel
     IsSignedIn = true;
   });
 
-  private Task SignInAsync() => RunAsync(async () =>
+  public Task SignInAsync() => RunAsync(async () =>
   {
     var result = await _api.VerifyOtpAsync(new VerifyOtpCommand(PhoneNumber, "123456", null));
 
     if (!result.Success || result.Data is null)
     {
-      Error = result.Message ?? "เข้าสู่ระบบไม่สำเร็จ";
+      Error = result.UserMessage ?? "เข้าสู่ระบบไม่สำเร็จ";
       return;
     }
 

@@ -1,0 +1,10 @@
+﻿@page "/studio/calendar"
+@attribute [Authorize]
+@rendermode InteractiveServer
+@inject IStringLocalizer<SharedResource> L
+
+<PageTitle>@L["PerformanceCalendar"] — Cozy Club</PageTitle>
+<StudioVenueContext Required="ClubPermission.ScheduleView" Context="venue">
+    <PerformanceCalendar @key="venue.Id" Venue="venue" />
+</StudioVenueContext>
+

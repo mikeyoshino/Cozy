@@ -1,0 +1,42 @@
+@inherits CozyStringFieldControl
+@implements IAsyncDisposable
+@inject IStringLocalizer<SharedResource> L
+
+<CozyField Id="@Id" Label="@Label" Error="@Error">
+    <div class="cozy-time" @ref="root">
+        <div class="cozy-measure-control">
+            <span class="measure-icon"><CozyIcon Name="clock" /></span>
+            <input id="@Id" type="text" inputmode="numeric" placeholder="HH:mm" autocomplete="off"
+                   @attributes="Attributes" aria-invalid="@AriaInvalid" aria-describedby="@DescribedBy"
+                   value="@Value" @oninput="TypeTime" @onblur="Normalize" />
+            <button type="button" class="measure-action time-toggle" aria-expanded="@(open ? "true" : "false")"
+                    aria-controls="@(open ? PanelId : null)" aria-label="@L["ChooseTime"]"
+                    @ref="toggle" @onclick="Toggle"><CozyIcon Name="down" /></button>
+        </div>
+        @if (open)
+        {
+            <div class="time-options" id="@PanelId">
+                @foreach (var hours in new[] { true, false })
+                {
+                    var title = L[hours ? "TimeHours" : "TimeMinutes"];
+                    var group = Id + (hours ? "-hours" : "-minutes");
+                    <div class="time-column" role="group" aria-labelledby="@(group + "-title")">
+                        <strong id="@(group + "-title")">@title</strong>
+                        <div class="time-scroll">
+                            @foreach (var number in Enumerable.Range(0, hours ? 24 : 60))
+                            {
+                                <label class="time-option">
+                                    <input type="radio" name="@group" value="@number"
+                                           checked="@(number == (hours ? SelectedTime.Hour : SelectedTime.Minute))"
+                                           @onchange="() => Choose(hours, number)" />
+                                    <span>@number.ToString("00")</span>
+                                </label>
+                            }
+                        </div>
+                    </div>
+                }
+                <button class="time-done" type="button" @onclick="Finish">@L["TimeDone"]</button>
+            </div>
+        }
+    </div>
+</CozyField>

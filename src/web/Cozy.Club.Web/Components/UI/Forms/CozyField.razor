@@ -1,0 +1,14 @@
+@if (Label is null)
+{
+    @ChildContent
+    <CozyValidationMessage Id="@($"{Id}-error")" Message="@Error" />
+}
+else
+{
+    <div class="field">
+        <label for="@Id">@Label</label>
+        @ChildContent
+        <CozyValidationMessage Id="@($"{Id}-error")" Message="@Error" />
+    </div>
+}
+

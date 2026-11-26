@@ -1,0 +1,12 @@
+.palette { display:flex; flex-wrap:wrap; gap:6px; padding:12px; border-bottom:1px solid var(--line); }
+.palette button { touch-action:none; cursor:grab; }
+.palette svg { width:24px; height:20px; fill:var(--accent-surface); stroke:var(--accent); stroke-width:4; }
+.drawing { background:var(--bg); }
+.drawing > svg { display:block; width:100%; height:auto; touch-action:none; user-select:none; }
+.plan-object { cursor:grab; fill:var(--panel2); stroke:var(--control-border); stroke-width:1.5; }
+.plan-object:active { cursor:grabbing; }
+.plan-object[aria-pressed=true], .plan-object:focus-visible { fill:var(--accent-surface); stroke:var(--accent-soft); stroke-width:2; }
+.plan-object text { fill:var(--text); stroke:none; font:550 15px var(--font); pointer-events:none; }
+[data-preview] { fill:var(--accent-surface); stroke:var(--accent-soft); stroke-width:2; opacity:.85; }
+.floor-footer { margin:0; }
+@media(max-width:650px){ .palette { padding:8px; } .palette button { font-size:12px; padding:5px 8px; } }

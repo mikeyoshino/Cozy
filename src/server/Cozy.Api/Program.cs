@@ -1,10 +1,15 @@
 using System.Text;
-using Cozy.Api.Errors;
+using Cozy.Api.Features.Bookings;
+using Cozy.Api.Features.Realtime;
+using Cozy.Contracts.Features.Venues;
+using Cozy.Api.Shared.Controllers;
+using Cozy.Api.Shared.Errors;
+using Cozy.Api.Shared.Identity;
 using Cozy.Api.Identity;
 using Cozy.Application;
 using Cozy.Application.Abstractions;
-using Cozy.Domain.Features.Identity;
 using Cozy.Infrastructure;
+using Cozy.Infrastructure.Features.Promotions;
 using Cozy.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
@@ -17,11 +22,33 @@ builder.Logging.ClearProviders();
 builder.Logging.AddSimpleConsole(options => options.SingleLine = true);
 
 builder.Services.AddHttpContextAccessor();
+builder.Services.AddDataProtection();
+builder.Services.AddScoped<Cozy.Application.Features.Feed.FeedService>();
+builder.Services.AddScoped<Cozy.Application.Features.Feed.IFeedPostPaging, Cozy.Infrastructure.Features.Feed.FeedPostPaging>();
+builder.Services.AddScoped<Cozy.Application.Features.Feed.IFeedCursorProtector, Cozy.Api.Features.Feed.FeedCursorProtector>();
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddScoped<ICurrentUser, CurrentUser>();
 builder.Services.AddSingleton<ITokenService, TokenService>();
+var bookingProvider = builder.Configuration["BookingPayments:Provider"];
+if (string.Equals(bookingProvider, "Stripe", StringComparison.OrdinalIgnoreCase))
+{
+  builder.Services.AddHttpClient<IBookingPaymentProvider, StripeBookingPaymentProvider>();
+}
+else if (builder.Environment.IsDevelopment() && (string.IsNullOrWhiteSpace(bookingProvider) ||
+  string.Equals(bookingProvider, "Development", StringComparison.OrdinalIgnoreCase)))
+{
+  builder.Services.AddScoped<IBookingPaymentProvider, DevelopmentBookingPaymentProvider>();
+}
+else
+{
+  builder.Services.AddScoped<IBookingPaymentProvider, UnconfiguredBookingPaymentProvider>();
+}
+
+builder.Services.AddHostedService<Cozy.Api.Features.Bookings.BookingExpiryWorker>();
 builder.Services.AddControllers();
+builder.Services.AddSignalR();
+builder.Services.AddHostedService<VenueChangeListener>();
 builder.Services.AddExceptionHandler<CozyExceptionHandler>();
 builder.Services.AddProblemDetails();
 builder.Services.AddOpenApi();
@@ -63,14 +90,22 @@ builder.Services
     };
   });
 
-builder.Services.AddAuthorizationBuilder()
-  .AddPolicy("StoreOnly", policy => policy.RequireRole(nameof(UserRole.Store)));
+builder.Services.AddAuthorization();
+builder.Services.AddRateLimiter(options => options.AddPolicy("platform-admin-login", context =>
+  System.Threading.RateLimiting.RateLimitPartition.GetFixedWindowLimiter(
+    context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+    _ => new System.Threading.RateLimiting.FixedWindowRateLimiterOptions
+    {
+      PermitLimit = 5, Window = TimeSpan.FromMinutes(1), QueueLimit = 0
+    })));
+builder.Services.AddBookingWriteLimit();
 
 var app = builder.Build();
 
 app.UseExceptionHandler();
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseRateLimiter();
 
 if (app.Environment.IsDevelopment())
 {
@@ -79,6 +114,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.MapControllers();
+app.MapHub<VenueHub>(VenueUpdateEvents.Route);
+app.MapArtistMedia();
 app.MapHealthChecks("/health/live");
 app.MapHealthChecks("/health/ready");
 

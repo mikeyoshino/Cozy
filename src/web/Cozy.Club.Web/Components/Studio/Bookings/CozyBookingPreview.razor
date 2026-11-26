@@ -1,0 +1,48 @@
+<div class="modal-backdrop">
+    <section class="modal" role="dialog" aria-modal="true" aria-label="เพิ่มการจอง">
+        <div class="modal-head">
+            <h2>เพิ่มการจอง</h2>
+            <a href="/demo/floor" class="studio-link ghost icon-btn" aria-label="ปิด"><CozyIcon Name="close" /></a>
+        </div>
+        <div class="modal-body">
+            <div>
+                <div class="notice neutral" style="margin-bottom:20px">ใช้โต๊ะว่างชุดเดียวกับแอป Hosey เพื่อป้องกันการจองซ้ำ</div>
+                <CozyTextInput Id="f-name" Label="ชื่อผู้จอง" name="name" Value="" maxlength="80" required="required" />
+                <CozyTextInput Id="f-phone" Label="เบอร์โทรศัพท์" name="phone" Type="tel" Value="" pattern="[0-9+ -]{8,15}" required="required" />
+                <div class="field-grid">
+                    <CozyDropdown Id="f-tableId" Label="เลือกโต๊ะ" name="tableId" Value="t2" Options="@TableIdOptions" />
+                    <CozyNumberInput Id="f-people" Label="จำนวนคน" name="people" Value="2" min="1" max="20" required="required" />
+                </div>
+                <div style="height:16px"></div>
+                <div class="field-grid">
+                    <CozyTimeInput Id="f-time" Label="เวลามาถึง" name="time" Value="20:30" required="required" />
+                    <CozyDropdown Id="f-channel" Label="ช่องทาง" name="channel" Value="LINE" Options="@ChannelOptions" />
+                </div>
+                <CozyCheckbox name="paid" Checked="true" Label="ได้รับเงินจองแล้ว (จำลอง)" />
+                <div class="modal-foot">
+                    <a href="/demo/floor" class="studio-link">ยกเลิก</a>
+                    <CozyButton Icon="check" class="primary">ยืนยันการจอง</CozyButton>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+@code {
+    private static readonly CozySelectOption[] TableIdOptions =
+    [
+        new("t2", "V02 · 6 คน · ฿2,500"),
+        new("t4", "V04 · 6 คน · ฿2,500"),
+        new("t5", "A01 · 4 คน · ฿1,200"),
+        new("t8", "A04 · 4 คน · ฿1,200"),
+        new("t10", "A06 · 4 คน · ฿1,200"),
+        new("t12", "A08 · 4 คน · ฿1,200"),
+    ];
+    private static readonly CozySelectOption[] ChannelOptions =
+    [
+        new("โทรศัพท์", "โทรศัพท์"),
+        new("LINE", "LINE"),
+        new("Facebook", "Facebook"),
+        new("Hosey", "Hosey"),
+    ];
+}

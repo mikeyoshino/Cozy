@@ -3,41 +3,36 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
 
-    <!--
-        Cozy design tokens, taken from docs/cozy-mobile-mock.html (:root and the refinement block).
-        ink   = text primary          sub   = secondary text
-        line  = hairlines             soft  = chips / surfaces
-        green = the single accent, used sparingly
-    -->
-
-    <Color x:Key="CozyInk">#161616</Color>
-    <Color x:Key="CozyInkSoft">#252528</Color>
-    <Color x:Key="CozySub">#88888D</Color>
-    <Color x:Key="CozySubDeep">#737378</Color>
-    <Color x:Key="CozyLine">#F0F0F2</Color>
-    <Color x:Key="CozySoft">#F5F5F7</Color>
-    <Color x:Key="CozySoftDeep">#EDEDF0</Color>
-    <Color x:Key="CozyWhite">#FFFFFF</Color>
-    <Color x:Key="CozyGreen">#267D55</Color>
-    <Color x:Key="CozyField">#FAFAFB</Color>
-    <Color x:Key="CozyFieldLine">#E5E5E9</Color>
-    <Color x:Key="CozyChipLine">#E8E8EB</Color>
-    <Color x:Key="CozyError">#B3261E</Color>
+    <Color x:Key="CozyBackground">#101010</Color>
+    <Color x:Key="CozySurface">#1C1C1C</Color>
+    <Color x:Key="CozyNavigation">#141414</Color>
+    <Color x:Key="CozyInk">#F3F3F3</Color>
+    <Color x:Key="CozySub">#A8A8A8</Color>
+    <Color x:Key="CozySubDeep">#C2C2C2</Color>
+    <Color x:Key="CozyLine">#393939</Color>
+    <Color x:Key="CozySoft">#202020</Color>
+    <Color x:Key="CozySoftDeep">#282828</Color>
+    <Color x:Key="CozyAccent">#FF3834</Color>
+    <Color x:Key="CozyOnAccent">#101010</Color>
+    <Color x:Key="CozyField">#151515</Color>
+    <Color x:Key="CozyFieldLine">#515151</Color>
+    <Color x:Key="CozyChipLine">#494949</Color>
+    <Color x:Key="CozyError">#FF9692</Color>
 
     <!-- Floating radar chrome: glass capsules over the map + modal/sheet scrims -->
-    <Color x:Key="CozyGlass">#FAFFFFFF</Color>
-    <Color x:Key="CozyGlassLine">#ECECEF</Color>
+    <Color x:Key="CozyGlass">#FA1B1B1B</Color>
+    <Color x:Key="CozyGlassLine">#393939</Color>
     <Color x:Key="CozyScrim">#000000</Color>
     <Color x:Key="CozySheetScrim">#000000</Color>
-    <Color x:Key="CozySheetSurface">#FFFFFF</Color>
-    <Color x:Key="CozyMapStatus">#F4F3F1</Color>
+    <Color x:Key="CozySheetSurface">#1C1C1C</Color>
+    <Color x:Key="CozyMapStatus">#101010</Color>
 
     <!-- Keyless stylized map layer -->
-    <Color x:Key="CozyMapBase">#F4F3F1</Color>
-    <Color x:Key="CozyMapStreet">#FFFFFF</Color>
-    <Color x:Key="CozyMapBlock">#E4E7DF</Color>
-    <Color x:Key="CozyMapLabel">#9B9B98</Color>
-    <Color x:Key="CozyMapRadius">#888A8F</Color>
+    <Color x:Key="CozyMapBase">#101010</Color>
+    <Color x:Key="CozyMapStreet">#323232</Color>
+    <Color x:Key="CozyMapBlock">#191919</Color>
+    <Color x:Key="CozyMapLabel">#858585</Color>
+    <Color x:Key="CozyMapRadius">#FF4840</Color>
     <Color x:Key="CozyMapPinBorder">#FFFFFF</Color>
 
 </ResourceDictionary>

@@ -1,0 +1,150 @@
+@implements IAsyncDisposable
+@inject IStringLocalizer<SharedResource> L
+
+<CozyPageHeader Title="@L["LiveFloorPlan"]" Subtitle="@L["LiveSubtitle"]">
+    <CozyButton Icon="edit" disabled="@(Plan is null)" @onclick="Manage">@L["FloorEdit"]</CozyButton>
+    <CozyButton Class="primary" Icon="plus" disabled title="@L["LiveBookingPending"]">@L["LiveAddBooking"]</CozyButton>
+</CozyPageHeader>
+
+<div class="stats">
+    <CozyStat Label="@L["LiveTotal"]" Icon="grid" Value="@Tables.Count().ToString()" Unit="@L["LiveTables"]" Caption="@L["LiveCapacity", Tables.Sum(Seats), Zones.Count()]" />
+    <CozyStat Label="@L["LiveReady"]" Icon="users" Value="@Count("LiveFree")" Unit="@L["LiveTables"]" Caption="@L["LiveCurrentSession"]" />
+    <CozyStat Label="@L["LiveAdvance"]" Icon="calendar" Value="@Count("LiveReserved")" Unit="@L["LiveTables"]" Caption="@L["LiveReservationCaption"]" />
+    <CozyStat Label="@L["LiveSeated"]" Icon="ticket" Value="—" Unit="@L["LiveTables"]" Caption="@L["LiveNoCheckIn"]" />
+</div>
+<div class="tabs">
+    <button type="button" class="active" aria-current="page">@L["LiveFloorPlan"]</button>
+    <button type="button" @onclick="Manage">@L["ManageFloorPlans"]</button>
+    <button type="button" disabled title="@L["LiveBookingPending"]">@L["Reservations"]</button>
+</div>
+
+@if (failure is not null)
+{
+    <div role="alert" class="notice neutral">@failure <CozyButton @onclick="RefreshAsync">@L["Retry"]</CozyButton></div>
+}
+
+<div class="floor-layout">
+    <section class="floor-card">
+        <div class="floor-toolbar">
+            <div class="row selectors">
+                <CozyDropdown Id="live-zone" aria-label="@L["LiveZone"]" Value="@zone" Options="@ZoneOptions" ValueChanged="ChooseZone" />
+                @if (Plans.Length > 1)
+                {
+                    <CozyDropdown Id="live-plan" aria-label="@L["FloorName"]" Value="@Plan?.Id.ToString()" Options="@PlanOptions" ValueChanged="ChoosePlan" />
+                }
+                else
+                {
+                    <span class="tiny muted">@Plan?.Name</span>
+                }
+            </div>
+            <div class="row">
+                @if (Plan is not null)
+                {
+                    <CozyButton Class="ghost small" Icon="plus" @onclick="OnCreate">@L["FloorAdd"]</CozyButton>
+                }
+                <span class="badge @(Tables.Any(t => Status(t) == "LiveFree") ? "success" : null)">@L[!known && Tables.Any() ? "LiveUnknown" : Tables.Any(t => Status(t) == "LiveFree") ? "LiveOpenSales" : "LiveClosed"]</span>
+            </div>
+        </div>
+        @if (Plan is null || Plan.Tables.Length == 0)
+        {
+            <div class="floor-canvas floor-empty">
+                <CozyIcon Name="grid" />
+                <h2>@L[Plan is null ? "FloorEmpty" : "LiveEmptyPlan"]</h2>
+                <p class="sub">@L[Plan is null ? "FloorEmptyHint" : "LivePlaceTables"]</p>
+                <CozyButton Class="primary" Icon="plus" @onclick="Manage">@L[Plan is null ? "FloorAdd" : "FloorEdit"]</CozyButton>
+            </div>
+        }
+        else
+        {
+            <div class="floor-canvas live-canvas">
+                <svg viewBox="0 0 900 610" role="group" aria-label="@L["LiveFloorPlan"]" style="width:@(zoom)%">
+                    <FloorSymbols />
+                    <rect width="900" height="610" fill="url(#floor-dots)" />
+                    <rect x="40" y="40" width="820" height="530" rx="8" fill="none" stroke="#424b47" stroke-width="3"/>
+                    <rect x="45" y="45" width="810" height="520" rx="6" fill="none" stroke="#2e3632"/>
+                    @foreach (var item in Plan.Tables)
+                    {
+                        var selectable = Visible(item);
+                        <g @key="item.Cell" class="live-object @(item.IsTable ? Status(item) : "fixture")" data-kind="@item.Kind"
+                           transform="translate(@item.Left @item.Top)" opacity="@(Visible(item) ? "1" : ".22")"
+                           role="@(selectable ? "button" : "img")" tabindex="@(selectable ? "0" : null)" aria-label="@item.Label"
+                           aria-pressed="@(selectable ? (selected?.Cell == item.Cell ? "true" : "false") : null)"
+                           @onclick="() => SelectTable(item)" @onkeydown="e => SelectWithKey(item, e.Key)">
+                            <FloorObjectShape Item="item" />
+                            <text x="@(item.Width / 2)" y="@(item.Height / 2 + (item.IsTable ? -3 : 4))" text-anchor="middle">@item.Label</text>
+                            @if (item.IsTable)
+                            {
+                                <g class="seat-count"><text x="@(item.Width / 2)" y="@(item.Height / 2 + 16)" text-anchor="middle">@L["LiveSeats", Seats(item)]</text></g>
+                            }
+                        </g>
+                    }
+                </svg>
+            </div>
+        }
+        <div class="floor-footer">
+            <div class="legend">
+                @foreach (var state in new[] { "LiveFree", "LiveReserved", "LiveClosed" })
+                {
+                    <span class="legend-item"><i class="dot @state"></i>@L[state]</span>
+                }
+            </div>
+            <div class="row zoom-controls">
+                <CozyButton Class="ghost small" aria-label="@L["LiveZoomOut"]" disabled="@(Plan is null || zoom <= 75)" @onclick="() => zoom -= 25"><CozyIcon Name="minus" /></CozyButton>
+                <span>@(zoom)%</span>
+                <CozyButton Class="ghost small" aria-label="@L["LiveZoomIn"]" disabled="@(Plan is null || zoom >= 200)" @onclick="() => zoom += 25"><CozyIcon Name="plus" /></CozyButton>
+                <CozyButton Class="ghost small" disabled="@(Plan is null)" @onclick="() => zoom = 100">@L["LiveFit"]</CozyButton>
+            </div>
+        </div>
+    </section>
+
+    <aside class="side-panel">
+        <div class="panel-title row between">
+            @L[selected is { IsTable: false } ? "FloorInspector" : "LiveTableDetails"]
+            @if (selected is { IsTable: true } picked)
+            {
+                <span class="badge">@L[Status(picked)]</span>
+            }
+        </div>
+        @if (selected is { } table)
+        {
+            <div class="panel-body table-details">
+                <div class="table-art">
+                    <svg viewBox="@($"-16 -16 {table.Width + 32} {table.Height + 32}")" aria-hidden="true">
+                        <g class="live-object @(table.IsTable ? Status(table) : "fixture")"><FloorObjectShape Item="table" /></g>
+                    </svg>
+                </div>
+                <div class="row between"><h2 class="selected-number">@table.Label</h2><span class="tiny muted">@Session(table)?.Details.Zone</span></div>
+                @if (table.IsTable)
+                {
+                    <div class="info-row"><span>@L["LiveSeatCount"]</span><b>@Seats(table)</b></div>
+                }
+                @if (Session(table) is { } session)
+                {
+                    <div class="info-row"><span>@L["LivePrice"]</span><b>฿@session.Details.Price.ToString("N0")</b></div>
+                    <div class="info-row"><span>@L["LiveSession"]</span><b>@Venue.Local(session.Details.StartsAt).ToString("HH:mm") – @Venue.Local(session.Details.EndsAt).ToString("HH:mm")</b></div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="inspector-placeholder"><CozyIcon Name="grid" /><div>@L["LiveSelectTable"]</div><p class="sub">@L["LiveInspectHint"]</p></div>
+        }
+        @if (selected is null && Venue.Has(ClubPermission.ScheduleView))
+        {
+            <div class="panel-body">
+                <div class="divider"></div>
+                <div class="row"><CozyIcon Name="music" /><h3>@L["LiveStage"]</h3></div>
+                @if (tonight is { } show)
+                {
+                    <p class="sub">@show.Title</p>
+                    <p class="tiny">@show.StageName · @show.StartsAt.ToString("HH:mm") – @show.EndsAt.ToString("HH:mm")</p>
+                }
+                else if (calendarLoaded)
+                {
+                    <p class="sub">@L["LiveNoShow"]</p>
+                }
+                <a class="studio-link ghost small calendar-link" href="@($"/studio/calendar?venue={Venue.Id}")">@L["LiveSchedule"]</a>
+            </div>
+        }
+    </aside>
+</div>

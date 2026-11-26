@@ -1,0 +1,51 @@
+@inject IStringLocalizer<SharedResource> L
+
+<div class="menu-scrim"></div>
+<aside class="sidebar" id="sidebar" aria-label="@L["MainMenu"]">
+<div class="brand">
+    <span class="brand-mark"><i></i><i></i><i></i></span>
+    <span class="brand-word">hosey<span class="brand-venue">VENUE</span></span>
+</div>
+<a class="workspace row studio-link" href="/account" aria-label="@L["VenueAccount"]">
+    <span class="venue-avatar"><CozyIcon Name="users" /></span>
+    <span class="workspace-copy">@L["VenueAccount"]</span>
+</a>
+    <nav class="nav">
+        <div class="nav-label">@L["Workspace"]</div>
+        @foreach (var group in StudioNavigation.Groups)
+        {
+            var available = group.Links.Any(link => link.NavigationHref is not null);
+            var active = group.Links.Any(link => link.NavigationHref is not null && link.Key == PageKey);
+            var expanded = active || group.Icon == "grid";
+            <div class="nav-group @(expanded ? "is-open" : null)">
+                <button type="button" class="nav-group-button @(active ? "current-group" : null) @(expanded ? "open" : null)" disabled="@(!available)"
+                        aria-label="@L[group.TitleKey]" aria-expanded="@(available ? expanded.ToString().ToLowerInvariant() : null)">
+                    <CozyIcon Name="@group.Icon" /><span class="nav-text">@L[group.TitleKey]</span>
+                    @if (available)
+                    {
+                        <CozyIcon Name="chevron" Class="chevron" />
+                    }
+                    <span class="nav-tooltip" aria-hidden="true">@L[group.TitleKey]</span>
+                </button>
+                @if (available)
+                {
+                    <div class="children-wrap" inert="@(!expanded)">
+                        <div class="children">
+                            @foreach (var link in group.Links)
+                            {
+                                @if (link.NavigationHref is { } href)
+                                {
+                                    <a href="@LinkUrl(href)" class="studio-link @(link.Key == PageKey ? "active" : null)" aria-current="@(link.Key == PageKey ? "page" : null)">@L[link.TitleKey]</a>
+                                }
+                                else
+                                {
+                                    <button type="button" disabled>@L[link.TitleKey]</button>
+                                }
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </nav>
+</aside>

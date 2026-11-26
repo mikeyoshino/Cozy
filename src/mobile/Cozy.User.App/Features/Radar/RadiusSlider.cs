@@ -1,5 +1,7 @@
 namespace Cozy.User.App.Features.Radar;
 
+using Cozy.Mobile.Core.Location;
+
 /// <summary>
 /// The mock's radius input: a 3px keyline track with a small white ring thumb.
 /// </summary>
@@ -19,7 +21,7 @@ public sealed class RadiusSlider : ContentView
   private readonly RadiusSliderDrawable _drawable = new();
 
   private double _minimum = 1;
-  private double _maximum = 10;
+  private double _maximum = RadarDefaults.MaxRadiusKm;
   private double _value = 5;
   private double _step;
   private double _dragStartValue;
@@ -163,7 +165,7 @@ internal sealed class RadiusSliderDrawable : IDrawable
 {
   public double Minimum { get; set; } = 1;
 
-  public double Maximum { get; set; } = 10;
+  public double Maximum { get; set; } = RadarDefaults.MaxRadiusKm;
 
   public double Value { get; set; } = 5;
 

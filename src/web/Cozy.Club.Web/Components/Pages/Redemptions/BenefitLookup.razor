@@ -1,0 +1,31 @@
+@inherits StudioPanel
+@inject IStringLocalizer<SharedResource> L
+
+<StudioFeedback Busy="Busy" Error="@Error" Notice="@Notice" Reload="ReloadAsync" />
+<section class="card">
+  <h2>รหัสสิทธิ์ลูกค้า</h2>
+  <form @onsubmit="SubmitAsync" @onsubmit:preventDefault>
+    <CozyValueInput Type="date" Label="@L["BkNight"]" @bind-Value="Night" @bind-Value:after="ClearLookup" required />
+    <CozyField Id="benefit-code" Label="รหัสบนหน้าการจอง">
+      <input id="benefit-code" @bind="Code" @bind:event="oninput" @bind:after="ClearLookup" required autocomplete="off" />
+    </CozyField>
+    <button class="primary" type="submit" disabled="@(Busy || string.IsNullOrWhiteSpace(Code))">@(CanVerify ? "ตรวจสอบสิทธิ์" : "ยืนยันใช้สิทธิ์")</button>
+  </form>
+</section>
+@if (Info is { } benefit)
+{
+  <section class="card">
+    <h2>@benefit.Name</h2>
+    <p>@benefit.Terms</p>
+    <p class="sub">ช่วงใช้สิทธิ์ @Time(benefit.UseFrom) – @Time(benefit.UseUntil) · @Venue.TimeZoneId</p>
+    @if (benefit.RedeemedAt is { } at)
+    {
+      <div class="notice neutral">ใช้สิทธิ์แล้วเมื่อ @Time(at)<br />ผู้ยืนยัน @benefit.RedeemedBy</div>
+    }
+    else if (!InWindow) { <p class="notice neutral">อยู่นอกช่วงเวลาที่ใช้สิทธิ์ได้</p> }
+    else if (CanRedeem)
+    {
+      <button class="primary" disabled="@Busy" @onclick="RedeemAsync">ยืนยันใช้สิทธิ์</button>
+    }
+  </section>
+}

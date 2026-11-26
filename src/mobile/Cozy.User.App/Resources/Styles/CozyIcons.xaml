@@ -27,6 +27,7 @@
     <sys:String x:Key="IconAdd">&#xE145;</sys:String>
     <sys:String x:Key="IconClose">&#xE5CD;</sys:String>
     <sys:String x:Key="IconMusic">&#xE405;</sys:String>
+    <sys:String x:Key="IconMic">&#xE029;</sys:String>
     <sys:String x:Key="IconTicket">&#xE53F;</sys:String>
     <sys:String x:Key="IconSettings">&#xE8B8;</sys:String>
     <sys:String x:Key="IconLocationOn">&#xE0C8;</sys:String>

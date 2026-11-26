@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="ReserveFromRadar" xml:space="preserve"><value>จองโต๊ะ บัตร และดีล</value></data>
+  <data name="VenueTitle" xml:space="preserve"><value>จอง · {0}</value></data>
+  <data name="RetryHold" xml:space="preserve"><value>ลองคำขอจองเดิมอีกครั้ง</value></data>
+  <data name="PendingProduct" xml:space="preserve"><value>คำขอจองที่รอตรวจสอบ · {0} × {1}</value></data>
+  <data name="BookingSignIn" xml:space="preserve"><value>กรุณาเข้าสู่ระบบก่อนจอง</value></data>
+  <data name="RequestStorageFailure" xml:space="preserve"><value>ไม่สามารถบันทึกหรืออ่านคำขอจองบนอุปกรณ์ได้ กรุณาลองอีกครั้ง</value></data>
+  <data name="AdmissionTickets" xml:space="preserve"><value>บัตรเข้างาน · แตะรหัสเพื่อแสดง QR</value></data>
+  <data name="AdmissionCode" xml:space="preserve"><value>บัตรใบที่ {0} · {1}</value></data>
+  <data name="AdmissionQr" xml:space="preserve"><value>QR สำหรับตรวจบัตรเข้างานใบที่ {0}</value></data>
+  <data name="Quantity" xml:space="preserve"><value>จำนวนบัตร</value></data>
+  <data name="TicketsUnavailable" xml:space="preserve"><value>เลือก {0} ใบ · หมดหรือปิดรับจอง</value></data>
+  <data name="TableUnavailable" xml:space="preserve"><value>โต๊ะนี้ไม่ว่างแล้ว</value></data>
+  <data name="TableAvailable" xml:space="preserve"><value>โต๊ะว่าง</value></data>
+  <data name="SoldOut" xml:space="preserve"><value>หมดหรือปิดรับจอง</value></data>
+  <data name="ReduceQuantity" xml:space="preserve"><value>กรุณาลดจำนวนบัตร</value></data>
+  <data name="InsufficientTickets" xml:space="preserve"><value>เลือก {0} ใบ · เหลือเพียง {1} ใบ กรุณาลดจำนวน</value></data>
+  <data name="AvailableTickets" xml:space="preserve"><value>เลือก {0} ใบ · คงเหลือ {1} ใบ</value></data>
+  <data name="ReserveTotal" xml:space="preserve"><value>จอง · {0}</value></data>
+  <data name="Price" xml:space="preserve"><value>฿{0:#,##0.##}</value></data>
+  <data name="DiscountPrice" xml:space="preserve"><value>฿{0:#,##0.##} → ฿{1:#,##0.##}</value></data>
+  <data name="DealTicket" xml:space="preserve"><value>บัตรโปรโมชั่น</value></data>
+  <data name="RegularTicket" xml:space="preserve"><value>บัตร · {0}</value></data>
+  <data name="EmptyVenue" xml:space="preserve"><value>ขณะนี้ไม่มีรายการที่เปิดให้จอง</value></data>
+  <data name="TableTitle" xml:space="preserve"><value>โต๊ะ {0} · {1} · {2} คน · {3:g}</value></data>
+  <data name="ChangedSelection" xml:space="preserve"><value>รายการจองมีการเปลี่ยนแปลง</value></data>
+  <data name="CheckQuantityAndPrice" xml:space="preserve"><value>กรุณาตรวจสอบจำนวนและราคาอีกครั้ง</value></data>
+  <data name="ConfirmOrder" xml:space="preserve"><value>{0} × {1} · ฿{2:#,##0.##}&#10;{3}</value></data>
+</root>

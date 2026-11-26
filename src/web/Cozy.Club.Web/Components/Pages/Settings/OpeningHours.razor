@@ -1,0 +1,11 @@
+@page "/studio/hours"
+@rendermode InteractiveServer
+@attribute [Authorize]
+@using Cozy.Club.Web.Components.Pages.Bookings
+@inject IStringLocalizer<SharedResource> L
+
+<PageTitle>@L["HoursAndClosures"]</PageTitle>
+<CozyPageHeader Title="@L["HoursAndClosures"]" />
+<StudioVenueContext Required="ClubPermission.BookingSettingsManage" Context="venue">
+  <BookingSettingsPanel Venue="@venue" @key="venue.Id" HoursOnly="true" />
+</StudioVenueContext>

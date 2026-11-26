@@ -1,0 +1,14 @@
+<div class="page-head">
+    <div>
+        <div class="eyebrow">VENUE OPERATIONS</div>
+        <h1>@Title</h1>
+        <p class="sub">@Subtitle</p>
+    </div>
+    <div class="head-actions">@ChildContent</div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    [Parameter] public string? Subtitle { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

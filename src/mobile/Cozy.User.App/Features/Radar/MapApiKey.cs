@@ -4,10 +4,7 @@ namespace Cozy.User.App.Features.Radar;
 /// Tells the radar page whether a real Google Maps Android API key is configured.
 /// </summary>
 /// <remarks>
-/// The key lives in AndroidManifest.xml as <c>com.google.android.geo.API_KEY</c>. On this machine it is the
-/// placeholder, so the native map renders a blank beige sheet; the radar page then shows the designed
-/// <see cref="FallbackMapView"/> instead. The moment a real key is dropped into the manifest this returns
-/// true, the native map takes over and the fallback layer stays hidden.
+/// The bundled street map is displayed until a configured native map is ready.
 /// </remarks>
 internal static class MapApiKey
 {
@@ -48,6 +45,10 @@ internal static class MapApiKey
     }
   }
 #else
-  public static bool IsConfigured() => true;
+  public static bool IsConfigured()
+  {
+    return typeof(MapApiKey).Assembly.GetCustomAttributes(typeof(System.Reflection.AssemblyMetadataAttribute), false)
+      .OfType<System.Reflection.AssemblyMetadataAttribute>().Any(value => value.Key == "CozyIosMapsKey" && !string.IsNullOrWhiteSpace(value.Value) && value.Value != Placeholder);
+  }
 #endif
 }

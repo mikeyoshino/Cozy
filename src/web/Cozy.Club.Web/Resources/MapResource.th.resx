@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Label" xml:space="preserve"><value>ที่อยู่ร้าน</value></data>
+  <data name="Pick" xml:space="preserve"><value>เลือกตำแหน่งร้านบนแผนที่</value></data>
+  <data name="PickHint" xml:space="preserve"><value>ค้นหาชื่อร้าน ที่อยู่ หรือปักหมุด</value></data>
+  <data name="Title" xml:space="preserve"><value>เลือกตำแหน่งร้าน</value></data>
+  <data name="Close" xml:space="preserve"><value>ปิดหน้าต่างเลือกตำแหน่ง</value></data>
+  <data name="Loading" xml:space="preserve"><value>กำลังโหลด Google Maps…</value></data>
+  <data name="NoKey" xml:space="preserve"><value>ยังไม่ได้ตั้งค่า Google Maps กรอกที่อยู่และพิกัดร้านด้านล่างได้เลย</value></data>
+  <data name="AccessDenied" xml:space="preserve"><value>Google Maps ปฏิเสธการเข้าถึง กรอกที่อยู่และพิกัดร้านด้านล่างได้เลย</value></data>
+  <data name="LoadFailed" xml:space="preserve"><value>โหลด Google Maps ไม่สำเร็จ ลองอีกครั้งหรือกรอกที่อยู่และพิกัดร้านด้านล่าง</value></data>
+  <data name="Ready" xml:space="preserve"><value>ค้นหาชื่อร้านหรือที่อยู่ หรือคลิกบนแผนที่เพื่อปักหมุด</value></data>
+  <data name="Searching" xml:space="preserve"><value>กำลังค้นหาที่อยู่…</value></data>
+  <data name="Selected" xml:space="preserve"><value>ตรวจสอบที่อยู่ด้านล่าง หรือลากหมุดให้ตรงตำแหน่งร้าน</value></data>
+  <data name="MissingAddress" xml:space="preserve"><value>ไม่พบที่อยู่ของหมุดนี้ กรุณากรอกที่อยู่ด้านล่าง</value></data>
+  <data name="SearchFailed" xml:space="preserve"><value>ไม่พบตำแหน่งที่เลือก ลองค้นหาใหม่หรือคลิกบนแผนที่เพื่อปักหมุด</value></data>
+  <data name="Search" xml:space="preserve"><value>ค้นหาชื่อร้านหรือที่อยู่</value></data>
+  <data name="Marker" xml:space="preserve"><value>ตำแหน่งร้าน ลากเพื่อปรับตำแหน่ง</value></data>
+  <data name="Map" xml:space="preserve"><value>แผนที่ตำแหน่งร้าน</value></data>
+  <data name="Retry" xml:space="preserve"><value>ลองโหลด Google Maps อีกครั้ง</value></data>
+  <data name="Address" xml:space="preserve"><value>ที่อยู่ร้าน</value></data>
+  <data name="Latitude" xml:space="preserve"><value>ละติจูด</value></data>
+  <data name="Longitude" xml:space="preserve"><value>ลองจิจูด</value></data>
+  <data name="Coordinates" xml:space="preserve"><value>พิกัด {0:F6}, {1:F6}</value></data>
+  <data name="AddressError" xml:space="preserve"><value>กรอกที่อยู่ร้านไม่เกิน 500 ตัวอักษร</value></data>
+  <data name="LatitudeError" xml:space="preserve"><value>กรอกละติจูดระหว่าง −90 ถึง 90</value></data>
+  <data name="LongitudeError" xml:space="preserve"><value>กรอกลองจิจูดระหว่าง −180 ถึง 180</value></data>
+  <data name="ChoosePin" xml:space="preserve"><value>ค้นหาที่อยู่หรือเลือกตำแหน่งบนแผนที่</value></data>
+  <data name="Cancel" xml:space="preserve"><value>ยกเลิก</value></data>
+  <data name="Save" xml:space="preserve"><value>ใช้ตำแหน่งนี้</value></data>
+</root>

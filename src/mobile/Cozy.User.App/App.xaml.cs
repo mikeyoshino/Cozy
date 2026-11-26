@@ -7,50 +7,52 @@ namespace Cozy.User.App;
 
 public partial class App : Application
 {
-	public App()
-	{
-		InitializeComponent();
-	}
+  public App()
+  {
+    InitializeComponent();
+    UserAppTheme = AppTheme.Dark;
+  }
 
-	protected override Microsoft.Maui.Controls.Window CreateWindow(IActivationState? activationState)
-	{
-		return new Microsoft.Maui.Controls.Window(new AppShell());
-	}
+  protected override Microsoft.Maui.Controls.Window CreateWindow(IActivationState? activationState)
+  {
+    return new Microsoft.Maui.Controls.Window(new AppShell());
+  }
 
-	protected override void OnStart()
-	{
-		base.OnStart();
+  protected override void OnStart()
+  {
+    base.OnStart();
 
 #if ANDROID
-		ApplyAndroidSystemBars();
+    ApplyAndroidSystemBars();
 #endif
-	}
+  }
 
 #if ANDROID
-	/// <summary>
-	/// The mock is white paper from the status bar down, so the platform bar is whitened and its icons are
-	/// switched to dark. The Android theme ships a purple primary colour; this is the app-project-only fix.
-	/// </summary>
-	private static void ApplyAndroidSystemBars()
-	{
-		if (Platform.CurrentActivity is not { Window: { } window })
-		{
-			return;
-		}
+  /// <summary>
+  /// Keep system icons legible over the dark application background.
+  /// </summary>
+  private static void ApplyAndroidSystemBars()
+  {
+    if (Platform.CurrentActivity is not { Window: { } window })
+    {
+      return;
+    }
 
 #pragma warning disable CS0618, CA1422 // SetStatusBarColor/SystemUiVisibility are the only public colour APIs below API 35.
-		window.SetStatusBarColor(Android.Graphics.Color.White);
+    window.SetStatusBarColor(Android.Graphics.Color.Rgb(16, 16, 16));
 
-		if (OperatingSystem.IsAndroidVersionAtLeast(30))
-		{
-			var light = (int)WindowInsetsControllerAppearance.LightStatusBars;
-			window.InsetsController?.SetSystemBarsAppearance(light, light);
-		}
-		else if (OperatingSystem.IsAndroidVersionAtLeast(23))
-		{
-			window.DecorView.SystemUiVisibility = (StatusBarVisibility)SystemUiFlags.LightStatusBar;
-		}
+    if (OperatingSystem.IsAndroidVersionAtLeast(30))
+    {
+      var light = (int)WindowInsetsControllerAppearance.LightStatusBars;
+      window.InsetsController?.SetSystemBarsAppearance(0, light);
+    }
+    else if (OperatingSystem.IsAndroidVersionAtLeast(23))
+    {
+      var flags = (int)window.DecorView.SystemUiVisibility;
+      var mask = (int)SystemUiFlags.LightStatusBar;
+      window.DecorView.SystemUiVisibility = (StatusBarVisibility)(flags & ~mask);
+    }
 #pragma warning restore CS0618, CA1422
-	}
+  }
 #endif
 }

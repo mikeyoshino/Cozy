@@ -3,10 +3,11 @@ namespace Cozy.Contracts.Common;
 /// <summary>Codes shared by every feature (1xx / 5xx). Feature-specific codes live in their slice.</summary>
 public enum CommonErrorCode
 {
-  [ApiError(400, "ข้อมูลไม่ถูกต้อง")] ValidationFailed = 100,
-  [ApiError(401, "กรุณาเข้าสู่ระบบ")] Unauthorized = 101,
-  [ApiError(403, "ไม่มีสิทธิ์เข้าถึงข้อมูลนี้")] Forbidden = 102,
-  [ApiError(404, "ไม่พบข้อมูลที่ระบุ")] NotFound = 103,
-  [ApiError(409, "ข้อมูลขัดแย้งกับสถานะปัจจุบัน")] Conflict = 104,
-  [ApiError(500, "เกิดข้อผิดพลาดภายในระบบ")] Unexpected = 500
+  [ApiError(400, "The request is invalid.")] ValidationFailed = 100,
+  [ApiError(401, "Please sign in.")] Unauthorized = 101,
+  [ApiError(403, "You do not have permission to access this resource.")] Forbidden = 102,
+  [ApiError(404, "The requested resource was not found.")] NotFound = 103,
+  [ApiError(409, "The request conflicts with the current state.")] Conflict = 104,
+  [ApiError(429, "Too many attempts. Please try again in a minute.")] TooManyRequests = 105,
+  [ApiError(500, "An internal error occurred.")] Unexpected = 500
 }

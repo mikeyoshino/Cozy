@@ -1,0 +1,11 @@
+@inherits LayoutComponentBase
+@inject IStringLocalizer<SharedResource> L
+
+
+<div id="app" class="studio-shell">
+    <CozySidebar PageKey="@ActiveLink.Key" />
+    <main class="main">
+        <CozyTopBar Group="@L[ActiveGroup.TitleKey]" Title="@L[ActiveLink.TitleKey]" />
+        <div class="content" id="page">@Body</div>
+    </main>
+</div>

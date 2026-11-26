@@ -3,6 +3,8 @@ namespace Cozy.Mobile.Shared;
 using Cozy.Mobile.Core.Api;
 using Cozy.Mobile.Core.Auth;
 using Cozy.Mobile.Core.Location;
+using Cozy.Mobile.Core.Realtime;
+using Microsoft.Extensions.Logging;
 using Cozy.Mobile.Shared.Auth;
 using Cozy.Mobile.Shared.Location;
 
@@ -15,7 +17,11 @@ public static class DependencyInjection
     configure(options);
 
     services.AddSingleton(options);
-    services.AddSingleton<ILocationProvider, MauiLocationProvider>();
+    services.AddSingleton<Cozy.Mobile.Core.Feed.PublicImageCache>();
+    services.AddSingleton<IVenueUpdates>(provider =>
+      new VenueUpdates(new Uri(options.BaseUrl), provider.GetRequiredService<ILogger<VenueUpdates>>()));
+    services.AddSingleton<MauiLocationProvider>();
+    services.AddSingleton<ILocationProvider>(provider => provider.GetRequiredService<MauiLocationProvider>());
     services.AddSingleton<IAuthStore, SecureAuthStore>();
     services.AddTransient<BearerTokenHandler>();
 

@@ -17,6 +17,9 @@ public sealed record LocationResult(LocationStatus Status, GeoPoint? Point);
 public interface ILocationProvider
 {
   Task<LocationResult> GetCurrentAsync(CancellationToken cancellationToken = default);
+
+  Task<LocationResult> GetRecentOrCurrentAsync(CancellationToken cancellationToken) =>
+    GetCurrentAsync(cancellationToken);
 }
 
 /// <summary>The radar's map defaults when there is no usable device location.</summary>
@@ -29,5 +32,5 @@ public static class RadarDefaults
 
   public const double MinRadiusKm = 1;
 
-  public const double MaxRadiusKm = 10;
+  public const double MaxRadiusKm = 30;
 }

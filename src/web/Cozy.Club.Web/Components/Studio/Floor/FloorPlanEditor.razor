@@ -1,0 +1,60 @@
+@inherits StudioPanel
+@inject IStringLocalizer<SharedResource> L
+
+@if (Busy)
+{
+    <p role="status" class="notice neutral">@L["LoadingVenue"]</p>
+}
+@if (Error is not null)
+{
+    <div class="notice neutral" role="alert">@Error <CozyButton @onclick="ReloadEditorAsync">@L["Retry"]</CozyButton></div>
+}
+@if (Loaded)
+{
+    @if (draft is null)
+    {
+        <LiveFloor @key="Venue.Id" Venue="Venue" Plans="@plans" Plan="@activePlan" OnSelect="SelectPlan" OnCreate="Create" OnEdit="Edit" />
+    }
+    else
+    {
+        <CozyPageHeader Title="@L["ManageFloorPlans"]" Subtitle="@L["FloorSubtitle"]" />
+        <fieldset class="studio-fields" disabled="@Busy">
+            <div class="floor-toolbar edit-heading">
+                <CozyTextInput Id="floor-name" Label="@L["FloorName"]" @bind-Value="name" maxlength="@FloorPlanDetails.NameLimit" Error="@NameError" />
+                <div class="row">
+                    <CozyButton Class="primary" Icon="save" @onclick="SaveAsync">@L["FloorSave"]</CozyButton>
+                    <CozyButton @onclick="Close">@L["Cancel"]</CozyButton>
+                </div>
+            </div>
+            <div class="floor-layout">
+                <FloorCanvas @key="draft.Id" Items="@objects" Selected="@selected" OnPlace="Place" />
+                <aside class="side-panel">
+                    <h2 class="panel-title">@L["FloorInspector"]</h2>
+                    @if (selected is int position)
+                    {
+                        <div class="panel-body">
+                            <CozyTextInput Id="floor-table" Label="@L["FloorObjectName"]" Value="@objects[position].Label"
+                                           ValueChanged="RenameObject" maxlength="@FloorPlanDetails.LabelLimit" Error="@SelectedObjectError" />
+                            <CozyValueInput TValue="int" Type="range" Label="@L["FloorWidth", objects[position].Width]"
+                                            Value="objects[position].Width" ValueChanged="w => Resize(objects[position], w, objects[position].Height)"
+                                            min="1" max="@FloorPlanDetails.CanvasWidth" step="1" />
+                            <CozyValueInput TValue="int" Type="range" Label="@L["FloorHeight", objects[position].Height]"
+                                            Value="objects[position].Height" ValueChanged="h => Resize(objects[position], objects[position].Width, h)"
+                                            min="1" max="@FloorPlanDetails.CanvasHeight" step="1" />
+                            @if (objects[position].DisplayWidth.HasValue)
+                            {
+                                <CozyButton @onclick="() => Resize(objects[position], null, null)">@L["FloorResetSize"]</CozyButton>
+                            }
+                            <CozyButton Icon="trash" @onclick="RemoveObject">@L["FloorRemoveObject"]</CozyButton>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="inspector-placeholder"><CozyIcon Name="grid" /><p>@L["FloorSelectObject"]</p></div>
+                    }
+                    <CozyValidationMessage Message="@layoutError" />
+                </aside>
+            </div>
+        </fieldset>
+    }
+}

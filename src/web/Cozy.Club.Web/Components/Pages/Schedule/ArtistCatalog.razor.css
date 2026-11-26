@@ -1,0 +1,20 @@
+.artist-name { display: flex; align-items: center; gap: .75rem; }
+.artist-color-dot { width:.7rem; height:.7rem; flex:none; border-radius:50%; }
+.artist-name img { object-fit: cover; border-radius: 6px; }
+.artist-editor { padding: 0; color: var(--text); max-width: calc(100% - 24px); }
+.artist-editor::backdrop { background: #000a; backdrop-filter: blur(4px); }
+.artist-editor h2 { margin: 0; }
+.artist-editor fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+.file-picker { display: flex; align-items: center; gap: .65rem; flex-wrap: wrap; }
+.artist-editor ::deep .genre-add {
+  min-block-size: 26px; width: 26px; height: 26px; padding: 0; border-radius: 6px;
+  color: var(--accent-soft); background: var(--accent-surface); border-color: var(--accent-border);
+}
+.artist-editor ::deep .genre-add .icon { width: 14px; height: 14px; }
+.genre-dialog, .delete-dialog { width: 360px; }
+.delete-dialog .modal-body { overflow-wrap: anywhere; }
+.file-button { display: inline-flex; align-items: center; position: relative; overflow: hidden; padding-inline: .75rem; border: 1px solid var(--line); border-radius: 6px; margin: 0; color: var(--text); }
+.file-button ::deep input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.file-button:focus-within { border-color: var(--accent); }
+.file-picker { margin: .35rem 0; overflow-wrap: anywhere; }
+.artist-photo { border-radius: 6px; object-fit: cover; }

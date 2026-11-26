@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="TryAgain" xml:space="preserve"><value>Try again</value></data>
+  <data name="NetworkError" xml:space="preserve"><value>Couldn’t reach Cozy. Check your connection and try again.</value></data>
+  <data name="Close" xml:space="preserve"><value>Close</value></data>
+  <data name="Back" xml:space="preserve"><value>Back</value></data>
+  <data name="ServiceNight" xml:space="preserve"><value>Service night</value></data>
+  <data name="Lineup" xml:space="preserve"><value>The night's lineup</value></data>
+  <data name="BookNight" xml:space="preserve"><value>Book your night</value></data>
+  <data name="QuietNight" xml:space="preserve"><value>No performances announced for this night.</value></data>
+  <data name="VenueOffers" xml:space="preserve"><value>Venue offers &amp; notification settings</value></data>
+  <data name="Selected" xml:space="preserve"><value>Selected</value></data>
+  <data name="MoreDates" xml:space="preserve"><value>More dates →</value></data>
+  <data name="Loading" xml:space="preserve"><value>Loading this night…</value></data>
+  <data name="AdmissionFrom" xml:space="preserve"><value>Admission from {0}</value></data>
+  <data name="DepositFrom" xml:space="preserve"><value>Deposit from {0}</value></data>
+  <data name="Duration" xml:space="preserve"><value>{0} min</value></data>
+  <data name="Cancelled" xml:space="preserve"><value>Cancelled</value></data>
+  <data name="OpensAt" xml:space="preserve"><value>Sales open {0}</value></data>
+  <data name="Open" xml:space="preserve"><value>Open for booking</value></data>
+  <data name="Closed" xml:space="preserve"><value>Venue closed</value></data>
+  <data name="Unpublished" xml:space="preserve"><value>This night hasn’t been published</value></data>
+  <data name="Upcoming" xml:space="preserve"><value>Sales open later</value></data>
+  <data name="SalesPaused" xml:space="preserve"><value>Sales paused</value></data>
+  <data name="SoldOut" xml:space="preserve"><value>Sold out</value></data>
+  <data name="Cutoff" xml:space="preserve"><value>Booking cutoff passed</value></data>
+  <data name="SelectionChanged" xml:space="preserve"><value>Availability changed. Choose again to continue.</value></data>
+  <data name="ResumeHold" xml:space="preserve"><value>Recover booking request · {0}</value></data>
+  <data name="SignIn" xml:space="preserve"><value>Sign in to review</value></data>
+  <data name="Phone" xml:space="preserve"><value>Phone number</value></data>
+  <data name="Continue" xml:space="preserve"><value>Continue</value></data>
+  <data name="Party" xml:space="preserve"><value>Party size</value></data>
+  <data name="Table" xml:space="preserve"><value>Tables</value></data>
+  <data name="Deal" xml:space="preserve"><value>Deals</value></data>
+  <data name="Tickets" xml:space="preserve"><value>Tickets</value></data>
+  <data name="Review" xml:space="preserve"><value>Review booking</value></data>
+  <data name="Fewer" xml:space="preserve"><value>Decrease {0}</value></data>
+  <data name="More" xml:space="preserve"><value>Increase {0}</value></data>
+  <data name="ExploreTables" xml:space="preserve"><value>Explore tables</value></data>
+  <data name="NoTickets" xml:space="preserve"><value>No ticketed performances on this date.</value></data>
+  <data name="TicketsLeft" xml:space="preserve"><value>{0} remaining · limit {1} per booking</value></data>
+  <data name="NoDeals" xml:space="preserve"><value>No deals for this night.</value></data>
+  <data name="DealWindow" xml:space="preserve"><value>Use {0} – {1}</value></data>
+  <data name="SaleUntil" xml:space="preserve"><value>On sale until {0}</value></data>
+  <data name="ArriveBy" xml:space="preserve"><value>Last eligible arrival · {0}</value></data>
+  <data name="GuestsMax" xml:space="preserve"><value>Up to {0} guests</value></data>
+  <data name="Remaining" xml:space="preserve"><value>{0} remaining</value></data>
+  <data name="SelectDeal" xml:space="preserve"><value>Choose deal</value></data>
+  <data name="TooSmall" xml:space="preserve"><value>Too small for this party</value></data>
+  <data name="NotEligible" xml:space="preserve"><value>Outside deal eligibility</value></data>
+  <data name="Available" xml:space="preserve"><value>Available</value></data>
+  <data name="Unavailable" xml:space="preserve"><value>Unavailable</value></data>
+  <data name="FindTable" xml:space="preserve"><value>Find your table</value></data>
+  <data name="NoFloor" xml:space="preserve"><value>No published floor plan for this night.</value></data>
+  <data name="FloorMap" xml:space="preserve"><value>Floor plan. A list of the same tables follows.</value></data>
+  <data name="Seats" xml:space="preserve"><value>{0} seats</value></data>
+  <data name="ArrivalTime" xml:space="preserve"><value>Arrival time</value></data>
+  <data name="MinimumSpend" xml:space="preserve"><value>Minimum spend</value></data>
+  <data name="FixedPackage" xml:space="preserve"><value>Package total</value></data>
+  <data name="LegacyFullPrice" xml:space="preserve"><value>Price</value></data>
+  <data name="Admission" xml:space="preserve"><value>Admission total</value></data>
+  <data name="Deposit" xml:space="preserve"><value>Deposit credited to your bill</value></data>
+  <data name="Fee" xml:space="preserve"><value>Booking fee</value></data>
+  <data name="PayNow" xml:space="preserve"><value>Pay now</value></data>
+  <data name="VenueBalance" xml:space="preserve"><value>Balance at venue</value></data>
+  <data name="BookingName" xml:space="preserve"><value>Booking name</value></data>
+  <data name="Consent" xml:space="preserve"><value>I accept the venue policy and the amounts shown.</value></data>
+  <data name="Expired" xml:space="preserve"><value>Hold expired</value></data>
+  <data name="HoldClock" xml:space="preserve"><value>Hold expires in {0}:{1:00}</value></data>
+  <data name="Edit" xml:space="preserve"><value>Back to edit</value></data>
+  <data name="CheckingPayment" xml:space="preserve"><value>Checking payment</value></data>
+  <data name="Reference" xml:space="preserve"><value>Reference</value></data>
+  <data name="BookedFor" xml:space="preserve"><value>Booked for</value></data>
+  <data name="Choice" xml:space="preserve"><value>Booking</value></data>
+  <data name="FirstShow" xml:space="preserve"><value>First performance</value></data>
+  <data name="Paid" xml:space="preserve"><value>Amount paid</value></data>
+  <data name="PayAmount" xml:space="preserve"><value>Pay {0}</value></data>
+  <data name="Support" xml:space="preserve"><value>For payment support, quote booking reference {0}.</value></data>
+  <data name="OpenCheckout" xml:space="preserve"><value>Open hosted checkout</value></data>
+  <data name="CheckStatus" xml:space="preserve"><value>Check payment status</value></data>
+  <data name="MyBookings" xml:space="preserve"><value>My bookings</value></data>
+  <data name="BackRadar" xml:space="preserve"><value>Back to Radar</value></data>
+  <data name="GroupPass" xml:space="preserve"><value>Group admission pass</value></data>
+  <data name="AdmissionNumber" xml:space="preserve"><value>Admission ticket {0}</value></data>
+  <data name="Confirmed" xml:space="preserve"><value>Booking confirmed</value></data>
+  <data name="Held" xml:space="preserve"><value>Awaiting payment</value></data>
+  <data name="Failed" xml:space="preserve"><value>Payment failed</value></data>
+  <data name="Reconciliation" xml:space="preserve"><value>Payment under review</value></data>
+  <data name="Released" xml:space="preserve"><value>Hold released</value></data>
+  <data name="ViewPass" xml:space="preserve"><value>View pass</value></data>
+  <data name="ViewBooking" xml:space="preserve"><value>View booking</value></data>
+  <data name="Redeemed" xml:space="preserve"><value>Redeemed</value></data>
+  <data name="CheckedIn" xml:space="preserve"><value>Checked in</value></data>
+  <data name="Superseded" xml:space="preserve"><value>Pass replaced</value></data>
+  <data name="Active" xml:space="preserve"><value>Valid pass</value></data>
+  <data name="Issued" xml:space="preserve"><value>Pass issued</value></data>
+  <data name="Valid" xml:space="preserve"><value>Valid pass</value></data>
+  <data name="EmptyBookings" xml:space="preserve"><value>You have no bookings yet.</value></data>
+  <data name="CachedAt" xml:space="preserve"><value>Offline · last updated {0:g}</value></data>
+  <data name="BrowseRadar" xml:space="preserve"><value>Find venues on Radar</value></data>
+  <data name="ResumeCheckout" xml:space="preserve"><value>Resume this checkout</value></data>
+  <data name="NoUsableTickets" xml:space="preserve"><value>No unused tickets remain</value></data>
+  <data name="NoSession" xml:space="preserve"><value>No table session this night</value></data>
+  <data name="SaleEnded" xml:space="preserve"><value>Sales have ended</value></data>
+  <data name="NoConfiguredProducts" xml:space="preserve"><value>No products published</value></data>
+  <data name="PerformanceUnavailable" xml:space="preserve"><value>Performance unavailable</value></data>
+  <data name="NoArrivals" xml:space="preserve"><value>No remaining arrival times</value></data>
+  <data name="ProductDisabled" xml:space="preserve"><value>Regular tables aren’t on sale</value></data>
+  <data name="PartyTooLarge" xml:space="preserve"><value>Too small for this party</value></data>
+  <data name="NoEligibleDealArrivals" xml:space="preserve"><value>No eligible deal arrivals</value></data>
+  <data name="MondayRestriction" xml:space="preserve"><value>Ticket sales are paused on Mondays</value></data>
+  <data name="PeekLive" xml:space="preserve"><value>LIVE MUSIC TONIGHT</value></data>
+  <data name="PeekVenue" xml:space="preserve"><value>VENUE</value></data>
+  <data name="PeekExplore" xml:space="preserve"><value>Explore {0}</value></data>
+  <data name="PeekDistance" xml:space="preserve"><value>{0} km away</value></data>
+  <data name="PeekLineup" xml:space="preserve"><value>{0} acts tonight · From {1}</value></data>
+  <data name="PeekQuiet" xml:space="preserve"><value>No acts scheduled tonight</value></data>
+  <data name="PeekLoading" xml:space="preserve"><value>Loading tonight’s lineup…</value></data>
+  <data name="PeekSource" xml:space="preserve"><value>Venue schedule and booking availability</value></data>
+  <data name="Tonight" xml:space="preserve"><value>Tonight</value></data>
+  <data name="Tomorrow" xml:space="preserve"><value>Tomorrow</value></data>
+  <data name="Choose" xml:space="preserve"><value>Choose</value></data>
+  <data name="ReviewStep" xml:space="preserve"><value>Review</value></data>
+  <data name="Confirm" xml:space="preserve"><value>Confirm</value></data>
+  <data name="LiveMusic" xml:space="preserve"><value>Live music</value></data>
+  <data name="SaveVenue" xml:space="preserve"><value>Save venue</value></data>
+  <data name="ActCount" xml:space="preserve"><value>{0} acts</value></data>
+  <data name="AdmissionFromLabel" xml:space="preserve"><value>Admission from</value></data>
+  <data name="DepositFromLabel" xml:space="preserve"><value>Table deposit from</value></data>
+  <data name="FindSpot" xml:space="preserve"><value>Find your spot</value></data>
+  <data name="GuestCount" xml:space="preserve"><value>{0} guests</value></data>
+  <data name="TableName" xml:space="preserve"><value>Table {0}</value></data>
+  <data name="PackageHelp" xml:space="preserve"><value>Your deposit is credited toward the package. Extras are payable at the venue.</value></data>
+  <data name="MinimumHelp" xml:space="preserve"><value>Your deposit counts toward the minimum spend. Extras are paid at the venue.</value></data>
+  <data name="TapTable" xml:space="preserve"><value>Tap an available table to see the details.</value></data>
+  <data name="TableList" xml:space="preserve"><value>All tables and availability</value></data>
+  <data name="AdmissionOnly" xml:space="preserve"><value>One admission per ticket · No reserved table</value></data>
+  <data name="Person" xml:space="preserve"><value>person</value></data>
+  <data name="SelectedDeal" xml:space="preserve"><value>SELECTED DEAL</value></data>
+  <data name="Change" xml:space="preserve"><value>Change</value></data>
+  <data name="ReserveDeposit" xml:space="preserve"><value>Reserve with a {0} deposit</value></data>
+  <data name="PriceAmount" xml:space="preserve"><value>{0}</value></data>
+  <data name="DealAndTable" xml:space="preserve"><value>Choose deal &amp; table</value></data>
+  <data name="ChooseTickets" xml:space="preserve"><value>Choose your tickets</value></data>
+  <data name="ChooseDealTable" xml:space="preserve"><value>Choose a deal &amp; table</value></data>
+  <data name="ChooseTable" xml:space="preserve"><value>Choose your table</value></data>
+  <data name="MakeNight" xml:space="preserve"><value>Make it your night.</value></data>
+  <data name="PickSpot" xml:space="preserve"><value>Pick a spot, a ticket, or something extra.</value></data>
+  <data name="ForTables" xml:space="preserve"><value>For tables &amp; deals</value></data>
+  <data name="Guests" xml:space="preserve"><value>Guests</value></data>
+  <data name="ReviewTitle" xml:space="preserve"><value>Review your booking</value></data>
+  <data name="LastLook" xml:space="preserve"><value>One last look.</value></data>
+  <data name="NightTogether" xml:space="preserve"><value>Your night, all in one place.</value></data>
+  <data name="NameExample" xml:space="preserve"><value>e.g. Alex</value></data>
+  <data name="NameHelp" xml:space="preserve"><value>Use the name you’ll give at the venue.</value></data>
+  <data name="ViewPolicy" xml:space="preserve"><value>View booking conditions</value></data>
+  <data name="PayAction" xml:space="preserve"><value>Continue to payment</value></data>
+  <data name="YourBooking" xml:space="preserve"><value>Your booking</value></data>
+  <data name="AllSet" xml:space="preserve"><value>YOU’RE ALL SET</value></data>
+  <data name="GoodNight" xml:space="preserve"><value>A good night awaits.</value></data>
+  <data name="Reservation" xml:space="preserve"><value>RESERVATION</value></data>
+  <data name="StockUnavailable" xml:space="preserve"><value>This selection has just become unavailable. Choose again for the same night.</value></data>
+  <data name="CheckoutStarted" xml:space="preserve"><value>Checkout has started. Check your payment status.</value></data>
+  <data name="RequestKeyConflict" xml:space="preserve"><value>This request belongs to a different selection. Choose again.</value></data>
+  <data name="HistoryTitle" xml:space="preserve"><value>Your nights</value></data>
+  <data name="HistoryIntro" xml:space="preserve"><value>Your bookings and admission passes.</value></data>
+  <data name="HistorySignIn" xml:space="preserve"><value>Sign in to view bookings.</value></data>
+  <data name="ScheduleChanged" xml:space="preserve"><value>Performance schedule changed</value></data>
+  <data name="PerformanceCancelled" xml:space="preserve"><value>Performance cancelled</value></data>
+  <data name="MarkRead" xml:space="preserve"><value>Mark as read</value></data>
+  <data name="HistoryEmpty" xml:space="preserve"><value>Your next night starts here. Explore Radar to find a venue and make your first booking.</value></data>
+  <data name="ShowQR" xml:space="preserve"><value>Show entry QR</value></data>
+  <data name="AdmissionBadge" xml:space="preserve"><value>ADMISSION</value></data>
+  <data name="PaymentEmail" xml:space="preserve"><value>Payment email</value></data>
+  <data name="SaveQr" xml:space="preserve"><value>Save QR image</value></data>
+  <data name="ShareQr" xml:space="preserve"><value>Share QR image</value></data>
+  <data name="QrSaved" xml:space="preserve"><value>QR image saved to Pictures/Cozy.</value></data>
+  <data name="ScanQr" xml:space="preserve"><value>Scan this QR code with your banking app before the hold expires.</value></data>
+  <data name="LeaveHoldTitle" xml:space="preserve"><value>Leave this booking?</value></data>
+  <data name="LeaveHoldMessage" xml:space="preserve"><value>The hold could not be released. It will remain reserved until it expires. You can return through My bookings.</value></data>
+  <data name="LeaveHold" xml:space="preserve"><value>Leave</value></data>
+  <data name="StayOnBooking" xml:space="preserve"><value>Stay and retry</value></data>
+</root>

@@ -1,6 +1,18 @@
 name: cozy
 
 services:
+  rabbitmq:
+    image: rabbitmq:4-management
+    ports:
+      - "127.0.0.1:5672:5672"
+      - "127.0.0.1:15672:15672"
+    volumes:
+      - cozy-rabbitmq:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
   postgres:
     # Plain Postgres 17. Switch to `postgis/postgis:17-3.5` once the radar query moves from the
     # bounding-box implementation to ST_DWithin (see docs/00-architecture-overview.md, ADR-0003).
@@ -54,6 +66,7 @@ services:
       - "8025:8025"
 
 volumes:
+  cozy-rabbitmq:
   cozy-postgres:
   cozy-redis:
   cozy-minio:

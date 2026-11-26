@@ -1,0 +1,437 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Artists" xml:space="preserve"><value>ศิลปินและวงดนตรี</value></data>
+  <data name="SearchArtists" xml:space="preserve"><value>ค้นหาชื่อศิลปิน</value></data>
+  <data name="Genre" xml:space="preserve"><value>แนวเพลง</value></data>
+  <data name="AllGenres" xml:space="preserve"><value>ทุกแนวเพลง</value></data>
+  <data name="AddArtist" xml:space="preserve"><value>เพิ่มศิลปิน</value></data>
+  <data name="Artist" xml:space="preserve"><value>ศิลปิน</value></data>
+  <data name="Status" xml:space="preserve"><value>สถานะ</value></data>
+  <data name="Manage" xml:space="preserve"><value>จัดการ</value></data>
+  <data name="Edit" xml:space="preserve"><value>แก้ไข</value></data>
+  <data name="EditArtist" xml:space="preserve"><value>แก้ไขศิลปิน</value></data>
+  <data name="AddVenueArtist" xml:space="preserve"><value>เพิ่มศิลปินของสาขา</value></data>
+  <data name="ArtistName" xml:space="preserve"><value>ชื่อศิลปินหรือวงดนตรี</value></data>
+  <data name="ArtistType" xml:space="preserve"><value>ประเภทศิลปิน</value></data>
+  <data name="SoloArtist" xml:space="preserve"><value>ศิลปินเดี่ยว</value></data>
+  <data name="ChooseGenres" xml:space="preserve"><value>เลือกแนวเพลง</value></data>
+  <data name="ConfirmGenre" xml:space="preserve"><value>ตกลง</value></data>
+  <data name="ArtistImage" xml:space="preserve"><value>รูปศิลปิน</value></data>
+  <data name="Band" xml:space="preserve"><value>วงดนตรี</value></data>
+  <data name="Cancel" xml:space="preserve"><value>ยกเลิก</value></data>
+  <data name="SaveArtist" xml:space="preserve"><value>บันทึกศิลปิน</value></data>
+  <data name="ArtistSaved" xml:space="preserve"><value>บันทึกศิลปินแล้ว</value></data>
+  <data name="NoArtists" xml:space="preserve"><value>ไม่พบศิลปิน</value></data>
+  <data name="AddGenre" xml:space="preserve"><value>เพิ่มแนวเพลง</value></data>
+  <data name="GenreName" xml:space="preserve"><value>ชื่อแนวเพลง</value></data>
+  <data name="ImageHint" xml:space="preserve"><value>เลือกรูป JPEG หรือ PNG ขนาดไม่เกิน 5 MiB</value></data>
+  <data name="ImageTooLarge" xml:space="preserve"><value>กรุณาเลือกรูปที่มีข้อมูลและขนาดไม่เกิน 5 MiB</value></data>
+  <data name="ImageInvalid" xml:space="preserve"><value>กรุณาเลือกไฟล์รูป JPEG หรือ PNG ที่เปิดได้</value></data>
+  <data name="ImageUploadFailed" xml:space="preserve"><value>อัปโหลดรูปไม่สำเร็จ กรุณาลองอีกครั้ง</value></data>
+  <data name="GenreFailed" xml:space="preserve"><value>บันทึกแนวเพลงไม่สำเร็จ กรุณาลองอีกครั้ง</value></data>
+  <data name="GenreNameInvalid" xml:space="preserve"><value>กรุณาระบุชื่อแนวเพลงให้ถูกต้อง</value></data>
+  <data name="InvalidImageUrl" xml:space="preserve"><value>กรุณาระบุ URL รูปให้ถูกต้อง</value></data>
+  <data name="InvalidText" xml:space="preserve"><value>กรุณาตรวจสอบข้อความแล้วลองอีกครั้ง</value></data>
+  <data name="ClearFile" xml:space="preserve"><value>ล้างไฟล์ที่เลือก</value></data>
+  <data name="ChooseImage" xml:space="preserve"><value>เลือกรูป</value></data>
+  <data name="StoredImageInvalid" xml:space="preserve"><value>ไม่พบรูปที่บันทึกไว้ กรุณาเลือกรูปใหม่</value></data>
+  <data name="ApiLogin" xml:space="preserve"><value>กรุณาเข้าสู่ระบบอีกครั้ง</value></data>
+  <data name="ApiIncomplete" xml:space="preserve"><value>ข้อมูลตอบกลับไม่ครบ</value></data>
+  <data name="ApiForbidden" xml:space="preserve"><value>คุณไม่มีสิทธิ์ดำเนินการในสาขานี้</value></data>
+  <data name="ApiConflict" xml:space="preserve"><value>ข้อมูลเปลี่ยนแล้ว โหลดข้อมูลล่าสุดก่อนบันทึกอีกครั้ง</value></data>
+  <data name="ApiFailed" xml:space="preserve"><value>ไม่สามารถดำเนินการได้ กรุณาลองอีกครั้ง</value></data>
+  <data name="ApiOffline" xml:space="preserve"><value>ติดต่อ Club API ไม่ได้ กรุณาลองอีกครั้ง</value></data>
+  <data name="ApiTimeout" xml:space="preserve"><value>คำขอหมดเวลา กรุณาลองอีกครั้ง</value></data>
+  <data name="ApiUnreadable" xml:space="preserve"><value>ไม่สามารถอ่านผลตอบกลับจาก Club API</value></data>
+  <data name="PerformanceCalendar" xml:space="preserve"><value>ปฏิทินการแสดง</value></data>
+  <data name="ManagedVenue" xml:space="preserve"><value>สาขาที่จัดการ</value></data>
+  <data name="LoadingVenue" xml:space="preserve"><value>กำลังโหลดข้อมูลสาขา…</value></data>
+  <data name="Retry" xml:space="preserve"><value>ลองอีกครั้ง</value></data>
+  <data name="NoVenues" xml:space="preserve"><value>บัญชีนี้ยังไม่มีสาขาที่จัดการได้</value></data>
+  <data name="PageAccessDenied" xml:space="preserve"><value>คุณไม่มีสิทธิ์เปิดหน้านี้ในสาขาที่เลือก</value></data>
+  <data name="VenueAccessDenied" xml:space="preserve"><value>บัญชีนี้ไม่มีสิทธิ์เข้าถึงสาขาที่เลือก</value></data>
+  <data name="NoResults" xml:space="preserve"><value>ไม่พบรายการ</value></data>
+  <data name="Pagination" xml:space="preserve"><value>แบ่งหน้า</value></data>
+  <data name="ResultRange" xml:space="preserve"><value>{0}–{1} จาก {2} รายการ</value></data>
+  <data name="Previous" xml:space="preserve"><value>ก่อนหน้า</value></data>
+  <data name="PageNumber" xml:space="preserve"><value>หน้า {0} / {1}</value></data>
+  <data name="Next" xml:space="preserve"><value>ถัดไป</value></data>
+  <data name="MainMenu" xml:space="preserve"><value>เมนูหลัก</value></data>
+  <data name="VenueAccount" xml:space="preserve"><value>บัญชีร้าน</value></data>
+  <data name="ExpandSidebar" xml:space="preserve"><value>ขยายแถบเมนู</value></data>
+  <data name="CollapseSidebar" xml:space="preserve"><value>ยุบแถบเมนู</value></data>
+  <data name="Workspace" xml:space="preserve"><value>พื้นที่ทำงาน</value></data>
+  <data name="Tonight" xml:space="preserve"><value>คืนนี้</value></data>
+  <data name="TablesAndBookings" xml:space="preserve"><value>โต๊ะและการจอง</value></data>
+  <data name="LiveFloorPlan" xml:space="preserve"><value>ผังโต๊ะสด</value></data>
+  <data name="Reservations" xml:space="preserve"><value>รายการจองทั้งหมด</value></data>
+  <data name="WalkIns" xml:space="preserve"><value>รับลูกค้าหน้าร้าน</value></data>
+  <data name="Waitlist" xml:space="preserve"><value>คิวรอโต๊ะ</value></data>
+  <data name="TablesZonesSessions" xml:space="preserve"><value>โต๊ะ โซน และรอบขาย</value></data>
+  <data name="BookingRules" xml:space="preserve"><value>เงื่อนไขการจอง</value></data>
+  <data name="EventsAndArtists" xml:space="preserve"><value>งานและศิลปิน</value></data>
+  <data name="AllEvents" xml:space="preserve"><value>งานทั้งหมด</value></data>
+  <data name="ShowDetails" xml:space="preserve"><value>รายละเอียดการขึ้นแสดง</value></data>
+  <data name="TicketsAndEntry" xml:space="preserve"><value>ตั๋วและทางเข้างาน</value></data>
+  <data name="TicketTypes" xml:space="preserve"><value>ประเภทตั๋วและราคา</value></data>
+  <data name="TicketOrders" xml:space="preserve"><value>คำสั่งซื้อตั๋ว</value></data>
+  <data name="CheckIn" xml:space="preserve"><value>สแกนเข้างาน</value></data>
+  <data name="Attendees" xml:space="preserve"><value>รายชื่อผู้เข้างาน</value></data>
+  <data name="GuestList" xml:space="preserve"><value>แขกรับเชิญ</value></data>
+  <data name="PromotionsAndMarketing" xml:space="preserve"><value>โปรโมชั่นและการโปรโมต</value></data>
+  <data name="VenuePromotions" xml:space="preserve"><value>โปรโมชั่นของร้าน</value></data>
+  <data name="FlashDeals" xml:space="preserve"><value>Flash Deal</value></data>
+  <data name="Redemptions" xml:space="preserve"><value>ตรวจและใช้สิทธิ์</value></data>
+  <data name="PromoteOnRadar" xml:space="preserve"><value>โปรโมตร้านบน Radar</value></data>
+  <data name="CampaignResults" xml:space="preserve"><value>ผลลัพธ์แคมเปญ</value></data>
+  <data name="Customers" xml:space="preserve"><value>ลูกค้า</value></data>
+  <data name="CustomerList" xml:space="preserve"><value>รายชื่อลูกค้า</value></data>
+  <data name="RegularsAndVip" xml:space="preserve"><value>ลูกค้าประจำและ VIP</value></data>
+  <data name="RequestsAndIssues" xml:space="preserve"><value>คำขอและปัญหา</value></data>
+  <data name="CustomerNotifications" xml:space="preserve"><value>การแจ้งเตือนลูกค้า</value></data>
+  <data name="Finance" xml:space="preserve"><value>การเงิน</value></data>
+  <data name="Payments" xml:space="preserve"><value>รายการรับเงิน</value></data>
+  <data name="VerifyPayments" xml:space="preserve"><value>ตรวจสอบการชำระเงิน</value></data>
+  <data name="Refunds" xml:space="preserve"><value>ยกเลิกและคืนเงิน</value></data>
+  <data name="Payouts" xml:space="preserve"><value>ยอดโอนเข้าร้าน</value></data>
+  <data name="NightlyClose" xml:space="preserve"><value>ปิดรอบประจำคืน</value></data>
+  <data name="DocumentsAndExports" xml:space="preserve"><value>เอกสารและส่งออก</value></data>
+  <data name="Reports" xml:space="preserve"><value>รายงาน</value></data>
+  <data name="BookingsAndTables" xml:space="preserve"><value>การจองและการใช้โต๊ะ</value></data>
+  <data name="TicketSalesAndEntry" xml:space="preserve"><value>การขายตั๋วและเข้างาน</value></data>
+  <data name="VenueDiscovery" xml:space="preserve"><value>การค้นพบร้าน</value></data>
+  <data name="AcquisitionChannels" xml:space="preserve"><value>ช่องทางที่พาลูกค้ามา</value></data>
+  <data name="PromotionsAndAds" xml:space="preserve"><value>โปรโมชั่นและโฆษณา</value></data>
+  <data name="ArtistInterest" xml:space="preserve"><value>ศิลปินและความสนใจ</value></data>
+  <data name="VenueAndTeam" xml:space="preserve"><value>ร้านและทีมงาน</value></data>
+  <data name="VenueProfile" xml:space="preserve"><value>ข้อมูลร้านบนแอป</value></data>
+  <data name="HoursAndClosures" xml:space="preserve"><value>เวลาเปิดและวันหยุด</value></data>
+  <data name="StaffPermissions" xml:space="preserve"><value>พนักงานและสิทธิ์</value></data>
+  <data name="AuditHistory" xml:space="preserve"><value>ประวัติการทำรายการ</value></data>
+  <data name="Integrations" xml:space="preserve"><value>การเชื่อมต่อ</value></data>
+  <data name="HoseyPlan" xml:space="preserve"><value>แพ็กเกจ Hosey</value></data>
+  <data name="VenueOperations" xml:space="preserve"><value>งานภายในร้าน</value></data>
+  <data name="OrdersAndBills" xml:space="preserve"><value>ออเดอร์และบิล</value></data>
+  <data name="ProductsAndMenu" xml:space="preserve"><value>สินค้าและเมนู</value></data>
+  <data name="InventoryAndPurchasing" xml:space="preserve"><value>สต๊อกและจัดซื้อ</value></data>
+  <data name="BottleStorage" xml:space="preserve"><value>ฝากขวด</value></data>
+  <data name="StaffShifts" xml:space="preserve"><value>กะและหน้าที่พนักงาน</value></data>
+  <data name="ArtistFees" xml:space="preserve"><value>ค่าจ้างศิลปิน</value></data>
+  <data name="VenueExpenses" xml:space="preserve"><value>รายจ่ายร้าน</value></data>
+  <data name="RejoiningServer" xml:space="preserve"><value>กำลังเชื่อมต่อกับเซิร์ฟเวอร์อีกครั้ง…</value></data>
+  <data name="ReconnectCountdownStart" xml:space="preserve"><value>เชื่อมต่อไม่สำเร็จ จะลองอีกครั้งใน</value></data>
+  <data name="ReconnectCountdownEnd" xml:space="preserve"><value>วินาที</value></data>
+  <data name="ReconnectFailed" xml:space="preserve"><value>เชื่อมต่ออีกครั้งไม่สำเร็จ</value></data>
+  <data name="RetryOrReload" xml:space="preserve"><value>กรุณาลองอีกครั้งหรือโหลดหน้าใหม่</value></data>
+  <data name="SessionPaused" xml:space="preserve"><value>เซิร์ฟเวอร์พักเซสชันนี้ไว้</value></data>
+  <data name="ResumeFailed" xml:space="preserve"><value>กลับเข้าเซสชันไม่สำเร็จ</value></data>
+  <data name="Resume" xml:space="preserve"><value>ดำเนินการต่อ</value></data>
+  <data name="LandingDiscover" xml:space="preserve"><value>รู้จัก Hosey</value></data>
+  <data name="LandingForVenues" xml:space="preserve"><value>สำหรับร้านของคุณ</value></data>
+  <data name="LandingFaq" xml:space="preserve"><value>คำถามที่พบบ่อย</value></data>
+  <data name="LandingDashboard" xml:space="preserve"><value>ดูแดชบอร์ด</value></data>
+  <data name="LandingRegister" xml:space="preserve"><value>ลงทะเบียนร้าน</value></data>
+  <data name="LandingHeroStart" xml:space="preserve"><value>ทำเรื่องเที่ยว</value></data>
+  <data name="LandingHeroLead" xml:space="preserve"><value>ให้เป็นเรื่อง</value></data>
+  <data name="LandingHeroHighlight" xml:space="preserve"><value>ง่าย.</value></data>
+  <data name="LandingHeroDescription" xml:space="preserve"><value>ให้ลูกค้าเจอคืนที่ใช่ ให้ร้านจัดการได้ง่ายขึ้น</value></data>
+  <data name="LandingHeroConnection" xml:space="preserve"><value>ทุกโต๊ะ ทุกการจอง ทุกโชว์ เชื่อมต่อกันที่ Hosey</value></data>
+  <data name="LandingTry" xml:space="preserve"><value>เริ่มต้นทดลองใช้ฟรี</value></data>
+  <data name="LandingExplore" xml:space="preserve"><value>สัมผัสประสบการณ์ Hosey</value></data>
+  <data name="LandingAudience" xml:space="preserve"><value>ออกแบบเพื่อผับ บาร์ และร้านดนตรีสด</value></data>
+  <data name="LandingPause" xml:space="preserve"><value>หยุดแสง</value></data>
+  <data name="LandingIntroFirst" xml:space="preserve"><value>หน้าร้านเต็มไปด้วยสีสัน</value></data>
+  <data name="LandingIntroLead" xml:space="preserve"><value>หลังร้านควร</value></data>
+  <data name="LandingIntroHighlight" xml:space="preserve"><value>เรียบง่าย.</value></data>
+  <data name="LandingIntroBookings" xml:space="preserve"><value>จากโต๊ะแรกที่ถูกจอง ถึงโชว์สุดท้ายของคืน</value></data>
+  <data name="LandingIntroTools" xml:space="preserve"><value>Hosey รวมงานที่ร้านต้องใช้ไว้ในที่เดียว</value></data>
+  <data name="LandingIntroTeam" xml:space="preserve"><value>ให้ทีมคุณมีเวลาดูแลค่ำคืนของลูกค้ามากขึ้น</value></data>
+  <data name="LandingFloorFirst" xml:space="preserve"><value>เห็นทั้งร้าน</value></data>
+  <data name="LandingFloorSecond" xml:space="preserve"><value>ในมุมเดียว.</value></data>
+  <data name="LandingFloorCopy" xml:space="preserve"><value>จัดผังร้านด้วยการลากวาง กำหนดเลขโต๊ะ จำนวนที่นั่ง และราคา แล้วให้ลูกค้าเลือกจองจากผังจริง</value></data>
+  <data name="LandingFloorFlexible" xml:space="preserve"><value>ผังโต๊ะที่ปรับได้ตามร้าน</value></data>
+  <data name="LandingFloorStatus" xml:space="preserve"><value>สถานะว่างและจองแล้ว</value></data>
+  <data name="LandingFloorEditor" xml:space="preserve"><value>Full Editor สำหรับร้าน 100 โต๊ะ</value></data>
+  <data name="LandingTryStudio" xml:space="preserve"><value>ลองจัดการร้านตัวอย่าง</value></data>
+  <data name="LandingDemo" xml:space="preserve"><value>ตัวอย่างระบบ</value></data>
+  <data name="LandingFloorName" xml:space="preserve"><value>ผังโต๊ะ · Main floor</value></data>
+  <data name="LandingAvailable" xml:space="preserve"><value>ว่าง</value></data>
+  <data name="LandingBooked" xml:space="preserve"><value>จองแล้ว</value></data>
+  <data name="LandingTapTable" xml:space="preserve"><value>แตะโต๊ะเพื่อดูรายละเอียด</value></data>
+  <data name="LandingDefaultTable" xml:space="preserve"><value>โต๊ะ T04 พร้อมสำหรับคืนนี้</value></data>
+  <data name="LandingBookingDetail" xml:space="preserve"><value>4 ที่นั่ง · ลูกค้าเลือกจองจากผังได้</value></data>
+  <data name="LandingMomentsFirst" xml:space="preserve"><value>ก่อนเปิดร้าน จนจบคืน</value></data>
+  <data name="LandingMomentsSecond" xml:space="preserve"><value>ทุกอย่างไปด้วยกัน.</value></data>
+  <data name="LandingLineup" xml:space="preserve"><value>ตารางวง</value></data>
+  <data name="LandingPublished" xml:space="preserve"><value>✓ เผยแพร่ตารางคืนนี้แล้ว</value></data>
+  <data name="LandingScheduleTitle" xml:space="preserve"><value>คืนนี้ใครเล่น บอกลูกค้าได้ทันที</value></data>
+  <data name="LandingScheduleCopy" xml:space="preserve"><value>อัปเดตตารางวงและโปรโมชันจากหลังบ้าน พร้อมแสดงให้ลูกค้าเห็นในแอป</value></data>
+  <data name="LandingDiscoveryTitle" xml:space="preserve"><value>พาร้านไปเจอคนที่ชอบคืนแบบเดียวกัน</value></data>
+  <data name="LandingDiscoveryCopy" xml:space="preserve"><value>ลูกค้าค้นหาร้านใกล้ตัว ดูวงดนตรี และเลือกโต๊ะที่ใช่จากหน้าร้านของคุณ</value></data>
+  <data name="LandingCheckedIn" xml:space="preserve"><value>✓ เช็กอินสำเร็จ</value></data>
+  <data name="LandingTicketTitle" xml:space="preserve"><value>พร้อมต้อนรับ ตั้งแต่หน้าประตู</value></data>
+  <data name="LandingTicketCopy" xml:space="preserve"><value>เช็กอินด้วย QR ตรวจสอบการจองและตั๋ว ให้ทีมหน้าร้านทำงานต่อได้ง่าย</value></data>
+  <data name="LandingPreviewNote" xml:space="preserve"><value>ภาพประกอบแสดงข้อมูลตัวอย่างของระบบ</value></data>
+  <data name="LandingFaqTitle" xml:space="preserve"><value>ก่อนเริ่มค่ำคืนใหม่.</value></data>
+  <data name="LandingVenueQuestion" xml:space="preserve"><value>Hosey เหมาะกับร้านแบบไหน?</value></data>
+  <data name="LandingVenueAnswer" xml:space="preserve"><value>สำหรับผับ บาร์ และร้านดนตรีสดที่ต้องการจัดการโต๊ะ การจอง ตารางวง และการเช็กอินในที่เดียว</value></data>
+  <data name="LandingSizeQuestion" xml:space="preserve"><value>ร้านใหญ่ ใช้จัดผังโต๊ะได้ไหม?</value></data>
+  <data name="LandingSizeAnswer" xml:space="preserve"><value>มี Full Editor พร้อมซูม เลื่อนผัง และค้นหาโต๊ะ รองรับการจัดผัง 100 โต๊ะ รวมถึงกำหนดเวทีและโซนต่าง ๆ</value></data>
+  <data name="LandingTrialQuestion" xml:space="preserve"><value>ทดลองระบบได้อย่างไร?</value></data>
+  <data name="LandingTrialAnswer" xml:space="preserve"><value>กดเริ่มต้นทดลองใช้ฟรีเพื่อสร้างบัญชี กรอกรายละเอียดร้าน และเลือกตำแหน่งร้านบนแผนที่</value></data>
+  <data name="LandingClosingFirst" xml:space="preserve"><value>คืนต่อไปของร้านคุณ</value></data>
+  <data name="LandingClosingLead" xml:space="preserve"><value>เริ่มต้นที่</value></data>
+  <data name="LandingClosingCopy" xml:space="preserve"><value>ให้เรื่องจัดการง่ายขึ้น แล้วปล่อยให้ค่ำคืนเป็นของคุณ</value></data>
+  <data name="LandingViewDemo" xml:space="preserve"><value>ดูระบบตัวอย่าง</value></data>
+  <data name="LandingSignupFirst" xml:space="preserve"><value>เริ่มค่ำคืนใหม่</value></data>
+  <data name="LandingSignupSecond" xml:space="preserve"><value>ไปด้วยกัน.</value></data>
+  <data name="LandingSignupLead" xml:space="preserve"><value>ทดลองกรอกข้อมูลร้านเพื่อดูขั้นตอนสมัคร</value></data>
+  <data name="LandingSignupNote" xml:space="preserve"><value>แบบฟอร์มนี้เป็นตัวอย่าง ยังไม่ส่งข้อมูลหรือสร้างบัญชีจริง</value></data>
+  <data name="LandingVenueName" xml:space="preserve"><value>ชื่อร้าน</value></data>
+  <data name="LandingContact" xml:space="preserve"><value>ชื่อผู้ติดต่อ</value></data>
+  <data name="LandingVenueType" xml:space="preserve"><value>ประเภทร้าน</value></data>
+  <data name="LandingSelectType" xml:space="preserve"><value>เลือกประเภทร้าน</value></data>
+  <data name="LandingClub" xml:space="preserve"><value>ผับ / ไนท์คลับ</value></data>
+  <data name="LandingBar" xml:space="preserve"><value>บาร์</value></data>
+  <data name="LandingMusicVenue" xml:space="preserve"><value>ร้านดนตรีสด</value></data>
+  <data name="LandingOther" xml:space="preserve"><value>อื่น ๆ</value></data>
+  <data name="LandingEmail" xml:space="preserve"><value>อีเมล</value></data>
+  <data name="LandingSubmit" xml:space="preserve"><value>ทดลองลงทะเบียนร้าน</value></data>
+  <data name="LandingSuccessFirst" xml:space="preserve"><value>ร้านของคุณ</value></data>
+  <data name="LandingSuccessSecond" xml:space="preserve"><value>พร้อมเริ่มต้น.</value></data>
+  <data name="LandingPrivacy" xml:space="preserve"><value>นี่คือขั้นตอนสมัครตัวอย่าง ไม่มีการส่งหรือบันทึกข้อมูลส่วนตัว</value></data>
+  <data name="LandingOpenDemo" xml:space="preserve"><value>เปิดแดชบอร์ดตัวอย่าง</value></data>
+  <data name="LandingHome" xml:space="preserve"><value>Hosey หน้าหลัก</value></data>
+  <data name="LandingNavigation" xml:space="preserve"><value>เมนูหลัก</value></data>
+  <data name="LandingPauseLabel" xml:space="preserve"><value>หยุดแสงเคลื่อนไหว</value></data>
+  <data name="LandingPlayLabel" xml:space="preserve"><value>เล่นแสงเคลื่อนไหว</value></data>
+  <data name="LandingPlay" xml:space="preserve"><value>เล่นแสง</value></data>
+  <data name="LandingCloseForm" xml:space="preserve"><value>ปิดแบบฟอร์ม</value></data>
+  <data name="LandingVenuePlaceholder" xml:space="preserve"><value>เช่น Midnight Social</value></data>
+  <data name="LandingContactPlaceholder" xml:space="preserve"><value>ชื่อของคุณ</value></data>
+  <data name="LandingDescription" xml:space="preserve"><value>Hosey เชื่อมทุกคืนของร้าน ตั้งแต่ผังโต๊ะ การจอง ตารางวงดนตรี ถึงเช็กอิน</value></data>
+  <data name="LandingTableFreeLabel" xml:space="preserve"><value>โต๊ะ {0} ว่าง</value></data>
+  <data name="LandingTableBookedLabel" xml:space="preserve"><value>โต๊ะ {0} จองแล้ว</value></data>
+  <data name="LandingTableFreeTitle" xml:space="preserve"><value>โต๊ะ {0} พร้อมสำหรับคืนนี้</value></data>
+  <data name="LandingTableBookedTitle" xml:space="preserve"><value>โต๊ะ {0} มีการจองแล้ว</value></data>
+  <data name="LandingBookedDetail" xml:space="preserve"><value>4 ที่นั่ง · สถานะตัวอย่าง</value></data>
+  <data name="LandingWelcome" xml:space="preserve"><value>ยินดีต้อนรับ {0} ลองสำรวจการจัดโต๊ะ ตารางวง และการจองในแดชบอร์ดตัวอย่างได้เลย</value></data>
+  <data name="ClubPasswordSignIn" xml:space="preserve"><value>เข้าสู่ระบบร้านด้วยอีเมล</value></data>
+  <data name="ClubPassword" xml:space="preserve"><value>รหัสผ่าน</value></data>
+  <data name="ClubEmailInvalid" xml:space="preserve"><value>กรอกอีเมลให้ถูกต้อง</value></data>
+  <data name="ClubPasswordRequired" xml:space="preserve"><value>กรุณากรอกรหัสผ่าน</value></data>
+  <data name="ClubLoginInvalid" xml:space="preserve"><value>อีเมลหรือรหัสผ่านไม่ถูกต้อง</value></data>
+  <data name="ClubLoginThrottled" xml:space="preserve"><value>มีการพยายามเข้าสู่ระบบหลายครั้ง กรุณาลองอีกครั้งภายหลัง</value></data>
+  <data name="ClubRegistrationSaved" xml:space="preserve"><value>สร้างบัญชีและร้านแล้ว เข้าสู่ระบบเพื่อเปิด Venue Studio</value></data>
+  <data name="ClubOpenStudio" xml:space="preserve"><value>เปิด Venue Studio</value></data>
+  <data name="ClubOrganizationSignIn" xml:space="preserve"><value>เข้าสู่ระบบด้วยบัญชีองค์กร</value></data>
+  <data name="ManageFloorPlans" xml:space="preserve"><value>จัดการแผนผังร้าน</value></data>
+  <data name="FloorSubtitle" xml:space="preserve"><value>สร้างแผนผังและจัดตำแหน่งโต๊ะของร้าน</value></data>
+  <data name="FloorEmpty" xml:space="preserve"><value>ยังไม่มีแผนผังร้าน</value></data>
+  <data name="FloorEmptyHint" xml:space="preserve"><value>เพิ่มแผนผังแรกเพื่อเริ่มวางโต๊ะในร้าน</value></data>
+  <data name="FloorAdd" xml:space="preserve"><value>เพิ่มแผนผัง</value></data>
+  <data name="FloorList" xml:space="preserve"><value>แผนผังของร้าน</value></data>
+  <data name="FloorTableCount" xml:space="preserve"><value>{0} โต๊ะ</value></data>
+  <data name="FloorEdit" xml:space="preserve"><value>แก้ไขแผนผัง</value></data>
+  <data name="FloorName" xml:space="preserve"><value>ชื่อแผนผัง</value></data>
+  <data name="FloorNameError" xml:space="preserve"><value>กรอกชื่อแผนผังไม่เกิน 80 ตัวอักษร</value></data>
+  <data name="FloorTableLabel" xml:space="preserve"><value>ชื่อโต๊ะ</value></data>
+  <data name="FloorObjectError" xml:space="preserve"><value>กรอกชื่อวัตถุไม่เกิน 24 ตัวอักษร โดยไม่ซ้ำกับวัตถุอื่นในผัง</value></data>
+  <data name="FloorPosition" xml:space="preserve"><value>แถว {0} คอลัมน์ {1}</value></data>
+  <data name="FloorMove" xml:space="preserve"><value>ย้ายโต๊ะ</value></data>
+  <data name="FloorRemoveTable" xml:space="preserve"><value>นำโต๊ะออก</value></data>
+  <data name="FloorMoveHint" xml:space="preserve"><value>เลือกช่องว่างที่ต้องการย้ายโต๊ะไปวาง</value></data>
+  <data name="FloorGridHint" xml:space="preserve"><value>กดช่องว่างเพื่อวางโต๊ะ หรือเลือกโต๊ะเพื่อเปลี่ยนชื่อหรือย้ายตำแหน่ง</value></data>
+  <data name="FloorSave" xml:space="preserve"><value>บันทึกแผนผัง</value></data>
+  <data name="SignOut" xml:space="preserve"><value>ออกจากระบบ</value></data>
+  <data name="UseBranch" xml:space="preserve"><value>ใช้สาขานี้</value></data>
+  <data name="FloorPalette" xml:space="preserve"><value>อุปกรณ์จัดผัง</value></data>
+  <data name="FloorDragHint" xml:space="preserve"><value>ลากไอคอนมาวางบนผัง แล้วลากเพื่อย้ายตำแหน่ง หรือกดปุ่มเพื่อเพิ่มและใช้ปุ่มลูกศรเพื่อย้าย</value></data>
+  <data name="FloorInspector" xml:space="preserve"><value>รายละเอียดวัตถุ</value></data>
+  <data name="FloorObjectName" xml:space="preserve"><value>ชื่อวัตถุ</value></data>
+  <data name="FloorSelectObject" xml:space="preserve"><value>เลือกวัตถุบนผังเพื่อแก้ไข</value></data>
+  <data name="FloorRemoveObject" xml:space="preserve"><value>นำวัตถุออก</value></data>
+  <data name="FloorLimit" xml:space="preserve"><value>วางวัตถุได้สูงสุด {0} ชิ้นต่อผัง</value></data>
+  <data name="FloorKind_rect" xml:space="preserve"><value>โต๊ะ 4 ที่นั่ง</value></data>
+  <data name="FloorKind_round" xml:space="preserve"><value>โต๊ะกลม</value></data>
+  <data name="FloorKind_sofa" xml:space="preserve"><value>โซฟา VIP</value></data>
+  <data name="FloorKind_stage" xml:space="preserve"><value>เวที</value></data>
+  <data name="FloorKind_bar" xml:space="preserve"><value>บาร์</value></data>
+  <data name="FloorKind_entry" xml:space="preserve"><value>ทางเข้า</value></data>
+  <data name="FloorKind_label" xml:space="preserve"><value>ป้ายพื้นที่</value></data>
+  <data name="LiveSubtitle" xml:space="preserve"><value>ทุกโต๊ะ ทุกการจอง อยู่ในภาพเดียวกัน</value></data>
+  <data name="LiveTables" xml:space="preserve"><value>โต๊ะ</value></data>
+  <data name="LiveTotal" xml:space="preserve"><value>โต๊ะทั้งหมด</value></data>
+  <data name="LiveCapacity" xml:space="preserve"><value>{0} ที่นั่ง · {1} โซน</value></data>
+  <data name="LiveReady" xml:space="preserve"><value>พร้อมรับลูกค้า</value></data>
+  <data name="LiveCurrentSession" xml:space="preserve"><value>โต๊ะที่เปิดรับจองในรอบปัจจุบัน</value></data>
+  <data name="LiveAdvance" xml:space="preserve"><value>จองล่วงหน้า</value></data>
+  <data name="LiveReservationCaption" xml:space="preserve"><value>รวมโต๊ะที่จองและล็อกไว้ในรอบปัจจุบัน</value></data>
+  <data name="LiveSeated" xml:space="preserve"><value>มีลูกค้านั่ง</value></data>
+  <data name="LiveNoCheckIn" xml:space="preserve"><value>ยังไม่มีข้อมูลเช็กอินรายโต๊ะ</value></data>
+  <data name="LiveAllZones" xml:space="preserve"><value>ทุกโซน</value></data>
+  <data name="LiveZone" xml:space="preserve"><value>โซน</value></data>
+  <data name="LiveFree" xml:space="preserve"><value>ว่าง</value></data>
+  <data name="LiveClosed" xml:space="preserve"><value>ไม่เปิดรับจอง</value></data>
+  <data name="LiveReserved" xml:space="preserve"><value>จองแล้ว / ล็อกโต๊ะ</value></data>
+  <data name="LiveOpenSales" xml:space="preserve"><value>เปิดรับจอง</value></data>
+  <data name="LiveUnknown" xml:space="preserve"><value>ยังไม่มีข้อมูลสถานะ</value></data>
+  <data name="LiveSeats" xml:space="preserve"><value>{0} ที่นั่ง</value></data>
+  <data name="LiveEmptyPlan" xml:space="preserve"><value>ยังไม่มีโต๊ะบนผังนี้</value></data>
+  <data name="LivePlaceTables" xml:space="preserve"><value>แก้ไขผังเพื่อวางโต๊ะและอุปกรณ์</value></data>
+  <data name="LiveZoomIn" xml:space="preserve"><value>ขยาย</value></data>
+  <data name="LiveZoomOut" xml:space="preserve"><value>ย่อ</value></data>
+  <data name="LiveFit" xml:space="preserve"><value>พอดี</value></data>
+  <data name="LiveTableDetails" xml:space="preserve"><value>รายละเอียดโต๊ะ</value></data>
+  <data name="LiveSelectTable" xml:space="preserve"><value>เลือกโต๊ะบนผัง</value></data>
+  <data name="LiveInspectHint" xml:space="preserve"><value>ดูจำนวนที่นั่ง รอบขาย และสถานะการจอง</value></data>
+  <data name="LiveStage" xml:space="preserve"><value>บนเวทีคืนนี้</value></data>
+  <data name="LiveSchedule" xml:space="preserve"><value>ดูตารางการแสดง</value></data>
+  <data name="LiveBookingPending" xml:space="preserve"><value>ระบบจองผ่านหน้าร้านยังไม่เปิดใช้งาน</value></data>
+  <data name="LiveAddBooking" xml:space="preserve"><value>เพิ่มการจอง</value></data>
+  <data name="LiveSeatCount" xml:space="preserve"><value>จำนวนที่นั่ง</value></data>
+  <data name="LivePrice" xml:space="preserve"><value>ราคาโต๊ะ</value></data>
+  <data name="LiveSession" xml:space="preserve"><value>รอบขาย</value></data>
+  <data name="LiveNoShow" xml:space="preserve"><value>คืนนี้ยังไม่มีการแสดงที่กำลังจะเริ่ม</value></data>
+  <data name="ArtistPickerPrompt" xml:space="preserve"><value>พิมพ์ค้นหาหรือเลือกนักร้อง</value></data>
+  <data name="ArtistPickerOpen" xml:space="preserve"><value>เปิดรายชื่อนักร้อง</value></data>
+  <data name="ArtistPickerEmpty" xml:space="preserve"><value>ไม่พบศิลปินที่ตรงกับคำค้น</value></data>
+  <data name="ArtistPickerRemove" xml:space="preserve"><value>นำ {0} ออกจากรายชื่อรอบนี้</value></data>
+  <data name="CalendarSelectColor" xml:space="preserve"><value>เลือกสี {0}</value></data>
+  <data name="CalendarMoreColors" xml:space="preserve"><value>เลือกสีเพิ่มเติม</value></data>
+  <data name="CalendarHue" xml:space="preserve"><value>ลากเพื่อเลือกโทนสี</value></data>
+  <data name="CalendarArtistColor" xml:space="preserve"><value>สีประจำตัวนักร้องบนปฏิทิน</value></data>
+  <data name="ArtistNameRequired" xml:space="preserve"><value>กรอกชื่อศิลปินไม่เกิน 160 ตัวอักษร</value></data>
+  <data name="ArtistNameDuplicate" xml:space="preserve"><value>มีศิลปินชื่อนี้ในรายชื่อแล้ว</value></data>
+  <data name="ArtistGenreRequired" xml:space="preserve"><value>เลือกแนวเพลงอย่างน้อยหนึ่งแนว</value></data>
+  <data name="CalendarInvalidColor" xml:space="preserve"><value>เลือกสีในรูปแบบ #RRGGBB</value></data>
+  <data name="ScheduleStageConflict" xml:space="preserve"><value>มีรอบการแสดงอื่นบนเวทีนี้ในช่วงเวลาที่เลือก</value></data>
+  <data name="ScheduleArtistConflict" xml:space="preserve"><value>ศิลปินมีรอบการแสดงอื่นที่ร้านนี้ในช่วงเวลาที่เลือก</value></data>
+  <data name="ChooseTime" xml:space="preserve"><value>เลือกเวลา</value></data>
+  <data name="TimeHours" xml:space="preserve"><value>ชั่วโมง</value></data>
+  <data name="TimeMinutes" xml:space="preserve"><value>นาที</value></data>
+  <data name="TimeDone" xml:space="preserve"><value>ตกลง</value></data>
+  <data name="DurationDecrease" xml:space="preserve"><value>ลดระยะเวลาหนึ่งนาที</value></data>
+  <data name="DurationIncrease" xml:space="preserve"><value>เพิ่มระยะเวลาหนึ่งนาที</value></data>
+  <data name="DurationValue" xml:space="preserve"><value>{0} นาที</value></data>
+  <data name="SchedulePastDate" xml:space="preserve"><value>วันที่ผ่านไปแล้วดูได้อย่างเดียว</value></data>
+  <data name="Delete" xml:space="preserve"><value>ลบ</value></data>
+  <data name="ManageArtist" xml:space="preserve"><value>จัดการ {0}</value></data>
+  <data name="DeleteArtist" xml:space="preserve"><value>ลบศิลปิน</value></data>
+  <data name="DeleteArtistQuestion" xml:space="preserve"><value>ต้องการลบ {0} ออกจากรายชื่อศิลปินของร้านหรือไม่</value></data>
+  <data name="ArtistDeleted" xml:space="preserve"><value>ลบศิลปินแล้ว</value></data>
+  <data name="ArtistInUse" xml:space="preserve"><value>ลบศิลปินคนนี้ไม่ได้ เนื่องจากมีรอบการแสดงในปฏิทิน</value></data>
+  <data name="SharedArtistReadOnly" xml:space="preserve"><value>ศิลปินจากรายชื่อส่วนกลาง ร้านแก้ไขหรือลบได้เฉพาะศิลปินของร้านเอง</value></data>
+  <data name="AccountMenu" xml:space="preserve"><value>เมนูบัญชี</value></data>
+  <data name="PersonalDetails" xml:space="preserve"><value>ข้อมูลส่วนตัว</value></data>
+  <data name="ProfileEmail" xml:space="preserve"><value>อีเมล</value></data>
+  <data name="ProfileRole" xml:space="preserve"><value>ตำแหน่ง</value></data>
+  <data name="VenueDetails" xml:space="preserve"><value>ข้อมูลร้าน</value></data>
+  <data name="ProfileVenueName" xml:space="preserve"><value>ชื่อร้าน</value></data>
+  <data name="ProfileAddress" xml:space="preserve"><value>ที่อยู่</value></data>
+  <data name="UnavailableDetail" xml:space="preserve"><value>—</value></data>
+  <data name="RoleOwner" xml:space="preserve"><value>เจ้าของร้าน</value></data>
+  <data name="RoleManager" xml:space="preserve"><value>ผู้จัดการ</value></data>
+  <data name="RoleScheduler" xml:space="preserve"><value>ผู้จัดตาราง</value></data>
+  <data name="RoleFrontDesk" xml:space="preserve"><value>พนักงานต้อนรับ</value></data>
+  <data name="BkAll" xml:space="preserve"><value>ทั้งหมด</value></data>
+  <data name="BkAlreadyArrived" xml:space="preserve"><value>เช็กอินแล้วก่อนหน้านี้</value></data>
+  <data name="BkArrival" xml:space="preserve"><value>เช็กอินทั้งกลุ่ม</value></data>
+  <data name="BkArrivalDeadline" xml:space="preserve"><value>กำหนดเวลามาถึงช้าที่สุด</value></data>
+  <data name="BkArrived" xml:space="preserve"><value>เช็กอินแล้ว</value></data>
+  <data name="BkBalance" xml:space="preserve"><value>ยอดจ่ายที่ร้าน (บาท)</value></data>
+  <data name="BkCapacity" xml:space="preserve"><value>จำนวนบัตรทั้งหมด</value></data>
+  <data name="BkCases" xml:space="preserve"><value>รายการชำระเงินที่ต้องตรวจสอบ</value></data>
+  <data name="BkClosed" xml:space="preserve"><value>ปิดรับจองคืนนี้</value></data>
+  <data name="BkCloses" xml:space="preserve"><value>เวลาปิดร้าน</value></data>
+  <data name="BkCover" xml:space="preserve"><value>ลิงก์รูปปก (HTTPS)</value></data>
+  <data name="BkCoverUpload" xml:space="preserve"><value>แบนเนอร์หน้าจอง (JPG หรือ PNG ขนาดไม่เกิน 5 MiB)</value></data>
+  <data name="BkCoverPreview" xml:space="preserve"><value>ตัวอย่างแบนเนอร์หน้าจองของร้าน</value></data>
+  <data name="BkRemoveCover" xml:space="preserve"><value>ลบแบนเนอร์</value></data>
+  <data name="BkCutoff" xml:space="preserve"><value>ปิดจองก่อนร้านปิด (นาที)</value></data>
+  <data name="BkDeals" xml:space="preserve"><value>ดีลโต๊ะ</value></data>
+  <data name="BkDeposit" xml:space="preserve"><value>มัดจำที่จ่ายตอนจอง (บาท)</value></data>
+  <data name="BkDisposition" xml:space="preserve"><value>ผลการตรวจสอบ</value></data>
+  <data name="BkEligible" xml:space="preserve"><value>โต๊ะที่ใช้ดีลได้</value></data>
+  <data name="BkEvidence" xml:space="preserve"><value>เลขอ้างอิงธุรกรรมภายนอก</value></data>
+  <data name="BkException" xml:space="preserve"><value>วันที่ใช้เวลาพิเศษ</value></data>
+  <data name="BkExpected" xml:space="preserve"><value>ยอดที่ต้องได้รับ</value></data>
+  <data name="BkFrom" xml:space="preserve"><value>ตั้งแต่</value></data>
+  <data name="BkGenerate" xml:space="preserve"><value>สร้างโต๊ะสำหรับคืนที่เลือก</value></data>
+  <data name="BkGeneration" xml:space="preserve"><value>โต๊ะที่จะสร้างหรือสร้างแล้ว {0} · ข้าม {1} · ขัดแย้ง {2}</value></data>
+  <data name="BkGrace" xml:space="preserve"><value>ระยะเวลาผ่อนผันให้มาสาย (นาที)</value></data>
+  <data name="BkGuests" xml:space="preserve"><value>คน</value></data>
+  <data name="BkHold" xml:space="preserve"><value>เวลาที่กันโต๊ะไว้ (นาที)</value></data>
+  <data name="BkHorizon" xml:space="preserve"><value>เปิดจองล่วงหน้า (วัน)</value></data>
+  <data name="BkIncludes" xml:space="preserve"><value>สิ่งที่รวมในดีล หนึ่งรายการต่อบรรทัด</value></data>
+  <data name="BkMinimum" xml:space="preserve"><value>ยอดใช้จ่ายขั้นต่ำ (บาท)</value></data>
+  <data name="BkName" xml:space="preserve"><value>ชื่อ</value></data>
+  <data name="BkNewTier" xml:space="preserve"><value>เพิ่มประเภทบัตร</value></data>
+  <data name="BkNext" xml:space="preserve"><value>ถัดไป</value></data>
+  <data name="BkNight" xml:space="preserve"><value>คืนที่ให้บริการ</value></data>
+  <data name="BkNote" xml:space="preserve"><value>หมายเหตุ</value></data>
+  <data name="BkOpen" xml:space="preserve"><value>รอตรวจสอบ</value></data>
+  <data name="BkOpens" xml:space="preserve"><value>เวลาเปิดร้าน</value></data>
+  <data name="BkOrderLimit" xml:space="preserve"><value>จำนวนบัตรสูงสุดต่อการจอง</value></data>
+  <data name="BkPackage" xml:space="preserve"><value>ราคาแพ็กเกจ</value></data>
+  <data name="BkPaid" xml:space="preserve"><value>ชำระแล้ว (บาท)</value></data>
+  <data name="BkParty" xml:space="preserve"><value>จำนวนคนสูงสุดต่อกลุ่ม</value></data>
+  <data name="BkPartyOptional" xml:space="preserve"><value>จำนวนคนสูงสุด (0 ใช้เกณฑ์ของร้าน)</value></data>
+  <data name="BkPrepare" xml:space="preserve"><value>เตรียมโต๊ะสำหรับเปิดขาย</value></data>
+  <data name="BkPreview" xml:space="preserve"><value>ดูตัวอย่าง</value></data>
+  <data name="BkPreviewChanges" xml:space="preserve"><value>กรุณาดูตัวอย่างอีกครั้งหลังเปลี่ยนข้อมูลโต๊ะ</value></data>
+  <data name="BkPrevious" xml:space="preserve"><value>ก่อนหน้า</value></data>
+  <data name="BkPrice" xml:space="preserve"><value>ราคา (บาท)</value></data>
+  <data name="BkPricing" xml:space="preserve"><value>วิธีคิดราคาจอง</value></data>
+  <data name="BkPublished" xml:space="preserve"><value>เปิดให้ลูกค้าจอง</value></data>
+  <data name="BkPublishNight" xml:space="preserve"><value>เปิดขายรายคืน</value></data>
+  <data name="BkReason" xml:space="preserve"><value>เหตุผล</value></data>
+  <data name="BkReceived" xml:space="preserve"><value>ยอดที่ได้รับ</value></data>
+  <data name="BkReference" xml:space="preserve"><value>เลขอ้างอิงการจอง</value></data>
+  <data name="BkRefundVerified" xml:space="preserve"><value>ตรวจสอบการคืนเงินแล้ว</value></data>
+  <data name="BkRemaining" xml:space="preserve"><value>คงเหลือ</value></data>
+  <data name="BkResolve" xml:space="preserve"><value>บันทึกผลการตรวจสอบ</value></data>
+  <data name="BkResolved" xml:space="preserve"><value>ตรวจสอบแล้ว</value></data>
+  <data name="BkSave" xml:space="preserve"><value>บันทึก</value></data>
+  <data name="BkSaved" xml:space="preserve"><value>บันทึกแล้ว</value></data>
+  <data name="BkSaveFloor" xml:space="preserve"><value>กรุณาบันทึกผังที่มีโต๊ะก่อน</value></data>
+  <data name="BkScan" xml:space="preserve"><value>ตรวจบัตร</value></data>
+  <data name="BkSearch" xml:space="preserve"><value>ชื่อ โต๊ะ หรือเลขอ้างอิง</value></data>
+  <data name="BkSearchAction" xml:space="preserve"><value>ค้นหา</value></data>
+  <data name="BkSeats" xml:space="preserve"><value>จำนวนที่นั่ง</value></data>
+  <data name="BkSettledExternally" xml:space="preserve"><value>จัดการยอดภายนอกแล้ว</value></data>
+  <data name="BkStandard" xml:space="preserve"><value>ข้อเสนอปกติ</value></data>
+  <data name="BkState" xml:space="preserve"><value>สถานะ</value></data>
+  <data name="BkStep" xml:space="preserve"><value>ช่วงเวลาระหว่างรอบมาถึง (นาที)</value></data>
+  <data name="BkTable" xml:space="preserve"><value>โต๊ะ</value></data>
+  <data name="BkTables" xml:space="preserve"><value>โต๊ะ</value></data>
+  <data name="BkTerms" xml:space="preserve"><value>เงื่อนไขการจอง</value></data>
+  <data name="BkTime" xml:space="preserve"><value>เวลา</value></data>
+  <data name="BkTo" xml:space="preserve"><value>ถึง</value></data>
+  <data name="BkZone" xml:space="preserve"><value>โซน</value></data>
+  <data name="BkHeld" xml:space="preserve"><value>รอชำระเงิน</value></data>
+  <data name="BkConfirmed" xml:space="preserve"><value>ยืนยันแล้ว</value></data>
+  <data name="BkExpired" xml:space="preserve"><value>หมดเวลา</value></data>
+  <data name="BkFailed" xml:space="preserve"><value>ไม่สำเร็จ</value></data>
+  <data name="BkReleased" xml:space="preserve"><value>คืนสิทธิ์แล้ว</value></data>
+  <data name="BkReconciliation" xml:space="preserve"><value>รอตรวจสอบยอดเงิน</value></data>
+  <data name="BkAmountMismatch" xml:space="preserve"><value>ยอดเงินไม่ตรงกัน</value></data>
+  <data name="BkCurrencyMismatch" xml:space="preserve"><value>สกุลเงินไม่ตรงกัน</value></data>
+  <data name="BkRecipientMismatch" xml:space="preserve"><value>ผู้รับเงินไม่ตรงกัน</value></data>
+  <data name="BkLatePayment" xml:space="preserve"><value>ชำระหลังหมดเวลาจอง</value></data>
+  <data name="BkConflictingCapture" xml:space="preserve"><value>ธุรกรรมซ้ำหรือขัดแย้ง</value></data>
+  <data name="BkBookingSettingsManage" xml:space="preserve"><value>จัดการกฎจองและเวลาทำการ</value></data>
+  <data name="BkBookingsView" xml:space="preserve"><value>ดูรายการจองของร้าน</value></data>
+  <data name="BkBookingsCheckIn" xml:space="preserve"><value>เช็กอินกลุ่มลูกค้าที่จองโต๊ะ</value></data>
+  <data name="BkPaymentsReconcile" xml:space="preserve"><value>จัดการรายการชำระเงินที่ต้องตรวจสอบ</value></data>
+  <data name="BkArrivals" xml:space="preserve"><value>เวลามาถึงที่เลือกได้ (คั่นด้วยจุลภาค เว้นว่างเพื่อใช้เวลาของร้าน)</value></data>
+  <data name="BkSaleWindow" xml:space="preserve"><value>กำหนดวันเริ่มและสิ้นสุดการขาย</value></data>
+  <data name="BkArrivalFormat" xml:space="preserve"><value>กรอกเวลาในรูปแบบ 19:00, 20:30</value></data>
+  <data name="FloorWidth" xml:space="preserve"><value>ความกว้าง ({0})</value></data>
+  <data name="FloorHeight" xml:space="preserve"><value>ความสูง ({0})</value></data>
+  <data name="FloorResetSize" xml:space="preserve"><value>คืนค่าขนาดเริ่มต้น</value></data>
+</root>

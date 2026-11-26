@@ -1,0 +1,8 @@
+@page "/studio/staff"
+@rendermode InteractiveServer
+
+<PageTitle>พนักงานและสิทธิ์ — Hosey</PageTitle>
+<CozyPageHeader Title="พนักงานและสิทธิ์" Subtitle="กำหนดบทบาทและสิทธิ์ของพนักงานภายในสาขา" />
+<StudioVenueContext Required="ClubPermission.StaffManage" Context="venue">
+  <StaffEditor Venue="@venue" @key="venue.Id" />
+</StudioVenueContext>

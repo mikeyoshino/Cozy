@@ -1,0 +1,5 @@
+.signin-page { width: min(100% - 2rem, 26rem); margin: 8vh auto; }
+.signin-brand { color: var(--text); font: 800 2rem Inter, sans-serif; letter-spacing: -.09em; text-decoration: none; }
+.signin-page section { margin-top: 1.5rem; }
+.signin-page h1 { margin-bottom: 1.5rem; }
+.signin-page section > a { display: inline-block; margin-top: 1.25rem; color: var(--accent); }

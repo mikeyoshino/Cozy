@@ -1,0 +1,119 @@
+@inherits StudioPanel
+@inject IStringLocalizer<SharedResource> L
+
+<StudioFeedback Busy="Busy" Error="@Error" Notice="@Notice" Reload="ReloadAsync" />
+@if (Loaded)
+{
+  <fieldset class="studio-fields" disabled="@Busy">
+    <section class="card">
+      <div class="studio-record"><h2>โปรโมชั่นที่เตรียมไว้</h2><button @onclick="NewTemplate">สร้างโปรโมชั่น</button></div>
+      @if (Templates.Length == 0) { <p class="empty">ยังไม่มีโปรโมชั่นในสาขานี้</p> }
+      @foreach (var item in Templates)
+      {
+        <div class="studio-record">
+          <div><strong>@item.Details.Name</strong><p class="sub">@item.Details.Description</p></div>
+          <div class="row">
+            <a class="studio-link" href="@OfferLink(item)">เปิดโปรโมชั่นปกติ</a>
+            <button @onclick="() => Edit(item)">แก้ไข</button>
+          </div>
+        </div>
+      }
+    </section>
+    <section class="card">
+      <h2>@(Current is null ? "สร้างโปรโมชั่น" : "แก้ไขโปรโมชั่น")</h2>
+      <p class="sub">เวลาท้องถิ่นของสาขา · @Venue.TimeZoneId</p>
+      <form @onsubmit="SaveAsync" @onsubmit:preventDefault>
+        <CozyField Id="promo-name" Label="ชื่อโปรโมชั่น">
+          <input id="promo-name" type="text" @bind="Name" required maxlength="150" />
+        </CozyField>
+        <CozyField Id="promo-description" Label="ลูกค้าได้รับอะไร"><textarea id="promo-description" required @bind="Description"></textarea></CozyField>
+        <div class="field-grid">
+          <CozyField Id="promo-kind" Label="ประเภทสิทธิประโยชน์">
+            <select id="promo-kind" @bind="Kind">
+              <option value="@OfferKind.Amount">ส่วนลดเป็นบาท</option><option value="@OfferKind.Percent">ส่วนลดเปอร์เซ็นต์</option><option value="@OfferKind.Benefit">รับสิทธิ์หน้าร้าน</option>
+            </select>
+          </CozyField>
+          @if (Kind != OfferKind.Benefit)
+          {
+            <CozyField Id="discount-value" Label="@(Kind == OfferKind.Amount ? "จำนวนส่วนลด (บาท)" : "ส่วนลด (%)")">
+              <input id="discount-value" type="number" min="0.01" max="@(Kind == OfferKind.Percent ? "100" : null)" step="0.01" required @bind="Amount" />
+            </CozyField>
+          }
+        </div>
+        <div class="field-grid">
+          <CozyField Id="claim-from" Label="เริ่มรับสิทธิ์">
+            <input id="claim-from" type="datetime-local" @bind="ClaimFrom" required />
+          </CozyField>
+          <CozyField Id="claim-until" Label="ปิดรับสิทธิ์">
+            <input id="claim-until" type="datetime-local" @bind="ClaimUntil" required />
+          </CozyField>
+          <CozyField Id="use-from" Label="เริ่มใช้สิทธิ์">
+            <input id="use-from" type="datetime-local" @bind="UseFrom" required />
+          </CozyField>
+          <CozyField Id="use-until" Label="ใช้สิทธิ์ได้ถึง">
+            <input id="use-until" type="datetime-local" @bind="UseUntil" required />
+          </CozyField>
+          <CozyField Id="promo-quota" Label="จำนวนสิทธิ์ (เว้นว่างถ้าไม่จำกัด)">
+            <input id="promo-quota" type="number" @bind="Quota" min="1" />
+          </CozyField>
+          <CozyField Id="account-limit" Label="จำนวนสิทธิ์ต่อบัญชี">
+            <input id="account-limit" type="number" @bind="PerAccount" min="1" required />
+          </CozyField>
+        </div>
+        <div class="divider"></div>
+        <h3>รายการที่ใช้ได้</h3>
+        <StudioGigPicker Venue="@Venue" @bind-Value="Gig" />
+        <CozyField Id="promo-ticket" Label="ประเภทตั๋ว">
+          <select id="promo-ticket" @bind="Ticket">
+            <option value="">โต๊ะในรอบขาย</option>
+            @if (Ticket is { } existing && Tickets.All(t => t.Id != existing)) { <option value="@existing">@existing</option> }
+            @foreach (var t in Tickets) { <option value="@t.Id">@t.Name · ฿@t.Price.ToString("N2") · เหลือ @t.Available ใบ</option> }
+          </select>
+        </CozyField>
+        @if (Ticket is null)
+        {
+          <div class="field-grid">
+            <CozyField Id="promo-zone" Label="เฉพาะโซน (ถ้ามี)">
+              <input id="promo-zone" type="text" @bind="Zone" list="promo-zones" />
+            </CozyField>
+            <CozyField Id="promo-table" Label="เฉพาะโต๊ะ (ถ้ามี)">
+              <input id="promo-table" type="text" @bind="Table" list="promo-tables" />
+            </CozyField>
+          </div>
+          <CozyDropdown Label="@L["BkPricing"]" Options="PricingChoices" @bind-Value="Pricing" />
+          @if (!string.IsNullOrEmpty(Pricing))
+          {
+            <div class="field-grid">
+              <CozyValueInput Label="@L["BkPrice"]" @bind-Value="BasisAmount" min="0" step="0.01" required />
+              <CozyValueInput Label="@L["BkDeposit"]" @bind-Value="Deposit" min="0" step="0.01" required />
+              <CozyValueInput Label="@L["BkPartyOptional"]" @bind-Value="PartyLimit" min="0" max="100" />
+            </div>
+            <CozyCheckbox Label="@L["BkArrivalDeadline"]" @bind-Checked="LimitArrival" />
+            @if (LimitArrival)
+            {
+              <CozyValueInput Type="time" Label="@L["BkTime"]" @bind-Value="Deadline" required />
+            }
+            <CozyField Id="deal-inclusions" Label="@L["BkIncludes"]"><textarea id="deal-inclusions" @bind="Includes"></textarea></CozyField>
+            <fieldset><legend>@L["BkEligible"]</legend>
+              @foreach (var row in Inventory.Where(i => i.Details.TableId.HasValue).DistinctBy(i => i.Details.TableId))
+              {
+                var key = row.Details.TableId!.Value;
+                <CozyCheckbox Label="@row.Details.TableCode" Checked="Eligible.Contains(key)" CheckedChanged="v => SelectTable(key, v)" />
+              }
+            </fieldset>
+          }
+          <datalist id="promo-zones">@foreach (var zone in Inventory.Select(i => i.Details.Zone).Distinct()) { <option value="@zone"></option> }</datalist>
+          <datalist id="promo-tables">@foreach (var table in Inventory.Select(i => i.Details.TableCode).Distinct()) { <option value="@table"></option> }</datalist>
+        }
+        <CozyField Id="sponsor" Label="ผู้ออกค่าใช้จ่าย">
+          <select id="sponsor" @bind="Sponsor">
+            @foreach (var option in Sponsors) { <option value="@option.Id">@(option.Id == "Venue" ? "ร้านค้า" : option.Name)</option> }
+          </select>
+        </CozyField>
+        <CozyField Id="promo-terms" Label="เงื่อนไขเพิ่มเติม"><textarea id="promo-terms" @bind="Terms"></textarea></CozyField>
+        <CozyCheckbox Label="อนุญาตให้ข้อเสนออื่นเปิดพร้อมกัน ลูกค้าเลือกหนึ่งข้อเสนอต่อการจอง" @bind-Checked="Stackable" />
+        <button type="submit" class="primary">บันทึกโปรโมชั่น</button>
+      </form>
+    </section>
+  </fieldset>
+}

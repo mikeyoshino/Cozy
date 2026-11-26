@@ -20,6 +20,24 @@ public sealed class Gig : AggregateRoot<GigId>
 
   public Guid VenueId { get; private set; }
 
+  public const string MainStageName = "Main stage";
+
+  public Guid StageId { get; private set; }
+  public string StageName { get; private set; } = MainStageName;
+  public GigStatus Status { get; private set; } = GigStatus.Published;
+  public int Version { get; private set; } = 1;
+  public DateTimeOffset StartsAtUtc { get; private set; }
+  public DateTimeOffset EndsAtUtc { get; private set; }
+  public bool StartsNextDay { get; private set; }
+  public DateOnly CalendarStartDate => Date.AddDays(StartsNextDay ? 1 : 0);
+  public Guid? SeriesId { get; private set; }
+  public DateOnly? OccurrenceDate { get; private set; }
+  public string? Color { get; private set; }
+  public string? ImageUrl { get; private set; }
+  public string? CustomerMessage { get; private set; }
+  public string? InternalNote { get; private set; }
+  public List<Guid> GenreIds { get; private set; } = [];
+
   public DateOnly Date { get; private set; }
 
   public TimeOnly StartsAt { get; private set; }
@@ -43,21 +61,60 @@ public sealed class Gig : AggregateRoot<GigId>
     TimeOnly startsAt,
     TimeOnly endsAt,
     string title,
-    IEnumerable<Guid>? artistIds = null)
+    IEnumerable<Guid>? artistIds = null,
+    string zoneId = PerformanceTime.Bangkok)
   {
-    if (endsAt == startsAt)
-    {
-      throw new DomainException("gig_time_invalid", "a gig cannot start and end at the same time");
-    }
-
-    var gig = new Gig(new GigId(Guid.NewGuid()), Guard.NotEmpty(venueId, nameof(venueId)), date, startsAt, endsAt)
-    {
-      Title = Guard.NotEmpty(title, nameof(title)).Trim()
-    };
-
-    gig.ReplaceLineup(artistIds);
+    var gig = Schedule(venueId, date, startsAt, endsAt, artistIds, zoneId);
+    gig.Title = Guard.NotEmpty(title, nameof(title)).Trim();
     return gig;
   }
+
+  public static Gig Schedule(Guid venueId, DateOnly date, TimeOnly start, TimeOnly end,
+    IEnumerable<Guid>? artists, string zoneId, bool startsNextDay = false)
+  {
+    var gig = new Gig(new GigId(Guid.NewGuid()), Guard.NotEmpty(venueId, nameof(venueId)), date, start, end)
+    { StageId = venueId, Title = string.Empty };
+    gig.ReplaceLineup(artists);
+    gig.SetTimes(date, start, end, startsNextDay, zoneId);
+    return gig;
+  }
+
+  public void SetDetails(Guid stageId, string stageName, string? title, string? image, string? message,
+    string? note, IEnumerable<Guid>? genres, string? color = null)
+  {
+    StageId = Guard.NotEmpty(stageId, nameof(stageId));
+    StageName = stageName;
+    Title = title?.Trim() ?? string.Empty;
+    ImageUrl = string.IsNullOrWhiteSpace(image) ? null : image.Trim();
+    Color = color;
+    CustomerMessage = message?.Trim();
+    InternalNote = note?.Trim();
+    GenreIds = genres?.Distinct().ToList() ?? [];
+  }
+
+  public void SetOccurrence(Guid seriesId, DateOnly occurrence)
+  {
+    SeriesId = seriesId;
+    OccurrenceDate = occurrence;
+  }
+
+  public void SetTimes(DateOnly date, TimeOnly start, TimeOnly end, bool startsNextDay, string zoneId)
+  {
+    if (start == end)
+    {
+      throw new DomainException("gig_time_invalid", "Start and end times must differ.");
+    }
+
+    Date = date;
+    StartsAt = start;
+    EndsAt = end;
+    StartsNextDay = startsNextDay;
+    var startDate = date.AddDays(startsNextDay ? 1 : 0);
+    StartsAtUtc = PerformanceTime.Instant(startDate, start, zoneId);
+    EndsAtUtc = PerformanceTime.Instant(startDate.AddDays(end < start ? 1 : 0), end, zoneId);
+  }
+
+  public void MarkEdited() => Version++;
 
   public void ReplaceLineup(IEnumerable<Guid>? artistIds)
   {
@@ -76,10 +133,19 @@ public sealed class Gig : AggregateRoot<GigId>
       throw new DomainException("gig_time_invalid", "a gig cannot start and end at the same time");
     }
 
-    Date = date;
-    StartsAt = startsAt;
-    EndsAt = endsAt;
+    SetTimes(date, startsAt, endsAt, false, PerformanceTime.Bangkok);
+    MarkEdited();
   }
 
-  public void Cancel() => IsCancelled = true;
+  public void Cancel()
+  {
+    if (IsCancelled)
+    {
+      return;
+    }
+
+    Status = GigStatus.Cancelled;
+    IsCancelled = true;
+    Version++;
+  }
 }

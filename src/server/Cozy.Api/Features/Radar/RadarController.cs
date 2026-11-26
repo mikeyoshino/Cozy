@@ -16,8 +16,10 @@ public sealed class RadarController(ISender sender) : ApiControllerBase
     [FromQuery] double radiusKm,
     [FromQuery] Guid[]? genreIds,
     [FromQuery] int? take,
-    CancellationToken cancellationToken) =>
-    ToActionResult(await sender.Send(
+    CancellationToken cancellationToken)
+  {
+    return ToActionResult(await sender.Send(
       new SearchRadarQuery(latitude, longitude, radiusKm, genreIds, take ?? 30),
       cancellationToken));
+  }
 }

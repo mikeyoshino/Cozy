@@ -1,0 +1,38 @@
+@typeparam TItem
+@inject IStringLocalizer<SharedResource> L
+
+<section class="card cozy-table" aria-label="@Label">
+    @if (Filters is not null || Actions is not null)
+    {
+        <div class="table-toolbar">
+            @if (Filters is not null)
+            {
+                <div class="table-filters">@Filters</div>
+            }
+            @Actions
+        </div>
+    }
+    <div class="table-scroll">
+        <table aria-label="@Label">
+            <thead><tr>@Header</tr></thead>
+            <tbody>
+                @foreach (var item in Items.Skip((page - 1) * PageSize).Take(PageSize))
+                {
+                    <tr @key="item">@Row(item)</tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    @if (Items.Count == 0)
+    {
+        <p class="empty" role="status">@(EmptyText ?? L["NoResults"])</p>
+    }
+    @if (Pagination is not null)
+    {
+        @Pagination
+    }
+    else if (Items.Count > 0)
+    {
+        <CozyPagination Page="page" PageSize="PageSize" TotalCount="Items.Count" PageChanged="p => page = p" />
+    }
+</section>

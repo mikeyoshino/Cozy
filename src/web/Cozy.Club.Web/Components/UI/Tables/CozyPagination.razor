@@ -1,0 +1,10 @@
+@inject IStringLocalizer<SharedResource> L
+
+<nav class="table-foot pager" aria-label="@L["Pagination"]">
+    <span aria-live="polite">@L["ResultRange", First, Last, TotalCount]</span>
+    <div class="pager-controls">
+        <CozyButton class="small" disabled="@(Page <= 1)" @onclick="() => PageChanged.InvokeAsync(Page - 1)">@L["Previous"]</CozyButton>
+        <span>@L["PageNumber", Page, PageCount]</span>
+        <CozyButton class="small" disabled="@(Page >= PageCount)" @onclick="() => PageChanged.InvokeAsync(Page + 1)">@L["Next"]</CozyButton>
+    </div>
+</nav>

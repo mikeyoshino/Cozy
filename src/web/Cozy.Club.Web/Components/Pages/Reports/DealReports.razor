@@ -1,0 +1,31 @@
+@inherits StudioPanel
+
+<StudioFeedback Busy="Busy" Error="@Error" Notice="@Notice" Reload="ReloadAsync" />
+<section class="card">
+  <h2>ช่วงเวลารายงาน</h2>
+  <form @onsubmit="ReloadAsync" @onsubmit:preventDefault>
+    <div class="field-grid">
+      <CozyField Label="ตั้งแต่วันที่" Id="report-from"><input id="report-from" type="date" required @bind="From" /></CozyField>
+      <CozyField Label="ถึงวันที่" Id="report-until"><input id="report-until" type="date" required @bind="Until" /></CozyField>
+    </div>
+    <button class="primary" disabled="@Busy" type="submit">ดูรายงาน</button>
+  </form>
+</section>
+@if (Loaded)
+{
+  <section class="card">
+    <h2>ผลรายข้อเสนอ</h2>
+    <p class="sub">@DisplayedFrom.ToString("dd/MM/yyyy") – @DisplayedUntil.ToString("dd/MM/yyyy") · @Venue.TimeZoneId</p>
+    @if (Rows.Length == 0) { <p class="empty">ไม่มีข้อมูลสำหรับช่วงเวลานี้</p> }
+    else
+    {
+      <div class="table-scroll"><table>
+        <thead><tr><th>ข้อเสนอ</th><th>ผู้เห็น (บัญชี/เซสชัน)</th><th>กดดู (ครั้ง)</th><th>จองสำเร็จ (รายการ)</th><th>ใช้สิทธิ์ (รายการ)</th></tr></thead>
+        <tbody>@foreach (var row in Rows)
+        {
+          <tr><td>@row.Name</td><td>@row.Viewers</td><td>@row.Clicks</td><td>@row.Confirmed</td><td>@row.Redeemed</td></tr>
+        }</tbody>
+      </table></div>
+    }
+  </section>
+}

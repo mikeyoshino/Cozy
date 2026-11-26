@@ -1,7 +1,6 @@
 namespace Cozy.Application.Features.Feed.CreatePost;
 
 using Cozy.Contracts.Features.Feed.CreatePost;
-
 public sealed class CreatePostHandler(
   IRepository<Post> posts,
   IUnitOfWork unitOfWork,

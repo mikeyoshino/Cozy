@@ -10,7 +10,10 @@ public sealed class StructureTests
 {
   private static string ApplicationFeatures => Path.Combine(RepositoryRoot.Path, "src", "server", "Cozy.Application", "Features");
   private static string ContractFeatures => Path.Combine(RepositoryRoot.Path, "src", "server", "Cozy.Contracts", "Features");
-  private static string ApiFeatures => Path.Combine(RepositoryRoot.Path, "src", "server", "Cozy.Api", "Features");
+  private static IEnumerable<string> Controllers =>
+    new[] { "Cozy.Api", "Cozy.Club.Api" }.SelectMany(project =>
+      Directory.EnumerateFiles(Path.Combine(RepositoryRoot.Path, "src", "server", project, "Features"),
+        "*Controller.cs", SearchOption.AllDirectories));
 
   [Fact]
   public void Every_handler_has_a_contract_with_the_same_feature_path()
@@ -71,8 +74,7 @@ public sealed class StructureTests
   [Fact]
   public void Controllers_are_thin()
   {
-    var overweight = Directory
-      .EnumerateFiles(ApiFeatures, "*Controller.cs", SearchOption.AllDirectories)
+    var overweight = Controllers
       .Where(file => File.ReadAllText(file).Contains("DbContext", StringComparison.Ordinal)
                      || File.ReadAllText(file).Contains("IRepository", StringComparison.Ordinal))
       .Select(file => Path.GetFileName(file))
@@ -88,7 +90,7 @@ public sealed class StructureTests
   {
     var offenders = new List<string>();
 
-    foreach (var file in Directory.EnumerateFiles(ApiFeatures, "*Controller.cs", SearchOption.AllDirectories))
+    foreach (var file in Controllers)
     {
       var text = File.ReadAllText(file);
       var actions = System.Text.RegularExpressions.Regex.Matches(text, @"\[Http(Get|Post|Put|Delete|Patch)").Count;
@@ -110,7 +112,7 @@ public sealed class StructureTests
   public void Every_use_case_is_registered_by_a_controller()
   {
     var controllers = string.Concat(
-      Directory.EnumerateFiles(ApiFeatures, "*Controller.cs", SearchOption.AllDirectories).Select(File.ReadAllText));
+      Controllers.Select(File.ReadAllText));
 
     var unregistered = Directory
       .EnumerateFiles(ContractFeatures, "*Command.cs", SearchOption.AllDirectories)

@@ -1,0 +1,7 @@
+.floor-empty { min-height:clamp(16rem,42vh,29rem); display:grid; align-content:center; justify-items:center; gap:.8rem; text-align:center; }
+.floor-empty h2,.floor-empty p { margin:0; }
+.floor-empty > ::deep svg { color:var(--accent); }
+.edit-heading { align-items:end; gap:1rem; flex-wrap:wrap; margin-bottom:1rem; }
+.edit-heading ::deep .field { flex:1; min-width:min(100%,14rem); margin:0; }
+.panel-body ::deep .field { margin-top:0; }
+@media(max-width:800px){ .floor-layout { grid-template-columns:minmax(0,1fr); } }

@@ -1,0 +1,8 @@
+@page "/studio/promotions"
+@rendermode InteractiveServer
+
+<PageTitle>โปรโมชั่นของร้าน — Hosey</PageTitle>
+<CozyPageHeader Title="โปรโมชั่นของร้าน" Subtitle="เตรียมสิทธิประโยชน์ เงื่อนไข และเวลารับสิทธิ์ก่อนเปิดข้อเสนอ" />
+<StudioVenueContext Required="ClubPermission.PromotionsManage" Context="venue">
+  <PromotionEditor Venue="@venue" @key="venue.Id" />
+</StudioVenueContext>

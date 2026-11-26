@@ -1,0 +1,11 @@
+@page "/studio/reservations"
+@rendermode InteractiveServer
+@attribute [Authorize]
+@using Cozy.Club.Web.Components.Pages.Bookings
+@inject IStringLocalizer<SharedResource> L
+
+<PageTitle>@L["Reservations"]</PageTitle>
+<CozyPageHeader Title="@L["Reservations"]" />
+<StudioVenueContext Required="ClubPermission.BookingsView" Context="venue">
+  <RosterPanel Venue="@venue" @key="venue.Id" />
+</StudioVenueContext>

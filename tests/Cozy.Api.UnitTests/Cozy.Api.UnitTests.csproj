@@ -9,12 +9,16 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\src\server\Cozy.Workers.Media\Cozy.Workers.Media.csproj" />
+    <ProjectReference Include="..\..\src\server\Cozy.Api\Cozy.Api.csproj" />
+    <ProjectReference Include="..\..\src\server\Cozy.Club.Api\Cozy.Club.Api.csproj" />
     <ProjectReference Include="..\..\src\server\Cozy.Application\Cozy.Application.csproj" />
     <ProjectReference Include="..\..\src\server\Cozy.Contracts\Cozy.Contracts.csproj" />
     <ProjectReference Include="..\..\src\server\Cozy.Domain\Cozy.Domain.csproj" />
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
     <PackageReference Include="xunit.v3" />
   </ItemGroup>
 
