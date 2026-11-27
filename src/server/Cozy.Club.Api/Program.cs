@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using Cozy.Api.Shared.Controllers;
 using Cozy.Api.Shared.Errors;
+using Cozy.Api.Shared.Health;
 using Cozy.Api.Shared.Identity;
 using Cozy.Application;
 using Cozy.Application.Abstractions;
@@ -11,6 +12,7 @@ using Cozy.Club.Api.Features.Gigs;
 using Cozy.Club.Api.Features.Identity;
 using Cozy.Contracts.Common;
 using Cozy.Infrastructure;
+using Cozy.Observability;
 using FluentValidation;
 using Cozy.Contracts.Features.Gigs.CreateGig;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -23,6 +25,7 @@ using Microsoft.AspNetCore.RateLimiting;
 var builder = WebApplication.CreateBuilder(args);
 builder.Logging.ClearProviders();
 builder.Logging.AddSimpleConsole();
+builder.AddCozyObservability("cozy-club-api", typeof(Program).Assembly);
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUser, CurrentUser>();
 builder.Services.AddApplication(type => type == typeof(CreateGigHandler)
@@ -51,7 +54,10 @@ builder.Services.AddRateLimiter(options =>
 });
 builder.Services.AddOpenApi(options => options.AddOperationTransformer<ArtistUploadOperationTransformer>());
 builder.Services.AddExceptionHandler<CozyExceptionHandler>();
+builder.Services.AddExceptionHandler(options => options.SuppressDiagnosticsCallback = static _ => true);
 builder.Services.AddProblemDetails();
+PostgresReadinessCheck.Add(builder.Services, () =>
+  new Npgsql.NpgsqlConnection(builder.Configuration.GetConnectionString("Cozy")));
 
 var authority = builder.Configuration["ClubAuth:Authority"];
 var acceptJwt = builder.Environment.IsDevelopment() || !string.IsNullOrWhiteSpace(authority);
@@ -94,6 +100,7 @@ builder.Services.AddAuthorization(options =>
 
 var app = builder.Build();
 app.UseExceptionHandler();
+app.UseCozyRequestFailureTelemetry(onlyAfterResponseStarted: true);
 app.UseStatusCodePages(async context =>
 {
   var response = context.HttpContext.Response;
@@ -108,7 +115,7 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers().RequireAuthorization();
 app.MapArtistMedia();
-app.MapGet("/health/live", () => Results.Ok()).AllowAnonymous();
+app.MapCozyHealth();
 if (app.Environment.IsDevelopment())
 {
   app.MapOpenApi().AllowAnonymous();

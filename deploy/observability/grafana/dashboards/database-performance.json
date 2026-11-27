@@ -1,0 +1,70 @@
+{
+  "uid": "cozy-database-performance",
+  "title": "Database Performance",
+  "description": "Npgsql client-side operation latency and connection pool state. No query text or connection strings are required.",
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": false,
+  "tags": ["cozy", "postgresql"],
+  "time": { "from": "now-6h", "to": "now" },
+  "refresh": "30s",
+  "panels": [
+    {
+      "id": 1, "type": "timeseries", "title": "Npgsql query latency (p50 / p95 / p99)",
+      "gridPos": { "x": 0, "y": 0, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "s" }, "overrides": [] },
+      "targets": [
+        { "refId": "A", "expr": "histogram_quantile(0.50, sum by (job, le) (rate(db_client_operation_duration_seconds_bucket[$__rate_interval])))", "legendFormat": "{{job}} p50" },
+        { "refId": "B", "expr": "histogram_quantile(0.95, sum by (job, le) (rate(db_client_operation_duration_seconds_bucket[$__rate_interval])))", "legendFormat": "{{job}} p95", "exemplar": true },
+        { "refId": "C", "expr": "histogram_quantile(0.99, sum by (job, le) (rate(db_client_operation_duration_seconds_bucket[$__rate_interval])))", "legendFormat": "{{job}} p99" }
+      ]
+    },
+    {
+      "id": 2, "type": "timeseries", "title": "Client pool connections",
+      "gridPos": { "x": 12, "y": 0, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "refId": "A", "expr": "sum by (job, db_client_connection_state) (db_client_connection_count)", "legendFormat": "{{job}} {{db_client_connection_state}}" },
+        { "refId": "B", "expr": "sum by (job) (db_client_connection_max)", "legendFormat": "{{job}} capacity" }
+      ]
+    },
+    {
+      "id": 3, "type": "timeseries", "title": "Busiest pool per service",
+      "gridPos": { "x": 0, "y": 8, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "percentunit" }, "overrides": [] },
+      "targets": [
+        { "refId": "A", "expr": "max by (job) (db_client_connection_count{db_client_connection_state=\"used\"} / ignoring (db_client_connection_state) (db_client_connection_max > 0))", "legendFormat": "{{job}}" }
+      ]
+    },
+    {
+      "id": 4, "type": "timeseries", "title": "Pool acquisition pressure",
+      "gridPos": { "x": 12, "y": 8, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "refId": "A", "expr": "sum by (job) (db_client_connection_npgsql_pending_requests)", "legendFormat": "{{job}} waiting" },
+        { "refId": "B", "expr": "sum by (job) (increase(db_client_connection_npgsql_timeouts_total[5m]))", "legendFormat": "{{job}} acquisition timeouts / 5m" }
+      ]
+    },
+    {
+      "id": 5, "type": "timeseries", "title": "Mean Npgsql query latency",
+      "gridPos": { "x": 0, "y": 16, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "s" }, "overrides": [] },
+      "targets": [
+        { "refId": "A", "expr": "sum by (job) (rate(db_client_operation_duration_seconds_sum[$__rate_interval])) / (sum by (job) (rate(db_client_operation_duration_seconds_count[$__rate_interval])) > 0)", "legendFormat": "{{job}}" }
+      ]
+    },
+    {
+      "id": 6, "type": "timeseries", "title": "Client query rate",
+      "gridPos": { "x": 12, "y": 16, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "ops" }, "overrides": [] },
+      "targets": [
+        { "refId": "A", "expr": "sum by (job) (rate(db_client_operation_duration_seconds_count[$__rate_interval]))", "legendFormat": "{{job}} queries" },
+        { "refId": "B", "expr": "sum by (job) (rate(db_client_operation_failed_total[$__rate_interval]))", "legendFormat": "{{job}} failed queries" }
+      ]
+    }
+  ]
+}

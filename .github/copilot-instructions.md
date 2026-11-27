@@ -1,0 +1,3 @@
+# GitHub Copilot instructions
+
+Apply the root [AGENTS.md](../AGENTS.md) to all work in Cozy, including review. Before editing, evaluate observability and use the repository's [observability engineering skill](skills/observability-engineering/SKILL.md). Reuse existing OpenTelemetry and `ILogger`; preserve distributed context; keep unexpected failures observable once, separate from validation, and never export sensitive data or unbounded metric labels. Evaluate alerting impact, add relevant tests, and update operator documentation when behavior changes. Do not approve a change as done until this assessment is addressed.

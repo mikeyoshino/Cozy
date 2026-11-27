@@ -15,7 +15,7 @@ jobs:
 
       - uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: 10.0.x
+          global-json-file: global.json
 
       - name: install MAUI android workload
         run: dotnet workload install maui-android
@@ -50,3 +50,25 @@ jobs:
       - uses: actions/checkout@v4
       - name: wait for postgres
         run: until pg_isready -h localhost -p 5432 -U cozy; do sleep 1; done
+
+  observability:
+    name: observability (Compose smoke)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: validate local and production overlays
+        run: bash .github/scripts/observability-smoke.sh --config-only
+      - name: check backend configs and rules
+        run: |
+          compose=(docker compose -p cozy-observability-ci -f compose.yaml -f compose.observability.yaml)
+          "${compose[@]}" run --rm --no-deps --entrypoint /bin/promtool prometheus check config /etc/prometheus/prometheus.yml
+          docker run --rm --entrypoint /bin/promtool -v "$PWD/deploy/observability/prometheus:/rules:ro" \
+            -w /rules prom/prometheus:v3.5.0 test rules rules.test.yml
+          "${compose[@]}" run --rm --no-deps --entrypoint /bin/promtool prometheus test rules /etc/prometheus/rules.test.yml
+          "${compose[@]}" run --rm --no-deps --entrypoint /bin/amtool alertmanager check-config /etc/alertmanager/alertmanager.yml
+          "${compose[@]}" run --rm --no-deps otel-collector validate --config=/etc/otelcol-contrib/config.yaml
+      - name: verify app and telemetry end to end
+        run: bash .github/scripts/observability-smoke.sh

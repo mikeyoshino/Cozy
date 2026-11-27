@@ -1,0 +1,47 @@
+{
+  "uid": "cozy-rabbitmq-monitoring",
+  "title": "RabbitMQ Monitoring",
+  "description": "Per-queue metrics from RabbitMQ's detailed scrape endpoint. Missing queues have not been declared or are not being scraped; they are not reported as zero.",
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": false,
+  "tags": ["cozy", "rabbitmq"],
+  "time": { "from": "now-6h", "to": "now" },
+  "refresh": "30s",
+  "panels": [
+    {
+      "id": 1, "type": "timeseries", "title": "Queue depth",
+      "description": "Ready plus unacknowledged messages.",
+      "gridPos": { "x": 0, "y": 0, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "refId": "A", "expr": "sum by (vhost, queue) (rabbitmq_detailed_queue_messages)", "legendFormat": "{{vhost}} {{queue}}" }
+      ]
+    },
+    {
+      "id": 2, "type": "timeseries", "title": "Ready and unacknowledged messages",
+      "gridPos": { "x": 12, "y": 0, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "refId": "A", "expr": "sum by (vhost, queue) (rabbitmq_detailed_queue_messages_ready)", "legendFormat": "{{vhost}} {{queue}} ready" },
+        { "refId": "B", "expr": "sum by (vhost, queue) (rabbitmq_detailed_queue_messages_unacked)", "legendFormat": "{{vhost}} {{queue}} unacked" }
+      ]
+    },
+    {
+      "id": 3, "type": "timeseries", "title": "Dead-letter queue depth",
+      "gridPos": { "x": 0, "y": 8, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "refId": "A", "expr": "sum by (vhost, queue) (rabbitmq_detailed_queue_messages{queue=\"media.image.dead\"})", "legendFormat": "{{vhost}} {{queue}}" }
+      ]
+    },
+    {
+      "id": 4, "type": "timeseries", "title": "Consumers by queue",
+      "gridPos": { "x": 12, "y": 8, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "refId": "A", "expr": "sum by (vhost, queue) (rabbitmq_detailed_queue_consumers)", "legendFormat": "{{vhost}} {{queue}}" }
+      ]
+    }
+  ]
+}

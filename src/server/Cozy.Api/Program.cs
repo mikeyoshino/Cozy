@@ -4,6 +4,7 @@ using Cozy.Api.Features.Realtime;
 using Cozy.Contracts.Features.Venues;
 using Cozy.Api.Shared.Controllers;
 using Cozy.Api.Shared.Errors;
+using Cozy.Api.Shared.Health;
 using Cozy.Api.Shared.Identity;
 using Cozy.Api.Identity;
 using Cozy.Application;
@@ -11,6 +12,7 @@ using Cozy.Application.Abstractions;
 using Cozy.Infrastructure;
 using Cozy.Infrastructure.Features.Promotions;
 using Cozy.Infrastructure.Persistence;
+using Cozy.Observability;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 
@@ -20,6 +22,7 @@ var builder = WebApplication.CreateBuilder(args);
 // logging call into a failed request. Console is enough for the API and works everywhere.
 builder.Logging.ClearProviders();
 builder.Logging.AddSimpleConsole(options => options.SingleLine = true);
+builder.AddCozyObservability("cozy-api", typeof(Program).Assembly);
 
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddDataProtection();
@@ -50,9 +53,11 @@ builder.Services.AddControllers();
 builder.Services.AddSignalR();
 builder.Services.AddHostedService<VenueChangeListener>();
 builder.Services.AddExceptionHandler<CozyExceptionHandler>();
+builder.Services.AddExceptionHandler(options => options.SuppressDiagnosticsCallback = static _ => true);
 builder.Services.AddProblemDetails();
 builder.Services.AddOpenApi();
-builder.Services.AddHealthChecks();
+PostgresReadinessCheck.Add(builder.Services, () =>
+  new Npgsql.NpgsqlConnection(builder.Configuration.GetConnectionString("Cozy")));
 
 var jwtKey = builder.Configuration["Jwt:Key"]
   ?? throw new InvalidOperationException("Jwt:Key is not configured");
@@ -103,6 +108,7 @@ builder.Services.AddBookingWriteLimit();
 var app = builder.Build();
 
 app.UseExceptionHandler();
+app.UseCozyRequestFailureTelemetry(onlyAfterResponseStarted: true);
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseRateLimiter();
@@ -116,7 +122,6 @@ if (app.Environment.IsDevelopment())
 app.MapControllers();
 app.MapHub<VenueHub>(VenueUpdateEvents.Route);
 app.MapArtistMedia();
-app.MapHealthChecks("/health/live");
-app.MapHealthChecks("/health/ready");
+app.MapCozyHealth();
 
 await app.RunAsync();

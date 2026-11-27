@@ -4,6 +4,7 @@
     <PackageReference Include="Microsoft.AspNetCore.Authentication.OpenIdConnect" />
     <Compile Include="../../shared/Presentation/ThaiApiMessages.cs" Link="Presentation/ThaiApiMessages.cs" />
     <ProjectReference Include="..\..\server\Cozy.Contracts\Cozy.Contracts.csproj" />
+    <ProjectReference Include="..\..\server\Cozy.Observability\Cozy.Observability.csproj" />
   </ItemGroup>
 
   <PropertyGroup>

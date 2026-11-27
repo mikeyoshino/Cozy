@@ -1,0 +1,226 @@
+# Tune the thresholds, lookback windows, and `for` durations here; update the
+# descriptions and rules.test.yml when changing the behavior they describe.
+groups:
+  - name: cozy-application
+    rules:
+      - alert: CozyHttpEndpointDown
+        expr: probe_success{job=~"blackbox-http|blackbox-public"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "HTTP probe failed for {{ $labels.service }}"
+          description: "The HTTP readiness or configured public HTTPS probe has failed continuously for 2m. Internal readiness also checks application dependencies."
+
+      - alert: CozyApplicationTelemetryMissing
+        expr: |
+          absent_over_time(dotnet_gc_collections_total{service_name="cozy-api"}[5m])
+          or absent_over_time(dotnet_gc_collections_total{service_name="cozy-club-api"}[5m])
+          or absent_over_time(dotnet_gc_collections_total{service_name="cozy-club-web"}[5m])
+          or absent_over_time(dotnet_gc_collections_total{service_name="cozy-media-worker"}[5m])
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "No application metrics from {{ $labels.service_name }}"
+          description: "No .NET runtime heartbeat samples in the last 5m for 5m. Check the service and its OTLP metrics path; HTTP or job traffic is not required."
+
+      - alert: CozyApiHighErrorRate
+        expr: |
+          (
+            sum by (job) (increase(http_server_request_duration_seconds_count{http_response_status_code=~"5.."}[5m]))
+            / sum by (job) (increase(http_server_request_duration_seconds_count[5m]))
+          ) > 0.05
+          and on (job) sum by (job) (increase(http_server_request_duration_seconds_count[5m])) >= 50
+          and on (job) sum by (job) (increase(http_server_request_duration_seconds_count{http_response_status_code=~"5.."}[5m])) >= 5
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High HTTP 5xx share on {{ $labels.job }}"
+          description: "More than 5% HTTP 5xx over 5m, with at least 50 requests and 5 errors in that window, for 10m."
+
+      - alert: CozyApiHighLatency
+        expr: |
+          histogram_quantile(0.95, sum by (job, le) (rate(http_server_request_duration_seconds_bucket[5m]))) > 0.75
+          and on (job) sum by (job) (increase(http_server_request_duration_seconds_count[5m])) >= 50
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High HTTP p95 latency on {{ $labels.job }}"
+          description: "HTTP server p95 exceeds 750 ms over 5m, with at least 50 completed requests in that window, for 10m."
+
+      - alert: CozyWorkerHighFailures
+        expr: |
+          (
+            sum by (job, worker_job) (increase(cozy_worker_failures_total[10m]))
+            / sum by (job, worker_job) (increase(cozy_worker_duration_seconds_count[10m]))
+          ) > 0.10
+          and on (job, worker_job) sum by (job, worker_job) (increase(cozy_worker_failures_total[10m])) >= 5
+          and on (job, worker_job) sum by (job, worker_job) (increase(cozy_worker_duration_seconds_count[10m])) >= 20
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Worker failures on {{ $labels.job }} ({{ $labels.worker_job }})"
+          description: "More than 10% failed operations, with at least 20 completed observations and 5 failures over 10m, for 10m."
+
+      - alert: CozyWorkerHighRetries
+        expr: sum by (job, worker_job) (increase(cozy_worker_retries_total[10m])) >= 10
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Frequent worker retries on {{ $labels.job }} ({{ $labels.worker_job }})"
+          description: "At least 10 retry attempts per operation over 10m for 5m. Each retry attempt counts, not one event per original job."
+
+  - name: cozy-dependencies
+    rules:
+      - alert: CozyDatabaseSlowQueries
+        expr: |
+          histogram_quantile(0.95, sum by (job, le) (rate(db_client_operation_duration_seconds_bucket[5m]))) > 0.5
+          and on (job) sum by (job) (increase(db_client_operation_duration_seconds_count[5m])) >= 20
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Slow database operations on {{ $labels.job }}"
+          description: "Client-observed Npgsql p95 exceeds 500 ms over 5m, with at least 20 completed operations in that window, for 10m."
+
+      - alert: CozyDatabasePoolSaturation
+        expr: |
+          max by (job) (
+            db_client_connection_count{db_client_connection_state="used"}
+              / ignoring (db_client_connection_state) (db_client_connection_max > 0)
+          ) > 0.85
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Database connection pool saturated on {{ $labels.job }}"
+          description: "At least one application pool exceeds 85% of its configured maximum in-use connections for 10m. Capacity and usage are matched within each process, not averaged across replicas."
+
+      - alert: CozyDatabasePoolTimeouts
+        expr: sum by (job) (increase(db_client_connection_npgsql_timeouts_total[10m])) >= 3
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Database pool acquisition timeouts on {{ $labels.job }}"
+          description: "At least 3 timeouts waiting for a client connection over 10m for 5m."
+
+      - alert: CozyRedisUnavailable
+        expr: redis_up == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Redis unavailable to {{ $labels.instance }}"
+          description: "The Redis exporter has been reachable but unable to connect to Redis for 2m. Exporter loss is tracked separately."
+
+      - alert: CozyRedisSlowCommands
+        expr: |
+          rate(redis_commands_duration_seconds_total[5m]) / rate(redis_commands_total[5m]) > 0.01
+          and ignoring (__name__) increase(redis_commands_total[5m]) >= 50
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Slow Redis {{ $labels.cmd }} commands on {{ $labels.instance }}"
+          description: "Mean server execution time for this command exceeds 10 ms over 5m, with at least 50 calls in that window, for 10m. This is not a client round-trip or percentile."
+
+      - alert: CozyRedisMemoryPressure
+        expr: redis_memory_used_bytes / (redis_memory_max_bytes > 0) > 0.85
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Redis memory pressure on {{ $labels.instance }}"
+          description: "Redis memory exceeds 85% of maxmemory for 10m. This only applies when maxmemory is configured; host memory pressure is evaluated separately."
+
+      - alert: CozyRabbitMqQueueBacklog
+        expr: sum by (vhost, queue) (rabbitmq_detailed_queue_messages_ready{queue=~"media\\..+",queue!="media.image.dead"}) > 100
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "RabbitMQ backlog on {{ $labels.vhost }}/{{ $labels.queue }}"
+          description: "More than 100 ready messages in a Cozy media work queue for 10m. Unacknowledged, in-flight work is excluded."
+
+      - alert: CozyRabbitMqDeadLetters
+        expr: sum by (vhost, queue) (rabbitmq_detailed_queue_messages{queue="media.image.dead"}) > 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Dead-letter messages on {{ $labels.vhost }}/{{ $labels.queue }}"
+          description: "At least one ready or unacknowledged message remains in the media dead-letter queue for 5m."
+
+  - name: cozy-infrastructure
+    rules:
+      - alert: CozyScrapeTargetDown
+        expr: up == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Prometheus cannot scrape {{ $labels.job }}"
+          description: "The configured scrape at {{ $labels.instance }} has failed for 2m. This does not imply a failed blackbox probe or missing OTLP service."
+
+      - alert: CozyInfrastructureTelemetryMissing
+        expr: |
+          absent_over_time(up{job="otel-collector"}[5m])
+          or absent_over_time(up{job="node-exporter"}[5m])
+          or absent_over_time(up{job="cadvisor"}[5m])
+          or absent_over_time(up{job="redis"}[5m])
+          or absent_over_time(up{job="rabbitmq"}[5m])
+          or absent_over_time(up{job="rabbitmq-detailed"}[5m])
+          or absent_over_time(up{job="alertmanager"}[5m])
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "No scrape status for {{ $labels.job }}"
+          description: "No scrape status samples in the last 5m for 5m. Check whether this required target is still configured. Optional public probes are not required."
+
+      - alert: CozyHttpProbeTelemetryMissing
+        expr: |
+          absent_over_time(probe_success{job="blackbox-http",service="customer-api"}[5m])
+          or absent_over_time(probe_success{job="blackbox-http",service="club-api"}[5m])
+          or absent_over_time(probe_success{job="blackbox-http",service="club-web"}[5m])
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "No readiness probe data for {{ $labels.service }}"
+          description: "No internal HTTP probe observations in the last 5m for 5m. A recorded zero is a probe failure, not missing telemetry."
+
+      - alert: CozyHostHighCpu
+        expr: 1 - avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])) > 0.85
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High host CPU usage on {{ $labels.instance }}"
+          description: "CPU is more than 85% non-idle across logical CPUs over 5m, for 10m."
+
+      - alert: CozyHostHighMemory
+        expr: 1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes > 0.90
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High host memory usage on {{ $labels.instance }}"
+          description: "Less than 10% of host total memory is available for 10m, accounting for reclaimable memory."
+
+      - alert: CozyHostHighDisk
+        expr: |
+          (1 - node_filesystem_avail_bytes{fstype!~"tmpfs|devtmpfs|overlay|squashfs|nsfs"} / (node_filesystem_size_bytes > 0)) > 0.85
+          and on (job, instance, device, mountpoint, fstype) (node_filesystem_readonly == 0)
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Low disk space on {{ $labels.instance }}:{{ $labels.mountpoint }}"
+          description: "Less than 15% of filesystem capacity is available to unprivileged writers for 15m. Read-only and ephemeral filesystems are excluded."

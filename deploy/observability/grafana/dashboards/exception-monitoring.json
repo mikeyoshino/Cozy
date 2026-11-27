@@ -1,0 +1,40 @@
+{
+  "uid": "cozy-exception-monitoring",
+  "title": "Exception Monitoring",
+  "description": "Unexpected failures explicitly classified by Cozy or reported at Error or Fatal severity. OTLP trace IDs are structured metadata, not indexed stream labels. Expand a correlated log row and follow View trace to Tempo.",
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": false,
+  "tags": ["cozy", "logs", "traces"],
+  "time": { "from": "now-1h", "to": "now" },
+  "refresh": "30s",
+  "panels": [
+    {
+      "id": 1, "type": "timeseries", "title": "Unexpected failure logs per five minutes",
+      "gridPos": { "x": 0, "y": 0, "w": 24, "h": 7 },
+      "datasource": { "type": "loki", "uid": "loki" },
+      "targets": [
+        { "refId": "A", "expr": "sum by (service_name) (count_over_time({service_name=~\"cozy-.+\"} | severity_number >= 17 or failure_kind = \"unexpected\" | keep service_name [5m]))", "legendFormat": "{{service_name}}", "queryType": "range" }
+      ]
+    },
+    {
+      "id": 2, "type": "logs", "title": "Unexpected failures with a trace",
+      "gridPos": { "x": 0, "y": 7, "w": 24, "h": 10 },
+      "datasource": { "type": "loki", "uid": "loki" },
+      "options": { "showTime": true, "showLabels": true, "enableLogDetails": true, "wrapLogMessage": true, "sortOrder": "Descending" },
+      "targets": [
+        { "refId": "A", "expr": "{service_name=~\"cozy-.+\"} | severity_number >= 17 or failure_kind = \"unexpected\" | trace_id != \"\"", "queryType": "range" }
+      ]
+    },
+    {
+      "id": 3, "type": "logs", "title": "Unexpected failures without a trace",
+      "description": "Includes failures outside an active instrumented operation.",
+      "gridPos": { "x": 0, "y": 17, "w": 24, "h": 10 },
+      "datasource": { "type": "loki", "uid": "loki" },
+      "options": { "showTime": true, "showLabels": true, "enableLogDetails": true, "wrapLogMessage": true, "sortOrder": "Descending" },
+      "targets": [
+        { "refId": "A", "expr": "{service_name=~\"cozy-.+\"} | severity_number >= 17 or failure_kind = \"unexpected\" | trace_id = \"\"", "queryType": "range" }
+      ]
+    }
+  ]
+}

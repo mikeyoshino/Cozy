@@ -1,10 +1,13 @@
 namespace Cozy.Workers.Media;
 
+using System.Diagnostics;
 using System.Text.Json;
 using Cozy.Application.Abstractions;
+using Cozy.Application.Common.Diagnostics;
 using Cozy.Application.Features.Media;
 using Cozy.Domain.Features.Feed;
 using Cozy.Domain.Features.Media;
+using Cozy.Observability;
 using Microsoft.EntityFrameworkCore;
 using RabbitMQ.Client;
 
@@ -13,6 +16,10 @@ public sealed class MediaWorker(IServiceScopeFactory scopes, ImageProcessor proc
 {
   private const string Exchange = "media.events";
   private const string Queue = "media.image.process";
+  private const string ResultsQueue = "media.image.results";
+  private const string DeadQueue = "media.image.dead";
+  private const string WorkerJob = "media_worker";
+  private const string ImageJob = "media_image";
   private DateTimeOffset lastSweep;
 
   protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -31,10 +38,10 @@ public sealed class MediaWorker(IServiceScopeFactory scopes, ImageProcessor proc
         await channel.ExchangeDeclareAsync(Exchange, ExchangeType.Topic, true, cancellationToken: stoppingToken);
         await channel.QueueDeclareAsync(Queue, true, false, false, cancellationToken: stoppingToken);
         await channel.QueueBindAsync(Queue, Exchange, "media.image.processing.requested", cancellationToken: stoppingToken);
-        await channel.QueueDeclareAsync("media.image.dead", true, false, false, cancellationToken: stoppingToken);
-        await channel.QueueDeclareAsync("media.image.results", true, false, false, cancellationToken: stoppingToken);
-        await channel.QueueBindAsync("media.image.results", Exchange, "media.image.processing.completed", cancellationToken: stoppingToken);
-        await channel.QueueBindAsync("media.image.results", Exchange, "media.image.processing.failed", cancellationToken: stoppingToken);
+        await channel.QueueDeclareAsync(DeadQueue, true, false, false, cancellationToken: stoppingToken);
+        await channel.QueueDeclareAsync(ResultsQueue, true, false, false, cancellationToken: stoppingToken);
+        await channel.QueueBindAsync(ResultsQueue, Exchange, "media.image.processing.completed", cancellationToken: stoppingToken);
+        await channel.QueueBindAsync(ResultsQueue, Exchange, "media.image.processing.failed", cancellationToken: stoppingToken);
         await channel.BasicQosAsync(0, 1, false, stoppingToken);
         while (!stoppingToken.IsCancellationRequested && connection.IsOpen)
         {
@@ -42,28 +49,12 @@ public sealed class MediaWorker(IServiceScopeFactory scopes, ImageProcessor proc
           var message = await channel.BasicGetAsync(Queue, false, stoppingToken);
           if (message is not null)
           {
-            ProcessingMessage? request = null;
-            try
-            {
-              request = JsonSerializer.Deserialize<ProcessingMessage>(message.Body.Span);
-            }
-            catch (JsonException exception)
-            {
-              logger.LogWarning(exception, "Invalid media processing message moved to the dead-letter queue");
-            }
-            var invalid = request is null || request.SchemaVersion != 1 || request.MediaId == Guid.Empty;
-            var failed = !invalid && await Process(request!.MediaId, stoppingToken);
-            if (invalid || failed)
-            {
-              await channel.BasicPublishAsync("", "media.image.dead", true,
-                new BasicProperties { Persistent = true, ContentType = "application/json" }, message.Body, stoppingToken);
-            }
-            await channel.BasicAckAsync(message.DeliveryTag, false, stoppingToken);
+            await HandleDelivery(channel, message, isResult: false, stoppingToken);
           }
           await ReconcileResult(channel, stoppingToken);
           if (DateTimeOffset.UtcNow - lastSweep > TimeSpan.FromMinutes(1))
           {
-            await Reconcile(stoppingToken);
+            await ReconcileWithTelemetry(stoppingToken);
             lastSweep = DateTimeOffset.UtcNow;
           }
           if (message is null)
@@ -78,7 +69,13 @@ public sealed class MediaWorker(IServiceScopeFactory scopes, ImageProcessor proc
       }
       catch (Exception exception)
       {
-        logger.LogError(exception, "Media worker connection or processing failed; retrying");
+        var outcome = exception is InvalidDataException ? CozyDiagnostics.InvalidEvent : CozyDiagnostics.Error;
+        CozyDiagnostics.WorkerFailure(WorkerJob, outcome);
+        using (CozyDiagnostics.StartOperation("media_worker.retry"))
+        {
+          ExceptionTelemetry.Record(logger, exception, WorkerJob);
+        }
+        CozyDiagnostics.WorkerRetry(WorkerJob, outcome);
         await Task.Delay(TimeSpan.FromSeconds(5), stoppingToken);
       }
     }
@@ -86,34 +83,74 @@ public sealed class MediaWorker(IServiceScopeFactory scopes, ImageProcessor proc
 
   private async Task ReconcileResult(IChannel channel, CancellationToken ct)
   {
-    var message = await channel.BasicGetAsync("media.image.results", false, ct);
-    if (message is null)
+    if (await channel.BasicGetAsync(ResultsQueue, false, ct) is { } message)
     {
-      return;
+      await HandleDelivery(channel, message, isResult: true, ct);
     }
-    ProcessingMessage? result = null;
+  }
+
+  private async Task HandleDelivery(IChannel channel, BasicGetResult message, bool isResult, CancellationToken ct)
+  {
+    using var delivery = MediaTraceContext.StartMessage(isResult ? "process_result" : "process_request",
+      ActivityKind.Consumer, MediaTraceContext.ReadHeaders(message.BasicProperties.Headers));
+    using var job = CozyDiagnostics.StartWorker(isResult ? "media_result" : ImageJob);
     try
     {
-      result = JsonSerializer.Deserialize<ProcessingMessage>(message.Body.Span);
+      ProcessingMessage? payload = null;
+      Exception? failure = null;
+      try
+      {
+        payload = JsonSerializer.Deserialize<ProcessingMessage>(message.Body.Span);
+      }
+      catch (JsonException exception)
+      {
+        failure = exception;
+      }
+
+      var outcome = CozyDiagnostics.Success;
+      if (payload is null || payload.SchemaVersion != 1 || payload.MediaId == Guid.Empty)
+      {
+        outcome = CozyDiagnostics.InvalidMessage;
+      }
+      else if (isResult)
+      {
+        using var scope = scopes.CreateScope();
+        var work = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
+        var postId = await work.Repository<MediaAsset>().Query().Where(x => x.Id == payload.MediaId)
+          .Select(x => x.PostId).SingleOrDefaultAsync(ct);
+        await ReconcilePost(postId, ct);
+      }
+      else
+      {
+        (outcome, failure) = await Process(payload.MediaId, delivery.Context, ct);
+      }
+
+      if (outcome is CozyDiagnostics.InvalidMessage or CozyDiagnostics.InvalidImage or CozyDiagnostics.Unavailable)
+      {
+        await PublishMessage(channel, "", DeadQueue, "publish_dead_letter", delivery.Context, message.Body, null, ct);
+      }
+      await channel.BasicAckAsync(message.DeliveryTag, false, ct);
+      delivery.Outcome = job.Outcome = outcome;
+
+      if (outcome == CozyDiagnostics.Unavailable && failure is not null)
+      {
+        ExceptionTelemetry.Record(logger, failure, ImageJob);
+      }
+      else if (outcome is CozyDiagnostics.InvalidMessage or CozyDiagnostics.InvalidImage)
+      {
+        logger.LogWarning("Media delivery moved to the dead-letter queue: {outcome}", outcome);
+      }
     }
-    catch (JsonException exception)
+    catch (OperationCanceledException) when (ct.IsCancellationRequested)
     {
-      logger.LogWarning(exception, "Invalid media result moved to the dead-letter queue");
+      delivery.Outcome = job.Outcome = CozyDiagnostics.Cancelled;
+      throw;
     }
-    if (result is null || result.SchemaVersion != 1 || result.MediaId == Guid.Empty)
+    catch
     {
-      await channel.BasicPublishAsync("", "media.image.dead", true,
-        new BasicProperties { Persistent = true, ContentType = "application/json" }, message.Body, ct);
+      delivery.Outcome = job.Outcome = CozyDiagnostics.Error;
+      throw;
     }
-    else
-    {
-      using var scope = scopes.CreateScope();
-      var work = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
-      var postId = await work.Repository<MediaAsset>().Query().Where(x => x.Id == result.MediaId)
-        .Select(x => x.PostId).SingleOrDefaultAsync(ct);
-      await ReconcilePost(postId, ct);
-    }
-    await channel.BasicAckAsync(message.DeliveryTag, false, ct);
   }
 
   private async Task PublishOutbox(IChannel channel, CancellationToken ct)
@@ -124,23 +161,68 @@ public sealed class MediaWorker(IServiceScopeFactory scopes, ImageProcessor proc
       .Where(x => x.PublishedAt == null).OrderBy(x => x.CreatedAt).Take(20).ToListAsync(ct);
     foreach (var message in messages)
     {
-      var routingKey = message.EventType switch
+      using var job = CozyDiagnostics.StartWorker("media_outbox");
+      try
       {
-        "ImageProcessingRequested" => "media.image.processing.requested",
-        "ImageProcessingCompleted" => "media.image.processing.completed",
-        "ImageProcessingFailed" => "media.image.processing.failed",
-        _ => throw new InvalidDataException("Unknown media outbox event type.")
-      };
-      var body = JsonSerializer.SerializeToUtf8Bytes(new ProcessingMessage(message.Id, 1, message.MediaId));
-      await channel.BasicPublishAsync(Exchange, routingKey, true,
-        new BasicProperties { Persistent = true, MessageId = message.Id.ToString(), ContentType = "application/json" }, body, ct);
-      message.PublishedAt = DateTimeOffset.UtcNow;
-      message.Attempts++;
-      await work.SaveChangesAsync(ct);
+        var (key, operation) = message.EventType switch
+        {
+          "ImageProcessingRequested" => ("media.image.processing.requested", "publish_request"),
+          "ImageProcessingCompleted" => ("media.image.processing.completed", "publish_result"),
+          "ImageProcessingFailed" => ("media.image.processing.failed", "publish_result"),
+          _ => throw new InvalidDataException("Unknown media outbox event type.")
+        };
+        var body = JsonSerializer.SerializeToUtf8Bytes(new ProcessingMessage(message.Id, 1, message.MediaId));
+        await PublishMessage(channel, Exchange, key, operation, MediaTraceContext.Parse(message.TraceParent),
+          body, message.Id.ToString(), ct);
+        message.PublishedAt = DateTimeOffset.UtcNow;
+        message.Attempts++;
+        await work.SaveChangesAsync(ct);
+      }
+      catch (OperationCanceledException) when (ct.IsCancellationRequested)
+      {
+        job.Outcome = CozyDiagnostics.Cancelled;
+        throw;
+      }
+      catch (InvalidDataException)
+      {
+        job.Outcome = CozyDiagnostics.InvalidEvent;
+        throw;
+      }
+      catch
+      {
+        job.Outcome = CozyDiagnostics.Error;
+        throw;
+      }
     }
   }
 
-  private async Task<bool> Process(Guid id, CancellationToken ct)
+  private static async Task PublishMessage(IChannel channel, string exchange, string routingKey, string operation,
+    ActivityContext parent, ReadOnlyMemory<byte> body, string? messageId, CancellationToken ct)
+  {
+    using var publish = MediaTraceContext.StartMessage(operation, ActivityKind.Producer, parent);
+    try
+    {
+      await channel.BasicPublishAsync(exchange, routingKey, true, new BasicProperties
+      {
+        Persistent = true,
+        MessageId = messageId,
+        ContentType = "application/json",
+        Headers = MediaTraceContext.Headers(publish.Context)
+      }, body, ct);
+    }
+    catch (OperationCanceledException) when (ct.IsCancellationRequested)
+    {
+      publish.Outcome = CozyDiagnostics.Cancelled;
+      throw;
+    }
+    catch
+    {
+      publish.Outcome = CozyDiagnostics.Error;
+      throw;
+    }
+  }
+
+  private async Task<(string Outcome, Exception? Failure)> Process(Guid id, ActivityContext context, CancellationToken ct)
   {
     using var scope = scopes.CreateScope();
     var work = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
@@ -158,29 +240,33 @@ public sealed class MediaWorker(IServiceScopeFactory scopes, ImageProcessor proc
     }, ct);
     if (claim.Asset is null || claim.Lease is null)
     {
-      return false;
+      return (CozyDiagnostics.Skipped, null);
     }
     IReadOnlyList<MediaVariant> variants = [];
     string? error = null;
+    Exception? failure = null;
     for (var attempt = 0; attempt < 4; attempt++)
     {
       try
       {
         variants = await processor.ProcessAsync(claim.Asset, ct);
         error = null;
+        failure = null;
         break;
       }
-      catch (InvalidDataException)
+      catch (InvalidDataException exception)
       {
         error = "media_invalid_image";
+        failure = exception;
         break;
       }
       catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
       {
         error = "media_processing_unavailable";
-        logger.LogWarning(exception, "Media {MediaId} attempt {Attempt} failed", id, attempt + 1);
+        failure = exception;
         if (attempt < 3)
         {
+          CozyDiagnostics.WorkerRetry(ImageJob, CozyDiagnostics.Unavailable);
           await Task.Delay(TimeSpan.FromSeconds(1 << attempt), ct);
         }
       }
@@ -218,12 +304,18 @@ public sealed class MediaWorker(IServiceScopeFactory scopes, ImageProcessor proc
           work.Repository<MediaVariant>().Add(variant);
         }
       }
-      work.Repository<MediaOutboxMessage>().Add(new() { MediaId = id, EventType = error is null ? "ImageProcessingCompleted" : "ImageProcessingFailed" });
+      work.Repository<MediaOutboxMessage>().Add(MediaTraceContext.CreateOutbox(id,
+        error is null ? "ImageProcessingCompleted" : "ImageProcessingFailed", context));
       await work.SaveChangesAsync(ct);
       return true;
     }, ct);
     await ReconcilePost(claim.Asset.PostId, ct);
-    return error is not null;
+    return (error switch
+    {
+      null => CozyDiagnostics.Success,
+      "media_invalid_image" => CozyDiagnostics.InvalidImage,
+      _ => CozyDiagnostics.Unavailable
+    }, failure);
   }
 
   private async Task ReconcilePost(Guid? id, CancellationToken ct)
@@ -249,6 +341,25 @@ public sealed class MediaWorker(IServiceScopeFactory scopes, ImageProcessor proc
     }, ct);
   }
 
+  private async Task ReconcileWithTelemetry(CancellationToken ct)
+  {
+    using var job = CozyDiagnostics.StartWorker("media_reconcile");
+    try
+    {
+      await Reconcile(ct);
+    }
+    catch (OperationCanceledException) when (ct.IsCancellationRequested)
+    {
+      job.Outcome = CozyDiagnostics.Cancelled;
+      throw;
+    }
+    catch
+    {
+      job.Outcome = CozyDiagnostics.Error;
+      throw;
+    }
+  }
+
   private async Task Reconcile(CancellationToken ct)
   {
     using var scope = scopes.CreateScope();
@@ -258,7 +369,7 @@ public sealed class MediaWorker(IServiceScopeFactory scopes, ImageProcessor proc
       (x.Status == MediaStatus.Processing && x.LeaseUntil < now)).OrderBy(x => x.CreatedAt).Take(20).Select(x => x.Id).ToListAsync(ct);
     foreach (var id in stalled)
     {
-      work.Repository<MediaOutboxMessage>().Add(new() { MediaId = id, EventType = "ImageProcessingRequested" });
+      work.Repository<MediaOutboxMessage>().Add(MediaTraceContext.CreateOutbox(id, "ImageProcessingRequested"));
     }
     await work.SaveChangesAsync(ct);
     var pending = await work.Repository<Post>().Query().Where(x => x.Status == PostStatus.PendingMedia).Take(100).Select(x => x.Id).ToListAsync(ct);

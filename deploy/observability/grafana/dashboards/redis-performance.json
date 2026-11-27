@@ -1,0 +1,67 @@
+{
+  "uid": "cozy-redis-performance",
+  "title": "Redis Performance",
+  "description": "Redis exporter availability, traffic, cache efficiency, memory, and command latency reported by Redis itself (not client round-trip time).",
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": false,
+  "tags": ["cozy", "redis"],
+  "time": { "from": "now-6h", "to": "now" },
+  "refresh": "30s",
+  "panels": [
+    {
+      "id": 1, "type": "timeseries", "title": "Redis availability",
+      "gridPos": { "x": 0, "y": 0, "w": 8, "h": 7 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [{ "refId": "A", "expr": "redis_up", "legendFormat": "{{instance}}" }]
+    },
+    {
+      "id": 2, "type": "timeseries", "title": "Cache hit ratio",
+      "gridPos": { "x": 8, "y": 0, "w": 8, "h": 7 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "percentunit" }, "overrides": [] },
+      "targets": [
+        { "refId": "A", "expr": "rate(redis_keyspace_hits_total[$__rate_interval]) / ((rate(redis_keyspace_hits_total[$__rate_interval]) + rate(redis_keyspace_misses_total[$__rate_interval])) > 0)", "legendFormat": "{{instance}}" }
+      ]
+    },
+    {
+      "id": 3, "type": "timeseries", "title": "Processed commands and key evictions",
+      "gridPos": { "x": 16, "y": 0, "w": 8, "h": 7 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "ops" }, "overrides": [] },
+      "targets": [
+        { "refId": "A", "expr": "rate(redis_commands_processed_total[$__rate_interval])", "legendFormat": "{{instance}} commands" },
+        { "refId": "B", "expr": "rate(redis_evicted_keys_total[$__rate_interval])", "legendFormat": "{{instance}} evictions" }
+      ]
+    },
+    {
+      "id": 4, "type": "timeseries", "title": "Redis memory",
+      "gridPos": { "x": 0, "y": 7, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "bytes" }, "overrides": [] },
+      "targets": [
+        { "refId": "A", "expr": "redis_memory_used_bytes", "legendFormat": "{{instance}} used" },
+        { "refId": "B", "expr": "redis_memory_max_bytes > 0", "legendFormat": "{{instance}} configured limit" }
+      ]
+    },
+    {
+      "id": 5, "type": "timeseries", "title": "Mean Redis server execution time by command",
+      "gridPos": { "x": 12, "y": 7, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "s" }, "overrides": [] },
+      "targets": [
+        { "refId": "A", "expr": "rate(redis_commands_duration_seconds_total[$__rate_interval]) / (rate(redis_commands_total[$__rate_interval]) > 0)", "legendFormat": "{{instance}} {{cmd}}" }
+      ]
+    },
+    {
+      "id": 6, "type": "timeseries", "title": "Redis command latency percentiles",
+      "description": "Redis LATENCYSTATS estimates since its latest reset; these are neither rolling percentiles nor client round-trip times.",
+      "gridPos": { "x": 0, "y": 15, "w": 24, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "s" }, "overrides": [] },
+      "targets": [
+        { "refId": "A", "expr": "redis_latency_percentiles_usec / 1e6", "legendFormat": "{{instance}} {{cmd}} q={{quantile}}" }
+      ]
+    }
+  ]
+}

@@ -3,6 +3,7 @@ namespace Cozy.Api.Shared.Errors;
 using System.Net;
 using Cozy.Domain.Common;
 using Cozy.Application.Common.Behaviors;
+using Cozy.Observability;
 using Microsoft.AspNetCore.Diagnostics;
 
 /// <summary>Maps every exception to the shared envelope so the mobile app sees one shape.</summary>
@@ -32,7 +33,7 @@ public sealed class CozyExceptionHandler(ILogger<CozyExceptionHandler> logger) :
 
     if (failure.Error.Status >= (int)HttpStatusCode.InternalServerError)
     {
-      logger.LogError(exception, "Unhandled exception for {Path}", httpContext.Request.Path);
+      ExceptionTelemetry.RecordRequest(httpContext, logger, exception);
     }
 
     httpContext.Response.StatusCode = failure.Error.Status;

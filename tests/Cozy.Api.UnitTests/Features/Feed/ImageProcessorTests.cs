@@ -1,6 +1,8 @@
 namespace Cozy.Api.UnitTests.Features.Feed;
 
+using System.Diagnostics;
 using Cozy.Application.Abstractions;
+using Cozy.Application.Common.Diagnostics;
 using Cozy.Application.Features.Media;
 using Cozy.Domain.Features.Media;
 using Cozy.Workers.Media;
@@ -47,6 +49,46 @@ public sealed class ImageProcessorTests
     files.Data[MediaStorageKeys.Staging(asset.Id)] = png.ToArray();
     await Assert.ThrowsAsync<InvalidDataException>(() => processor.ProcessAsync(asset, TestContext.Current.CancellationToken));
     Assert.Single(files.Data);
+  }
+
+  [Theory]
+  [InlineData(false, "invalid_image", ActivityStatusCode.Error)]
+  [InlineData(true, "cancelled", ActivityStatusCode.Unset)]
+  public async Task TracesInvalidImageSeparatelyFromCancellation(bool cancel, string outcome, ActivityStatusCode status)
+  {
+    Activity? observed = null;
+    using var parent = new Activity("media-test").SetIdFormat(ActivityIdFormat.W3C).Start();
+    using var listener = new ActivityListener
+    {
+      ShouldListenTo = source => source.Name == CozyDiagnostics.SourceName,
+      Sample = (ref ActivityCreationOptions<ActivityContext> _) => ActivitySamplingResult.AllDataAndRecorded,
+      ActivityStopped = activity =>
+      {
+        if (activity.ParentSpanId == parent.SpanId && activity.OperationName == "media.image.encode")
+        {
+          observed = activity;
+        }
+      }
+    };
+    ActivitySource.AddActivityListener(listener);
+    using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+    var files = new MemoryFiles();
+    var asset = MediaAsset.Create(Guid.NewGuid(), "image/jpeg", 8, DateTimeOffset.UtcNow);
+    files.Data[MediaStorageKeys.Staging(asset.Id)] = "notimage"u8.ToArray();
+    var processor = new ImageProcessor(files);
+    if (cancel)
+    {
+      cancellation.Cancel();
+      await Assert.ThrowsAnyAsync<OperationCanceledException>(() => processor.ProcessAsync(asset, cancellation.Token));
+    }
+    else
+    {
+      await Assert.ThrowsAsync<InvalidDataException>(() => processor.ProcessAsync(asset, cancellation.Token));
+    }
+
+    Assert.NotNull(observed);
+    Assert.Equal(status, observed.Status);
+    Assert.Equal(outcome, Assert.Single(observed.TagObjects).Value);
   }
 
   private sealed class MemoryFiles : IFileStorage

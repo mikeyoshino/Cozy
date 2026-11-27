@@ -528,7 +528,7 @@ src/mobile/
 | Media | Cloudflare R2 (S3-compatible) + presigned PUT | รูปย่อด้วย ImageSharp ตอน complete; วิดีโอ → Cloudflare Stream |
 | Push | FCM (Android) + APNs (iOS) | ผ่าน `IPushSender` port |
 | Payment | PSP ไทย (Opn/2C2P) + PromptPay QR | **ห้ามถือเงินเอง** ถ้าไม่มี license (ดูความเสี่ยง) |
-| Observability | Serilog + OpenTelemetry → OTLP | `/health/live`, `/health/ready`, trace id ใน ProblemDetails |
+| Observability | `ILogger` + OpenTelemetry to self-hosted Grafana | `/health/live`, `/health/ready`, [telemetry architecture](observability/architecture.md) |
 | API docs | OpenAPI + Scalar UI (`/scalar`) | dev only |
 | Rate limit | `RateLimiter` ต่อ user/IP | กัน spam แชท/โพสต์ (จุดเสี่ยงของ community) |
 | Moderation | คิวรีวิว + report/block | จำเป็นตาม PDPA/พ.ร.บ.คอมพ์ |
@@ -615,4 +615,3 @@ CI (GitHub Actions):
 
 อนุมัติแล้วผมจะเริ่ม P0: scaffold ทั้ง solution ให้ build ผ่าน + slice ตัวอย่าง 1 ชุด +
 compose + CI + MAUI shell ทั้งสองแอป
-

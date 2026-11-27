@@ -1,0 +1,139 @@
+rule_files:
+  - rules.yml
+
+evaluation_interval: 1m
+
+tests:
+  - name: API errors need sustained traffic and error volume
+    interval: 1m
+    input_series:
+      - series: 'http_server_request_duration_seconds_count{job="cozy-api",http_response_status_code="200"}'
+        values: '0+90x20'
+      - series: 'http_server_request_duration_seconds_count{job="cozy-api",http_response_status_code="500"}'
+        values: '0+10x20'
+      - series: 'http_server_request_duration_seconds_count{job="cozy-club-api",http_response_status_code="500"}'
+        values: '0+1x20'
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: CozyApiHighErrorRate
+        exp_alerts: []
+      - eval_time: 16m
+        alertname: CozyApiHighErrorRate
+        exp_alerts:
+          - exp_labels:
+              job: cozy-api
+              severity: warning
+            exp_annotations:
+              summary: "High HTTP 5xx share on cozy-api"
+              description: "More than 5% HTTP 5xx over 5m, with at least 50 requests and 5 errors in that window, for 10m."
+
+  - name: scraping the collector is not an application heartbeat
+    interval: 1m
+    input_series:
+      - series: 'up{job="otel-collector",instance="otel-collector:8888"}'
+        values: '1+0x20'
+      - series: 'dotnet_gc_collections_total{job="cozy/cozy-media-worker",service_name="cozy-media-worker"}'
+        values: '0+0x20'
+      - series: 'dotnet_gc_collections_total{job="cozy-club-web",service_name="cozy-club-web"}'
+        values: '0+0x20'
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: CozyApplicationTelemetryMissing
+        exp_alerts: []
+      - eval_time: 11m
+        alertname: CozyApplicationTelemetryMissing
+        exp_alerts:
+          - exp_labels:
+              service_name: cozy-api
+              severity: critical
+            exp_annotations:
+              summary: "No application metrics from cozy-api"
+              description: "No .NET runtime heartbeat samples in the last 5m for 5m. Check the service and its OTLP metrics path; HTTP or job traffic is not required."
+          - exp_labels:
+              service_name: cozy-club-api
+              severity: critical
+            exp_annotations:
+              summary: "No application metrics from cozy-club-api"
+              description: "No .NET runtime heartbeat samples in the last 5m for 5m. Check the service and its OTLP metrics path; HTTP or job traffic is not required."
+
+  - name: dead letters are separate from regular queue backlog
+    interval: 1m
+    input_series:
+      - series: 'rabbitmq_detailed_queue_messages{queue="media.image.dead",vhost="/"}'
+        values: '0 1+0x20'
+      - series: 'rabbitmq_detailed_queue_messages_ready{queue="media.image.dead",vhost="/"}'
+        values: '0 125+0x20'
+      - series: 'rabbitmq_detailed_queue_messages_ready{queue="media.image.process",vhost="/"}'
+        values: '100+0x20'
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: CozyRabbitMqDeadLetters
+        exp_alerts: []
+      - eval_time: 6m
+        alertname: CozyRabbitMqDeadLetters
+        exp_alerts:
+          - exp_labels:
+              queue: media.image.dead
+              vhost: /
+              severity: warning
+            exp_annotations:
+              summary: "Dead-letter messages on //media.image.dead"
+              description: "At least one ready or unacknowledged message remains in the media dead-letter queue for 5m."
+      - eval_time: 16m
+        alertname: CozyRabbitMqQueueBacklog
+        exp_alerts: []
+
+  - name: a saturated Npgsql replica is not hidden by idle replicas
+    interval: 1m
+    input_series:
+      - series: 'db_client_connection_count{job="cozy-api",instance="busy",db_client_connection_state="used"}'
+        values: '90+0x20'
+      - series: 'db_client_connection_count{job="cozy-api",instance="idle",db_client_connection_state="used"}'
+        values: '10+0x20'
+      - series: 'db_client_connection_count{job="cozy-api",instance="idle",db_client_connection_state="idle"}'
+        values: '90+0x20'
+      - series: 'db_client_connection_max{job="cozy-api",instance="busy"}'
+        values: '100+0x20'
+      - series: 'db_client_connection_max{job="cozy-api",instance="idle"}'
+        values: '100+0x20'
+    alert_rule_test:
+      - eval_time: 9m
+        alertname: CozyDatabasePoolSaturation
+        exp_alerts: []
+      - eval_time: 11m
+        alertname: CozyDatabasePoolSaturation
+        exp_alerts:
+          - exp_labels:
+              job: cozy-api
+              severity: warning
+            exp_annotations:
+              summary: "Database connection pool saturated on cozy-api"
+              description: "At least one application pool exceeds 85% of its configured maximum in-use connections for 10m. Capacity and usage are matched within each process, not averaged across replicas."
+
+  - name: worker failure thresholds are independent by operation
+    interval: 1m
+    input_series:
+      - series: 'cozy_worker_duration_seconds_count{job="cozy-media-worker",worker_job="media_image",outcome="success"}'
+        values: '0+8x25'
+      - series: 'cozy_worker_duration_seconds_count{job="cozy-media-worker",worker_job="media_image",outcome="error"}'
+        values: '0+2x25'
+      - series: 'cozy_worker_failures_total{job="cozy-media-worker",worker_job="media_image",outcome="error"}'
+        values: '0+2x25'
+      - series: 'cozy_worker_duration_seconds_count{job="cozy-media-worker",worker_job="media_reconcile",outcome="error"}'
+        values: '0+1x25'
+      - series: 'cozy_worker_failures_total{job="cozy-media-worker",worker_job="media_reconcile",outcome="error"}'
+        values: '0+1x25'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: CozyWorkerHighFailures
+        exp_alerts: []
+      - eval_time: 20m
+        alertname: CozyWorkerHighFailures
+        exp_alerts:
+          - exp_labels:
+              job: cozy-media-worker
+              worker_job: media_image
+              severity: warning
+            exp_annotations:
+              summary: "Worker failures on cozy-media-worker (media_image)"
+              description: "More than 10% failed operations, with at least 20 completed observations and 5 failures over 10m, for 10m."

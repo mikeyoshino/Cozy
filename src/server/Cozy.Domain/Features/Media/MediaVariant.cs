@@ -17,6 +17,7 @@ public sealed class MediaOutboxMessage
   public Guid Id { get; set; } = Guid.NewGuid();
   public Guid MediaId { get; set; }
   public string EventType { get; set; } = string.Empty;
+  public string? TraceParent { get; set; }
   public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
   public DateTimeOffset? PublishedAt { get; set; }
   public int Attempts { get; set; }

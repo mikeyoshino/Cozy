@@ -1,6 +1,7 @@
 namespace Cozy.Workers.Media;
 
 using Cozy.Application.Abstractions;
+using Cozy.Application.Common.Diagnostics;
 using Cozy.Application.Features.Media;
 using Cozy.Domain.Features.Media;
 using SkiaSharp;
@@ -8,6 +9,24 @@ using SkiaSharp;
 public sealed class ImageProcessor(IFileStorage files)
 {
   public async Task<IReadOnlyList<MediaVariant>> ProcessAsync(MediaAsset asset, CancellationToken ct)
+  {
+    using var activity = CozyDiagnostics.StartOperation("media.image.encode");
+    try
+    {
+      ct.ThrowIfCancellationRequested();
+      var variants = await EncodeAsync(asset, ct);
+      CozyDiagnostics.SetOutcome(activity, CozyDiagnostics.Success);
+      return variants;
+    }
+    catch (Exception exception)
+    {
+      CozyDiagnostics.SetOutcome(activity, exception is InvalidDataException
+        ? CozyDiagnostics.InvalidImage : CozyDiagnostics.ExceptionOutcome(exception, ct));
+      throw;
+    }
+  }
+
+  private async Task<IReadOnlyList<MediaVariant>> EncodeAsync(MediaAsset asset, CancellationToken ct)
   {
     await using var input = await files.OpenReadAsync(MediaStorageKeys.Staging(asset.Id), ct)
       ?? throw new IOException("Staging image unavailable.");

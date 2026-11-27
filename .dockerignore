@@ -1,0 +1,22 @@
+# Make the build context an allowlist; never send local env/secret files or other worktrees.
+**
+!Dockerfile
+!global.json
+!Directory.Build.props
+!Directory.Packages.props
+!src/
+!src/server/
+!src/server/**
+!src/web/
+!src/web/**
+!src/shared/
+!src/shared/Presentation/
+!src/shared/Presentation/ThaiApiMessages.cs
+**/bin
+**/obj
+**/.env*
+**/*.pfx
+**/*.key
+**/secrets.json
+**/appsettings.*.local.json
+**/appsettings.Local.json

@@ -3,6 +3,7 @@ namespace Cozy.Infrastructure.Features.Media;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using Cozy.Application.Common.Diagnostics;
 using Cozy.Application.Features.Feed;
 using Cozy.Application.Features.Media;
 using Cozy.Contracts.Features.Media;
@@ -106,7 +107,7 @@ public sealed class MediaService(IUnitOfWork work, IFeedTransactionLocks locks, 
       var checksum = Convert.ToHexStringLower(await SHA256.HashDataAsync(stream, ct));
       if (asset.Complete(stream.Length, checksum, clock.GetUtcNow()))
       {
-        work.Repository<MediaOutboxMessage>().Add(new() { MediaId = id, EventType = "ImageProcessingRequested" });
+        work.Repository<MediaOutboxMessage>().Add(MediaTraceContext.CreateOutbox(id, "ImageProcessingRequested"));
         await work.SaveChangesAsync(ct);
       }
       return Status(asset);

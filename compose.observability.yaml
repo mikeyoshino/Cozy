@@ -1,0 +1,281 @@
+# Opt in with -f compose.yaml -f compose.observability.yaml.
+x-container: &container
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "3"
+
+x-app: &app
+  <<: *container
+  init: true
+  cpus: 1.0
+  mem_limit: 768m
+
+x-otel: &otel
+  OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
+  OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
+  OTEL_METRIC_EXPORT_INTERVAL: "15000"
+
+x-web: &web
+  <<: *otel
+  ASPNETCORE_ENVIRONMENT: Development
+  ASPNETCORE_HTTP_PORTS: "8080"
+
+x-db: &db
+  ConnectionStrings__Cozy: "Host=postgres;Database=cozy;Username=cozy;Password=cozy"
+
+x-storage: &storage
+  Media__Root: /app/media
+  ArtistMedia__Root: /app/artists
+
+services:
+  postgres:
+    container_name: !reset null
+    ports: !reset []
+  redis:
+    container_name: !reset null
+    ports: !reset []
+  rabbitmq:
+    ports: !reset []
+    environment:
+      RABBITMQ_DEFAULT_USER: cozy
+      RABBITMQ_DEFAULT_PASS: cozy
+    volumes:
+      - ./deploy/observability/rabbitmq/enabled_plugins:/etc/rabbitmq/enabled_plugins:ro
+  minio:
+    container_name: !reset null
+    ports: !reset []
+    profiles: [dev-utilities]
+  mailpit:
+    ports: !reset []
+    profiles: [dev-utilities]
+
+  customer-api:
+    <<: *app
+    build:
+      context: .
+      args:
+        PROJECT: src/server/Cozy.Api/Cozy.Api.csproj
+    entrypoint: ["dotnet", "Cozy.Api.dll"]
+    environment:
+      <<: [*web, *db, *storage]
+      OTEL_SERVICE_NAME: cozy-api
+      Logging__OpenTelemetry__LogLevel__Cozy.Application.Common.Behaviors: ${COZY_REQUEST_LOG_LEVEL:-Information}
+    ports:
+      - "127.0.0.1:${COZY_CUSTOMER_API_PORT:-18080}:8080"
+    volumes:
+      - media:/app/media
+      - artist-media:/app/artists
+      - customer-api-keys:/home/app/.aspnet/DataProtection-Keys
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  club-api:
+    <<: *app
+    build:
+      context: .
+      args:
+        PROJECT: src/server/Cozy.Club.Api/Cozy.Club.Api.csproj
+    entrypoint: ["dotnet", "Cozy.Club.Api.dll"]
+    environment:
+      <<: [*web, *db, *storage]
+      OTEL_SERVICE_NAME: cozy-club-api
+    ports:
+      - "127.0.0.1:${COZY_CLUB_API_PORT:-18081}:8080"
+    volumes:
+      - artist-media:/app/artists
+      - club-api-keys:/home/app/.aspnet/DataProtection-Keys
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  club-web:
+    <<: *app
+    build:
+      context: .
+      args:
+        PROJECT: src/web/Cozy.Club.Web/Cozy.Club.Web.csproj
+    entrypoint: ["dotnet", "Cozy.Club.Web.dll"]
+    environment:
+      <<: *web
+      OTEL_SERVICE_NAME: cozy-club-web
+      ClubApi__BaseUrl: http://club-api:8080
+      PlatformApi__BaseUrl: http://customer-api:8080
+    ports:
+      - "127.0.0.1:${COZY_CLUB_WEB_PORT:-18082}:8080"
+    volumes:
+      - club-web-keys:/home/app/.aspnet/DataProtection-Keys
+
+  media-worker:
+    <<: *app
+    build:
+      context: .
+      args:
+        PROJECT: src/server/Cozy.Workers.Media/Cozy.Workers.Media.csproj
+    entrypoint: ["dotnet", "Cozy.Workers.Media.dll"]
+    environment:
+      <<: [*otel, *db, *storage]
+      OTEL_SERVICE_NAME: cozy-media-worker
+      Media__RabbitMq: amqp://cozy:cozy@rabbitmq:5672/
+    volumes:
+      - media:/app/media
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+  otel-collector:
+    <<: *container
+    image: otel/opentelemetry-collector-contrib:0.132.0
+    command: ["--config=/etc/otelcol-contrib/config.yaml"]
+    environment:
+      GOMEMLIMIT: 320MiB
+    volumes:
+      - ./deploy/observability/collector/config.yaml:/etc/otelcol-contrib/config.yaml:ro
+    networks: [default, telemetry]
+    mem_limit: 512m
+    cpus: 0.75
+
+  loki:
+    <<: *container
+    image: grafana/loki:3.5.3
+    command: ["-config.file=/etc/loki/config.yaml"]
+    volumes:
+      - ./deploy/observability/loki/config.yaml:/etc/loki/config.yaml:ro
+      - loki-data:/loki
+    networks: [telemetry]
+    mem_limit: 768m
+    cpus: 1.0
+
+  tempo:
+    <<: *container
+    image: grafana/tempo:2.8.2
+    command: ["-config.file=/etc/tempo/config.yaml"]
+    volumes:
+      - ./deploy/observability/tempo/config.yaml:/etc/tempo/config.yaml:ro
+      - tempo-data:/var/tempo
+    networks: [telemetry]
+    mem_limit: 768m
+    cpus: 1.0
+
+  prometheus:
+    <<: *container
+    image: prom/prometheus:v3.5.0
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=15d
+      - --storage.tsdb.retention.size=5GB
+      - --web.enable-otlp-receiver
+    volumes:
+      - ./deploy/observability/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./deploy/observability/prometheus/rules.yml:/etc/prometheus/rules.yml:ro
+      - ./deploy/observability/prometheus/rules.test.yml:/etc/prometheus/rules.test.yml:ro
+      - ${COZY_PUBLIC_PROBE_TARGETS_FILE:-./deploy/observability/blackbox/public-targets.yml}:/etc/prometheus/public-probe-targets.yml:ro
+      - prometheus-data:/prometheus
+    networks: [telemetry, default]
+    mem_limit: 1g
+    cpus: 1.0
+
+  grafana:
+    <<: *container
+    image: grafana/grafana:12.1.1
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${COZY_GRAFANA_PASSWORD:-cozy-local-grafana}
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+    ports:
+      - "127.0.0.1:${COZY_GRAFANA_PORT:-13000}:3000"
+    volumes:
+      - ./deploy/observability/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./deploy/observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    networks: [telemetry]
+    mem_limit: 512m
+    cpus: 0.75
+
+  alertmanager:
+    <<: *container
+    image: prom/alertmanager:v0.28.1
+    command:
+      - --config.file=/etc/alertmanager/alertmanager.yml
+      - --storage.path=/alertmanager
+      - --data.retention=120h
+      - --cluster.listen-address=
+    volumes:
+      - ${COZY_ALERTMANAGER_CONFIG_FILE:-./deploy/observability/alertmanager/alertmanager.yml}:/etc/alertmanager/alertmanager.yml:ro
+      - alertmanager-data:/alertmanager
+    networks: [telemetry]
+    mem_limit: 256m
+    cpus: 0.5
+
+  node-exporter:
+    <<: *container
+    image: prom/node-exporter:v1.9.1
+    command:
+      - --path.rootfs=/host
+      - --collector.filesystem.mount-points-exclude=^/(dev|proc|sys|var/lib/docker/.+|var/lib/kubelet/.+)($|/)
+    pid: host
+    volumes:
+      - /:/host:ro
+    networks: [telemetry]
+    mem_limit: 128m
+    cpus: 0.5
+
+  cadvisor:
+    <<: *container
+    image: gcr.io/cadvisor/cadvisor:v0.52.1
+    command:
+      - --housekeeping_interval=30s
+      - --enable_metrics=cpu,memory,network
+      - --store_container_labels=false
+      - --disable_root_cgroup_stats=true
+    cgroup: host
+    volumes:
+      - /sys:/sys:ro
+    networks: [telemetry]
+    mem_limit: 256m
+    cpus: 0.5
+
+  redis-exporter:
+    <<: *container
+    image: oliver006/redis_exporter:v1.75.0
+    environment:
+      REDIS_ADDR: redis://redis:6379
+    networks: [default, telemetry]
+    mem_limit: 128m
+    cpus: 0.25
+
+  blackbox-exporter:
+    <<: *container
+    image: prom/blackbox-exporter:v0.27.0
+    command: ["--config.file=/etc/blackbox_exporter/blackbox.yml"]
+    volumes:
+      - ./deploy/observability/blackbox/blackbox.yml:/etc/blackbox_exporter/blackbox.yml:ro
+    networks: [default, telemetry]
+    mem_limit: 128m
+    cpus: 0.25
+
+networks:
+  telemetry:
+    driver: bridge
+
+volumes:
+  media:
+  artist-media:
+  customer-api-keys:
+  club-api-keys:
+  club-web-keys:
+  prometheus-data:
+  loki-data:
+  tempo-data:
+  grafana-data:
+  alertmanager-data:

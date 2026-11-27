@@ -43,6 +43,7 @@ public sealed class MediaConfiguration : IEntityTypeConfiguration<MediaAsset>,
     builder.ToTable("feed_media_outbox");
     builder.HasKey(x => x.Id);
     builder.Property(x => x.EventType).HasMaxLength(100);
+    builder.Property(x => x.TraceParent).HasMaxLength(55);
     builder.HasIndex(x => new { x.PublishedAt, x.CreatedAt });
   }
 }

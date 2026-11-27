@@ -143,6 +143,7 @@ handler คืน `ApiError.From(TripsErrorCode.TripNotFound)` (implicit convers
 
 ## Definition of done
 
+- [ ] Evaluate observability before coding and complete the [observability checklist](observability/instrumentation-guide.md). Reuse existing signals when sufficient.
 - [ ] `dotnet build Cozy.sln` — 0 warning
 - [ ] tests ผ่าน (unit + architecture)
 - [ ] `StructureTests` ผ่าน (handler มี command/query, controller ลงทะเบียน route, controller ไม่แตะ DbContext)

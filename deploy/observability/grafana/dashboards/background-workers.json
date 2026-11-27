@@ -1,0 +1,68 @@
+{
+  "uid": "cozy-background-workers",
+  "title": "Background Workers",
+  "description": "Media job timing, failures and retries; messaging timings and process liveness are separate so a quiet worker is not mistaken for an unavailable worker.",
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": false,
+  "tags": ["cozy", "workers", "messaging"],
+  "time": { "from": "now-6h", "to": "now" },
+  "refresh": "30s",
+  "panels": [
+    {
+      "id": 1, "type": "timeseries", "title": "Worker runtime heartbeat",
+      "description": "One means runtime samples arrived in the last five minutes; zero means telemetry is missing. This does not depend on HTTP or job traffic.",
+      "gridPos": { "x": 0, "y": 0, "w": 8, "h": 7 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "refId": "A", "expr": "1 - (sum(absent_over_time(dotnet_gc_collections_total{service_name=\"cozy-media-worker\"}[5m])) or vector(0))", "legendFormat": "cozy-media-worker" }
+      ]
+    },
+    {
+      "id": 2, "type": "timeseries", "title": "Worker activity by operation",
+      "gridPos": { "x": 8, "y": 0, "w": 16, "h": 7 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "ops" }, "overrides": [] },
+      "targets": [
+        { "refId": "A", "expr": "sum by (job, worker_job, outcome) (rate(cozy_worker_duration_seconds_count[$__rate_interval]))", "legendFormat": "{{job}} {{worker_job}} {{outcome}}" }
+      ]
+    },
+    {
+      "id": 3, "type": "timeseries", "title": "Worker job latency (p50 / p95)",
+      "gridPos": { "x": 0, "y": 7, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "s" }, "overrides": [] },
+      "targets": [
+        { "refId": "A", "expr": "histogram_quantile(0.50, sum by (job, worker_job, le) (rate(cozy_worker_duration_seconds_bucket[$__rate_interval])))", "legendFormat": "{{job}} {{worker_job}} p50" },
+        { "refId": "B", "expr": "histogram_quantile(0.95, sum by (job, worker_job, le) (rate(cozy_worker_duration_seconds_bucket[$__rate_interval])))", "legendFormat": "{{job}} {{worker_job}} p95", "exemplar": true }
+      ]
+    },
+    {
+      "id": 4, "type": "timeseries", "title": "Worker failures and retries (five-minute count)",
+      "gridPos": { "x": 12, "y": 7, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "refId": "A", "expr": "sum by (job, worker_job, outcome) (increase(cozy_worker_failures_total[5m]))", "legendFormat": "{{job}} {{worker_job}} {{outcome}} failures" },
+        { "refId": "B", "expr": "sum by (job, worker_job) (increase(cozy_worker_retries_total[5m]))", "legendFormat": "{{job}} {{worker_job}} retries" }
+      ]
+    },
+    {
+      "id": 5, "type": "timeseries", "title": "Message processing latency (p95)",
+      "gridPos": { "x": 0, "y": 15, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "s" }, "overrides": [] },
+      "targets": [
+        { "refId": "A", "expr": "histogram_quantile(0.95, sum by (job, operation, le) (rate(cozy_messaging_process_duration_seconds_bucket[$__rate_interval])))", "legendFormat": "{{job}} {{operation}}" }
+      ]
+    },
+    {
+      "id": 6, "type": "timeseries", "title": "Messaging operations by outcome",
+      "gridPos": { "x": 12, "y": 15, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "ops" }, "overrides": [] },
+      "targets": [
+        { "refId": "A", "expr": "sum by (job, operation, outcome) (rate(cozy_messaging_operations_total[$__rate_interval]))", "legendFormat": "{{job}} {{operation}} {{outcome}}" }
+      ]
+    }
+  ]
+}

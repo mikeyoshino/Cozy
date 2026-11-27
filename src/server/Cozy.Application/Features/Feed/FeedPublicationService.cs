@@ -1,6 +1,7 @@
 namespace Cozy.Application.Features.Feed;
 
 using Cozy.Contracts.Features.Feed.V2;
+using Cozy.Application.Common.Diagnostics;
 using Cozy.Domain.Features.Media;
 using System.Text.Json;
 
@@ -140,11 +141,7 @@ public sealed partial class FeedService
     {
       await locks.LockAsync("media:" + asset.Id, ct);
       asset.Retry(asset.Version);
-      Repo<MediaOutboxMessage>().Add(new()
-      {
-        MediaId = asset.Id,
-        EventType = "ImageProcessingRequested"
-      });
+      Repo<MediaOutboxMessage>().Add(MediaTraceContext.CreateOutbox(asset.Id, "ImageProcessingRequested"));
     }
     post.RetryPublication();
     return new PostState(id, post.Status.ToString(), post.Version, [], false);

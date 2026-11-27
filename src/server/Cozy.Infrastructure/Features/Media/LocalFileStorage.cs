@@ -1,6 +1,7 @@
 namespace Cozy.Infrastructure.Features.Media;
 
 using Cozy.Application.Abstractions;
+using Cozy.Application.Common.Diagnostics;
 
 public sealed class LocalFileStorage : IFileStorage
 {
@@ -45,6 +46,21 @@ public sealed class LocalFileStorage : IFileStorage
 
   public async Task SaveAsync(string key, Stream content, long maximumBytes, CancellationToken ct)
   {
+    using var activity = CozyDiagnostics.StartOperation("media.storage.save");
+    try
+    {
+      await SaveFileAsync(key, content, maximumBytes, ct);
+      CozyDiagnostics.SetOutcome(activity, CozyDiagnostics.Success);
+    }
+    catch (Exception exception)
+    {
+      CozyDiagnostics.SetOutcome(activity, CozyDiagnostics.ExceptionOutcome(exception, ct));
+      throw;
+    }
+  }
+
+  private async Task SaveFileAsync(string key, Stream content, long maximumBytes, CancellationToken ct)
+  {
     ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maximumBytes);
     var target = Resolve(key);
     Directory.CreateDirectory(Path.GetDirectoryName(target)!);
@@ -79,20 +95,33 @@ public sealed class LocalFileStorage : IFileStorage
 
   public Task<Stream?> OpenReadAsync(string key, CancellationToken ct)
   {
-    ct.ThrowIfCancellationRequested();
-    var path = Resolve(key);
-    Stream? stream = File.Exists(path) ? File.OpenRead(path) : null;
-    return Task.FromResult(stream);
+    return Observe("media.storage.open", () =>
+    {
+      ct.ThrowIfCancellationRequested();
+      var path = Resolve(key);
+      Stream? stream = File.Exists(path) ? File.OpenRead(path) : null;
+      return Task.FromResult(stream);
+    }, ct);
   }
 
   public Task DeleteAsync(string key, CancellationToken ct)
   {
-    ct.ThrowIfCancellationRequested();
-    File.Delete(Resolve(key));
-    return Task.CompletedTask;
+    return Observe("media.storage.delete", () =>
+    {
+      ct.ThrowIfCancellationRequested();
+      File.Delete(Resolve(key));
+      return Task.CompletedTask;
+    }, ct);
   }
 
   public Task CleanupTemporaryAsync(DateTimeOffset olderThan, CancellationToken ct)
+    => Observe("media.storage.cleanup", () =>
+    {
+      CleanupTemporaryFiles(olderThan, ct);
+      return Task.CompletedTask;
+    }, ct);
+
+  private void CleanupTemporaryFiles(DateTimeOffset olderThan, CancellationToken ct)
   {
     // Never follow reparse points while sweeping crash-abandoned atomic-write files.
     _ = Resolve("cleanup-root-check");
@@ -117,6 +146,21 @@ public sealed class LocalFileStorage : IFileStorage
         break;
       }
     }
-    return Task.CompletedTask;
+  }
+
+  private static T Observe<T>(string operation, Func<T> action, CancellationToken ct)
+  {
+    using var activity = CozyDiagnostics.StartOperation(operation);
+    try
+    {
+      var result = action();
+      CozyDiagnostics.SetOutcome(activity, CozyDiagnostics.Success);
+      return result;
+    }
+    catch (Exception exception)
+    {
+      CozyDiagnostics.SetOutcome(activity, CozyDiagnostics.ExceptionOutcome(exception, ct));
+      throw;
+    }
   }
 }

@@ -45,6 +45,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Cozy.Club.Web", "src\web\Co
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Cozy.Workers.Media", "src\server\Cozy.Workers.Media\Cozy.Workers.Media.csproj", "{DB94F556-A024-4100-942B-044DC1ECCF69}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Cozy.Observability", "src\server\Cozy.Observability\Cozy.Observability.csproj", "{2C228CE9-9213-4AC5-87C5-6D1D0FDA4266}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -247,6 +249,18 @@ Global
 		{DB94F556-A024-4100-942B-044DC1ECCF69}.Release|x64.Build.0 = Release|Any CPU
 		{DB94F556-A024-4100-942B-044DC1ECCF69}.Release|x86.ActiveCfg = Release|Any CPU
 		{DB94F556-A024-4100-942B-044DC1ECCF69}.Release|x86.Build.0 = Release|Any CPU
+		{2C228CE9-9213-4AC5-87C5-6D1D0FDA4266}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2C228CE9-9213-4AC5-87C5-6D1D0FDA4266}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2C228CE9-9213-4AC5-87C5-6D1D0FDA4266}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{2C228CE9-9213-4AC5-87C5-6D1D0FDA4266}.Debug|x64.Build.0 = Debug|Any CPU
+		{2C228CE9-9213-4AC5-87C5-6D1D0FDA4266}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{2C228CE9-9213-4AC5-87C5-6D1D0FDA4266}.Debug|x86.Build.0 = Debug|Any CPU
+		{2C228CE9-9213-4AC5-87C5-6D1D0FDA4266}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{2C228CE9-9213-4AC5-87C5-6D1D0FDA4266}.Release|Any CPU.Build.0 = Release|Any CPU
+		{2C228CE9-9213-4AC5-87C5-6D1D0FDA4266}.Release|x64.ActiveCfg = Release|Any CPU
+		{2C228CE9-9213-4AC5-87C5-6D1D0FDA4266}.Release|x64.Build.0 = Release|Any CPU
+		{2C228CE9-9213-4AC5-87C5-6D1D0FDA4266}.Release|x86.ActiveCfg = Release|Any CPU
+		{2C228CE9-9213-4AC5-87C5-6D1D0FDA4266}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -271,5 +285,6 @@ Global
 		{03997797-E7F5-0643-168D-B8EA7178C2FE} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 		{5202BE40-EC21-438E-A5F6-48C0F9317D0C} = {03997797-E7F5-0643-168D-B8EA7178C2FE}
 		{DB94F556-A024-4100-942B-044DC1ECCF69} = {E6B48023-E680-40DA-9E17-319585C26937}
+		{2C228CE9-9213-4AC5-87C5-6D1D0FDA4266} = {E6B48023-E680-40DA-9E17-319585C26937}
 	EndGlobalSection
 EndGlobal

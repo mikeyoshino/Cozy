@@ -29,6 +29,9 @@ dotnet run --project src/server/Cozy.Api
 
 The customer API applies EF migrations and seeds demo data on first run in Development.
 
+For the optional self-hosted Compose stack, including the APIs, worker and Grafana, see the
+[observability quick start](docs/observability/overview.md).
+
 ## Run the club applications
 
 Start these commands in separate terminals. The local launch profiles use port 5181 for the club API and HTTPS port 7017 for the website.

@@ -6,6 +6,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Cozy.Infrastructure/Cozy.Infrastructure.csproj" />
+    <ProjectReference Include="../Cozy.Observability/Cozy.Observability.csproj" />
     <PackageReference Include="Microsoft.Extensions.Hosting" />
     <PackageReference Include="RabbitMQ.Client" />
     <PackageReference Include="SkiaSharp" />

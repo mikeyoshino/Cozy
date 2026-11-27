@@ -1,0 +1,98 @@
+{
+  "uid": "cozy-infrastructure",
+  "title": "Infrastructure and Containers",
+  "description": "Scrape and exporter health, Linux host CPU, memory and filesystem headroom, and Compose service resource usage.",
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": false,
+  "tags": ["cozy", "infrastructure", "containers"],
+  "time": { "from": "now-6h", "to": "now" },
+  "refresh": "30s",
+  "panels": [
+    {
+      "id": 1, "type": "timeseries", "title": "Scrape target availability",
+      "description": "Prometheus reachability only. OTLP process liveness is on the Application Overview dashboard.",
+      "gridPos": { "x": 0, "y": 0, "w": 24, "h": 7 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "refId": "A", "expr": "up", "legendFormat": "{{job}} {{instance}}" },
+        { "refId": "B", "expr": "redis_up", "legendFormat": "{{job}} backend" }
+      ]
+    },
+    {
+      "id": 2, "type": "timeseries", "title": "Host CPU utilization",
+      "gridPos": { "x": 0, "y": 7, "w": 8, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "percentunit" }, "overrides": [] },
+      "targets": [
+        { "refId": "A", "expr": "1 - avg by (instance) (rate(node_cpu_seconds_total{mode=\"idle\"}[$__rate_interval]))", "legendFormat": "{{instance}}" }
+      ]
+    },
+    {
+      "id": 3, "type": "timeseries", "title": "Host memory utilization",
+      "gridPos": { "x": 8, "y": 7, "w": 8, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "percentunit" }, "overrides": [] },
+      "targets": [
+        { "refId": "A", "expr": "1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes", "legendFormat": "{{instance}}" }
+      ]
+    },
+    {
+      "id": 4, "type": "timeseries", "title": "Host filesystem usage",
+      "gridPos": { "x": 16, "y": 7, "w": 8, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "percentunit" }, "overrides": [] },
+      "targets": [
+        { "refId": "A", "expr": "(1 - node_filesystem_avail_bytes{fstype!~\"tmpfs|devtmpfs|overlay|squashfs|nsfs\"} / (node_filesystem_size_bytes > 0)) and on (job, instance, device, mountpoint, fstype) (node_filesystem_readonly == 0)", "legendFormat": "{{instance}} {{mountpoint}}" }
+      ]
+    },
+    {
+      "id": 5, "type": "timeseries", "title": "Container CPU",
+      "description": "CPU seconds per second (one equals one fully utilized CPU core). Without Docker label access, cAdvisor shows aggregate CPU for Docker container cgroups on this host.",
+      "gridPos": { "x": 0, "y": 15, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "refId": "A", "expr": "sum by (container_label_com_docker_compose_service) (rate(container_cpu_usage_seconds_total{container_label_com_docker_compose_service!=\"\"}[$__rate_interval]))", "legendFormat": "{{container_label_com_docker_compose_service}}" },
+        { "refId": "B", "expr": "sum(rate(container_cpu_usage_seconds_total{id=~\".*/(docker/[0-9a-f]{64}|docker-[0-9a-f]{64}\\\\.scope)\"}[$__rate_interval])) unless on () container_cpu_usage_seconds_total{container_label_com_docker_compose_service!=\"\"}", "legendFormat": "Docker containers (host total)" }
+      ]
+    },
+    {
+      "id": 6, "type": "timeseries", "title": "Container memory working set",
+      "description": "Without Docker label access, cAdvisor shows aggregate working set for Docker container cgroups on this host.",
+      "gridPos": { "x": 12, "y": 15, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "bytes" }, "overrides": [] },
+      "targets": [
+        { "refId": "A", "expr": "sum by (container_label_com_docker_compose_service) (container_memory_working_set_bytes{container_label_com_docker_compose_service!=\"\"})", "legendFormat": "{{container_label_com_docker_compose_service}}" },
+        { "refId": "B", "expr": "sum(container_memory_working_set_bytes{id=~\".*/(docker/[0-9a-f]{64}|docker-[0-9a-f]{64}\\\\.scope)\"}) unless on () container_memory_working_set_bytes{container_label_com_docker_compose_service!=\"\"}", "legendFormat": "Docker containers (host total)" }
+      ]
+    },
+    {
+      "id": 7, "type": "timeseries", "title": "HTTP probe availability",
+      "description": "Internal HTTP readiness and any configured public HTTPS probes. Missing probe data is separate from failure.",
+      "gridPos": { "x": 0, "y": 23, "w": 8, "h": 7 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "percentunit", "min": 0, "max": 1 }, "overrides": [] },
+      "targets": [
+        { "refId": "A", "expr": "avg_over_time(probe_success{job=~\"blackbox-http|blackbox-public\"}[5m])", "legendFormat": "{{job}} {{service}}" }
+      ]
+    },
+    {
+      "id": 8, "type": "timeseries", "title": "Cozy process CPU (cores)",
+      "gridPos": { "x": 8, "y": 23, "w": 8, "h": 7 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "refId": "A", "expr": "sum by (service_name) (rate(dotnet_process_cpu_time_seconds_total[$__rate_interval]))", "legendFormat": "{{service_name}}" }
+      ]
+    },
+    {
+      "id": 9, "type": "timeseries", "title": "Cozy process memory working set",
+      "gridPos": { "x": 16, "y": 23, "w": 8, "h": 7 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "bytes" }, "overrides": [] },
+      "targets": [
+        { "refId": "A", "expr": "sum by (service_name) (dotnet_process_memory_working_set_bytes)", "legendFormat": "{{service_name}}" }
+      ]
+    }
+  ]
+}

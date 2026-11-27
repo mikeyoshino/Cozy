@@ -1,14 +1,17 @@
 using Cozy.Club.Web;
 using Cozy.Club.Web.Components;
+using Cozy.Observability;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
+using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Localization;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Logging.ClearProviders();
 builder.Logging.AddSimpleConsole();
+builder.AddCozyObservability("cozy-club-web", typeof(Program).Assembly);
 builder.Services.AddRazorComponents().AddInteractiveServerComponents();
 builder.Services.AddLocalization(options => options.ResourcesPath = "Resources");
 builder.Services.Configure<RequestLocalizationOptions>(options =>
@@ -29,15 +32,25 @@ void ConfigureClubApi(HttpClient http)
 builder.Services.AddHttpClient<ClubApiClient>(ConfigureClubApi);
 builder.Services.AddHttpClient<ClubOnboardingClient>(ConfigureClubApi);
 builder.Services.AddHttpClient("ArtistMedia", ConfigureClubApi);
+builder.Services.AddHttpClient(ClubApiReadinessCheck.Client, ConfigureClubApi)
+  .ConfigurePrimaryHttpMessageHandler(static () => new HttpClientHandler { AllowAutoRedirect = false });
+builder.Services.AddHealthChecks().AddCheck<ClubApiReadinessCheck>("club-api",
+  tags: [CozyHealth.ReadinessTag], timeout: TimeSpan.FromSeconds(4));
 
 var app = builder.Build();
 if (!app.Environment.IsDevelopment())
 {
-  app.UseExceptionHandler("/Error", createScopeForErrors: true);
+  app.UseExceptionHandler(new ExceptionHandlerOptions
+  {
+    ExceptionHandlingPath = "/Error",
+    CreateScopeForErrors = true,
+    SuppressDiagnosticsCallback = static _ => true
+  });
   app.UseHsts();
 }
 
-app.UseHttpsRedirection();
+app.UseCozyRequestFailureTelemetry(onlyAfterResponseStarted: false);
+app.UseWhen(context => !context.Request.Path.StartsWithSegments("/health"), branch => branch.UseHttpsRedirection());
 app.UseRequestLocalization();
 app.Use(async (context, next) =>
 {
@@ -71,5 +84,6 @@ app.MapPost("/account/logout", async (HttpContext context, IAntiforgery antiforg
   return Results.LocalRedirect("/");
 }).RequireAuthorization();
 app.MapStaticAssets();
+app.MapCozyHealth();
 app.MapRazorComponents<App>().AddInteractiveServerRenderMode();
 app.Run();

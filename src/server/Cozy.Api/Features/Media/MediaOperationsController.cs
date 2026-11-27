@@ -1,6 +1,7 @@
 namespace Cozy.Api.Features.Media;
 
 using Cozy.Application.Abstractions;
+using Cozy.Application.Common.Diagnostics;
 using Cozy.Application.Features.Feed;
 using Cozy.Contracts.Features.Media;
 using Cozy.Domain.Features.Identity;
@@ -91,7 +92,7 @@ public sealed class MediaOperationsController(IUnitOfWork work, ICurrentUser cal
         After = "Uploaded",
         Reason = request.Reason.Trim()
       });
-      work.Repository<MediaOutboxMessage>().Add(new() { MediaId = id, EventType = "ImageProcessingRequested" });
+      work.Repository<MediaOutboxMessage>().Add(MediaTraceContext.CreateOutbox(id, "ImageProcessingRequested"));
       await work.SaveChangesAsync(ct);
       return true;
     }, ct);

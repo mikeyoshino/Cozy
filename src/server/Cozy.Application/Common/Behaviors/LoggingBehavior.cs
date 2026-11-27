@@ -15,21 +15,9 @@ public sealed class LoggingBehavior<TRequest, TResponse>(ILogger<LoggingBehavior
     var requestName = typeof(TRequest).Name;
     var startedAt = Stopwatch.GetTimestamp();
 
-    logger.LogInformation("Handling {RequestName}", requestName);
-
-    try
-    {
-      var response = await next();
-      logger.LogInformation(
-        "Handled {RequestName} in {ElapsedMilliseconds} ms",
-        requestName,
-        Stopwatch.GetElapsedTime(startedAt).TotalMilliseconds);
-      return response;
-    }
-    catch (Exception exception)
-    {
-      logger.LogError(exception, "Failed {RequestName}", requestName);
-      throw;
-    }
+    var response = await next();
+    logger.LogDebug("Handled {RequestName} in {ElapsedMilliseconds} ms",
+      requestName, Stopwatch.GetElapsedTime(startedAt).TotalMilliseconds);
+    return response;
   }
 }

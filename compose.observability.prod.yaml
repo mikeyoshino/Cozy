@@ -1,0 +1,59 @@
+# Apply after compose.yaml and compose.observability.yaml.
+# Before starting app hosts, apply EF migrations explicitly using a separate migration role.
+# App listeners stay private; bring your own TLS ingress on the default network.
+services:
+  postgres:
+    environment:
+      POSTGRES_USER: ${COZY_POSTGRES_USER:-cozy}
+      POSTGRES_PASSWORD: !reset null
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+    secrets: [postgres_password]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+  rabbitmq:
+    environment:
+      RABBITMQ_DEFAULT_USER: ${COZY_RABBITMQ_USER:-cozy}
+      RABBITMQ_DEFAULT_PASS: ${COZY_RABBITMQ_PASSWORD:?Set a production RabbitMQ password}
+  minio:
+    environment: !reset {}
+
+  customer-api:
+    ports: !reset []
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__Cozy: ${COZY_CONNECTION_STRING:?Set the production app database connection string}
+      Jwt__Key: ${COZY_JWT_KEY:?Set a strong production JWT signing key}
+      Jwt__Issuer: ${COZY_JWT_ISSUER:?Set the production JWT issuer}
+      Jwt__Audience: ${COZY_JWT_AUDIENCE:?Set the production JWT audience}
+      Logging__OpenTelemetry__LogLevel__Cozy.Application.Common.Behaviors: Information
+  club-api:
+    ports: !reset []
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__Cozy: ${COZY_CONNECTION_STRING:?Set the production app database connection string}
+  club-web:
+    ports: !reset []
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+  media-worker:
+    environment:
+      DOTNET_ENVIRONMENT: Production
+      ConnectionStrings__Cozy: ${COZY_CONNECTION_STRING:?Set the production app database connection string}
+      Media__RabbitMq: ${COZY_MEDIA_RABBITMQ_URI:?Set a production AMQP URI with credentials}
+  grafana:
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: !reset null
+      GF_SECURITY_ADMIN_PASSWORD__FILE: /run/secrets/grafana_admin_password
+    secrets: [grafana_admin_password]
+  alertmanager:
+    volumes:
+      - ${COZY_ALERTMANAGER_CONFIG_FILE:?Provide the production Alertmanager receiver configuration}:/etc/alertmanager/alertmanager.yml:ro
+  prometheus:
+    volumes:
+      - ${COZY_PUBLIC_PROBE_TARGETS_FILE:?Provide the production blackbox file-SD targets}:/etc/prometheus/public-probe-targets.yml:ro
+
+secrets:
+  postgres_password:
+    file: ${COZY_POSTGRES_PASSWORD_FILE:?Provide the production database bootstrap password file}
+  grafana_admin_password:
+    file: ${COZY_GRAFANA_PASSWORD_FILE:?Provide the production Grafana password file}
