@@ -15,7 +15,8 @@ public sealed class ProfileSessionTests
     var store = new InMemoryAuthStore();
     await store.SetTokenAsync("session");
     var api = new FakeCozyApi { MeResult = ApiResult<GetMeResponse>.Ok(new(Guid.NewGuid(), "+66811111111", "Member", "Customer", true)) };
-    var model = new ProfileViewModel(api, store);
+    var manager = new AuthSessionManager(api, store);
+    var model = new ProfileViewModel(api, store, manager);
     await model.OnAppearingAsync();
     Assert.True(model.IsSignedIn);
     api.MeResult = ApiResult<GetMeResponse>.Fail(401, "Unauthorized", httpStatus: 401);
@@ -30,7 +31,8 @@ public sealed class ProfileSessionTests
     var store = new InMemoryAuthStore();
     await store.SetTokenAsync("session");
     var api = new FakeCozyApi { MeResult = ApiResult<GetMeResponse>.Ok(new(Guid.NewGuid(), "+66811111111", "Member", "Customer", true)) };
-    var model = new ProfileViewModel(api, store);
+    var manager = new AuthSessionManager(api, store);
+    var model = new ProfileViewModel(api, store, manager);
     await model.OnAppearingAsync();
     api.MeResult = ApiResult<GetMeResponse>.Fail(503, "Unavailable", httpStatus: 503);
     await model.OnAppearingAsync();

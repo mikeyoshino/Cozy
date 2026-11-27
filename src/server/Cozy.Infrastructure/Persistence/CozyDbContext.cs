@@ -11,6 +11,8 @@ public sealed class CozyDbContext(DbContextOptions<CozyDbContext> options) : DbC
 {
   public DbSet<User> Users => Set<User>();
 
+  public DbSet<OtpChallenge> OtpChallenges => Set<OtpChallenge>();
+
   public DbSet<Genre> Genres => Set<Genre>();
 
   public DbSet<Venue> Venues => Set<Venue>();

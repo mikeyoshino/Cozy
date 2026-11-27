@@ -5,6 +5,7 @@ using Cozy.Mobile.Core.Auth;
 using Cozy.Mobile.Core.Location;
 using Cozy.Mobile.Core.Realtime;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Cozy.Mobile.Shared.Auth;
 using Cozy.Mobile.Shared.Location;
 
@@ -23,6 +24,10 @@ public static class DependencyInjection
     services.AddSingleton<MauiLocationProvider>();
     services.AddSingleton<ILocationProvider>(provider => provider.GetRequiredService<MauiLocationProvider>());
     services.AddSingleton<IAuthStore, SecureAuthStore>();
+    services.TryAddSingleton(TimeProvider.System);
+    services.TryAddSingleton<Func<string, string>>(_ => static key => key);
+    services.AddSingleton<AuthSessionManager>();
+    services.AddTransient<AuthFlowViewModel>();
     services.AddTransient<BearerTokenHandler>();
 
     services

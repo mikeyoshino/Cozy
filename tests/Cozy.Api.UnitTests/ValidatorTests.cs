@@ -43,13 +43,13 @@ public sealed class ValidatorTests
   }
 
   [Fact]
-  public void OTP_requires_a_thai_style_phone_number_and_six_digits()
+  public void OTP_requires_a_challenge_and_six_digits()
   {
     var validator = new VerifyOtpValidator();
 
-    var result = validator.TestValidate(new VerifyOtpCommand("abc", "12", null));
+    var result = validator.TestValidate(new VerifyOtpCommand(Guid.Empty, "12"));
 
-    result.ShouldHaveValidationErrorFor(command => command.PhoneNumber);
+    result.ShouldHaveValidationErrorFor(command => command.ChallengeId);
     result.ShouldHaveValidationErrorFor(command => command.OtpCode);
   }
 
@@ -63,4 +63,3 @@ public sealed class ValidatorTests
     Assert.False(result.IsValid);
   }
 }
-

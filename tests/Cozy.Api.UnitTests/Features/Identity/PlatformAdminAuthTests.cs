@@ -15,9 +15,16 @@ public sealed class PlatformAdminAuthTests
   [Fact]
   public async Task Admin_cannot_use_unverified_customer_otp()
   {
+    await using var test = await AuthTestDatabase.CreateAsync();
+    await using var db = test.Open();
     var user = User.Register("+66812345678", "Administrator", UserRole.Admin);
-    var result = await new VerifyOtpHandler(new Users(user), null!, new Tokens()).Handle(new VerifyOtpCommand(user.PhoneNumber, "123456", null), TestContext.Current.CancellationToken);
+    db.Users.Add(user);
+    await db.SaveChangesAsync(TestContext.Current.CancellationToken);
+    var authentication = test.Otp(db);
+    var request = await authentication.RequestAsync(new(user.PhoneNumber!, "login"), TestContext.Current.CancellationToken);
+    var result = await new VerifyOtpHandler(authentication).Handle(new VerifyOtpCommand(request.Value!.ChallengeId, "123456"), TestContext.Current.CancellationToken);
     Assert.False(result.IsSuccess);
+    Assert.Equal(Cozy.Contracts.Common.ApiError.From(Cozy.Contracts.Common.CommonErrorCode.Forbidden), result.Error);
   }
 
   [Theory]
@@ -40,7 +47,7 @@ public sealed class PlatformAdminAuthTests
 
     var config = new ConfigurationBuilder().AddInMemoryCollection(values).Build();
     var controller = new PlatformAdminAuthController(new Users(user), new Tokens(), config);
-    var result = await controller.Login(new(user.PhoneNumber, password), TestContext.Current.CancellationToken);
+    var result = await controller.Login(new(user.PhoneNumber!, password), TestContext.Current.CancellationToken);
     if (accepted)
     {
       Assert.IsType<OkObjectResult>(result);

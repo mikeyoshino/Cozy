@@ -21,3 +21,23 @@ All scenarios below are planned, not executed by the documentation task.
 Unit tests belong in tests/Cozy.Mobile.Tests for pure state/cursor/idempotency/algorithm behavior. Integration tests use fake HTTP and real durable temporary files; assert exact current contracts. Native UI automation needs Android accessibility/UIAutomator and iOS XCUITest-compatible drivers (Appium is a candidate, not an installed dependency). Browser/CDP tests cannot prove native behavior. Preserve their fixtures and visual references until native replacements cover the same assertions.
 
 Before final release, run builds/tests on both target platforms, dotnet format verification, contract regression and visual/manual payment/maps checks. Record device, OS, build configuration, failures and accepted differences. Documentation-only review does not constitute these results.
+
+## Android Feed layout gate
+
+With the signed-in Feed idle and its caught-up footer visible, set `ADB` to the Android SDK's `adb.exe` and run `python tests\visual\native_mobile.py --flow feed-layout`. This flow also requires Pillow, already used by the booking visual runner.
+
+The gate measures the archived compact header's button inset, center and dimensions in density-independent units, verifies that the feed continues behind the floating navigation, and samples the footer's muted text color. It writes the screenshot, hierarchy and `feed-layout-results.json` under `.temp/native-migration/device`. Geometry allows one physical pixel plus 0.1 dp for native layout rounding. These assertions do not establish full-screen pixel identity.
+
+For a text-only Feed fixture without media or avatar images, use `--flow feed-text-layout` to additionally check the 14 dp gap between the first post header and its actions, and the full-width translucent post separator. This catches native stack spacing that incorrectly adds both adjacent CSS margins instead of their collapsed value. Both layout flows are read-only.
+
+The historical Feed, Booking and Radar browser runners load executable UI from `legacy-ui-reference`, not the removed mobile `Resources/Raw` files. They remain reference checks, not native device acceptance.
+
+## Android authentication gates
+
+For the isolated preview, set `COZY_NATIVE_PACKAGE=com.cozy.user.authtest`, `ADB` to the SDK executable and `COZY_NATIVE_OUTPUT` to an owned artifact directory. The preview must use the matching isolated API/database. Never clear `com.cozy.user` data.
+
+`python tests\visual\native_mobile.py --flow auth` starts signed out and exercises native email registration, secure session restart, logout and email login. `--flow auth-inputs` starts signed out and checks the native editor, password masking/visibility, minimum touch target and secret clearing. `--flow auth-phone` starts signed in and exercises phone registration, incorrect OTP and existing-phone login, using only the API-returned development hint.
+
+`--flow auth-lifecycle` starts signed out at normal system font size, runs email authentication, logs out of the authenticated Shell, and changes font size to 150% without terminating the process. It requires the same process to survive, exercises inputs, restores the original setting in `finally`, checks the process crash buffer and leaves login visible. A signed-out cold start alone cannot detect retained Shell fragments using a disposed activity scope.
+
+UIAutomator may temporarily fail to obtain an idle hierarchy during startup or the OTP countdown; bounded retries do not change production timing. These gates do not establish real SMS, actual password-manager/autofill delivery, clipboard paste, the complete disabled/read-only device matrix or iOS behavior.

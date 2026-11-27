@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="auth.title.identifier" xml:space="preserve"><value>เข้าสู่ระบบหรือสมัครสมาชิก</value></data>
+  <data name="auth.title.login" xml:space="preserve"><value>เข้าสู่ระบบด้วยอีเมล</value></data>
+  <data name="auth.title.signup.email" xml:space="preserve"><value>สมัครสมาชิกด้วยอีเมล</value></data>
+  <data name="auth.title.signup.phone" xml:space="preserve"><value>สมัครสมาชิกด้วยเบอร์โทร</value></data>
+  <data name="auth.title.otp" xml:space="preserve"><value>ยืนยันรหัสครั้งเดียว</value></data>
+  <data name="auth.subtitle.identifier" xml:space="preserve"><value>กรอกอีเมลหรือเบอร์โทรเพื่อดำเนินการต่อ</value></data>
+  <data name="auth.subtitle.login" xml:space="preserve"><value>ใช้รหัสผ่านบัญชีของคุณเพื่อเข้าสู่ระบบ</value></data>
+  <data name="auth.subtitle.signup" xml:space="preserve"><value>เลือกวิธีสมัครสมาชิก แล้วทำขั้นตอนให้เสร็จ</value></data>
+  <data name="auth.subtitle.otp" xml:space="preserve"><value>กรอกรหัส 6 หลักที่ส่งไปยัง {0}</value></data>
+  <data name="auth.field.identifier" xml:space="preserve"><value>อีเมลหรือเบอร์โทร</value></data>
+  <data name="auth.field.email" xml:space="preserve"><value>อีเมล</value></data>
+  <data name="auth.field.phone" xml:space="preserve"><value>เบอร์โทร</value></data>
+  <data name="auth.field.password" xml:space="preserve"><value>รหัสผ่าน</value></data>
+  <data name="auth.field.otp" xml:space="preserve"><value>รหัสครั้งเดียว</value></data>
+  <data name="auth.placeholder.identifier" xml:space="preserve"><value>name@example.com หรือ +66812345678</value></data>
+  <data name="auth.placeholder.email" xml:space="preserve"><value>name@example.com</value></data>
+  <data name="auth.placeholder.phone" xml:space="preserve"><value>+66812345678</value></data>
+  <data name="auth.placeholder.password" xml:space="preserve"><value>กรอกรหัสผ่าน</value></data>
+  <data name="auth.placeholder.otp" xml:space="preserve"><value>123456</value></data>
+  <data name="auth.helper.identifier" xml:space="preserve"><value>ระบบจะเลือกการเข้าสู่ระบบด้วยรหัสผ่านหรือ OTP ให้อัตโนมัติ</value></data>
+  <data name="auth.helper.phone.signup" xml:space="preserve"><value>กรอกหมายเลขเต็มพร้อมรหัสประเทศ เช่น +66...</value></data>
+  <data name="auth.helper.password.new" xml:space="preserve"><value>ใช้ความยาว 12-128 ตัวอักษร</value></data>
+  <data name="auth.button.back" xml:space="preserve"><value>ย้อนกลับ</value></data>
+  <data name="auth.button.change" xml:space="preserve"><value>เปลี่ยน</value></data>
+  <data name="auth.button.continue" xml:space="preserve"><value>ดำเนินการต่อ</value></data>
+  <data name="auth.button.login" xml:space="preserve"><value>เข้าสู่ระบบ</value></data>
+  <data name="auth.button.signup" xml:space="preserve"><value>สมัครสมาชิก</value></data>
+  <data name="auth.button.signup.email" xml:space="preserve"><value>อีเมล</value></data>
+  <data name="auth.button.signup.phone" xml:space="preserve"><value>เบอร์โทร</value></data>
+  <data name="auth.button.submit.email" xml:space="preserve"><value>สร้างบัญชี</value></data>
+  <data name="auth.button.send.code" xml:space="preserve"><value>ส่งรหัส</value></data>
+  <data name="auth.button.verify" xml:space="preserve"><value>ยืนยันรหัส</value></data>
+  <data name="auth.button.resend" xml:space="preserve"><value>ส่งรหัสอีกครั้ง</value></data>
+  <data name="auth.button.retry" xml:space="preserve"><value>ลองอีกครั้ง</value></data>
+  <data name="auth.password.show" xml:space="preserve"><value>แสดง</value></data>
+  <data name="auth.password.hide" xml:space="preserve"><value>ซ่อน</value></data>
+  <data name="auth.caption.development_code" xml:space="preserve"><value>รหัสสำหรับพัฒนา: {0}</value></data>
+  <data name="auth.caption.resend_in" xml:space="preserve"><value>ส่งรหัสใหม่ได้ในอีก {0} วินาที</value></data>
+  <data name="auth.caption.expires_in" xml:space="preserve"><value>รหัสจะหมดอายุในอีก {0} วินาที</value></data>
+  <data name="auth.caption.resend_ready" xml:space="preserve"><value>สามารถขอรหัสใหม่ได้แล้ว</value></data>
+  <data name="auth.state.checking" xml:space="preserve"><value>กำลังตรวจสอบเซสชันที่บันทึกไว้...</value></data>
+  <data name="auth.state.retry.title" xml:space="preserve"><value>ไม่สามารถยืนยันเซสชันได้</value></data>
+  <data name="auth.state.retry.message.default" xml:space="preserve"><value>กรุณาลองอีกครั้ง ข้อมูลการเข้าสู่ระบบที่บันทึกไว้ยังไม่ถูกเปลี่ยนแปลง</value></data>
+  <data name="auth.profile.signed_out" xml:space="preserve"><value>กรุณาเข้าสู่ระบบเพื่อดูข้อมูลบัญชีที่ยืนยันแล้ว</value></data>
+  <data name="auth.profile.identity" xml:space="preserve"><value>เข้าสู่ระบบเป็น {0}</value></data>
+  <data name="auth.profile.session" xml:space="preserve"><value>บัญชีของคุณเชื่อมต่อและซิงก์เรียบร้อยแล้ว</value></data>
+  <data name="auth.profile.logout" xml:space="preserve"><value>ออกจากระบบ</value></data>
+  <data name="auth.error.identifier.invalid" xml:space="preserve"><value>กรอกอีเมลหรือเบอร์โทรที่ถูกต้อง</value></data>
+  <data name="auth.error.identifier.not_found" xml:space="preserve"><value>ไม่พบบัญชีจากข้อมูลที่กรอก</value></data>
+  <data name="auth.error.email.invalid" xml:space="preserve"><value>กรอกอีเมลให้ถูกต้อง</value></data>
+  <data name="auth.error.phone.invalid" xml:space="preserve"><value>กรอกเบอร์โทรพร้อมรหัสประเทศให้ถูกต้อง</value></data>
+  <data name="auth.error.password.required" xml:space="preserve"><value>ต้องกรอกรหัสผ่าน</value></data>
+  <data name="auth.error.password.policy" xml:space="preserve"><value>รหัสผ่านต้องมีความยาว 12-128 ตัวอักษร</value></data>
+  <data name="auth.error.otp.invalid" xml:space="preserve"><value>กรอกรหัส 6 หลักให้ถูกต้อง</value></data>
+  <data name="auth.error.otp.cooldown" xml:space="preserve"><value>กรุณารอก่อนขอรหัสใหม่</value></data>
+  <data name="auth.error.credentials.invalid" xml:space="preserve"><value>อีเมลหรือรหัสผ่านไม่ถูกต้อง</value></data>
+  <data name="auth.error.identity.duplicate" xml:space="preserve"><value>บัญชีนี้ถูกใช้งานแล้ว</value></data>
+  <data name="auth.error.challenge.expired" xml:space="preserve"><value>รหัสหมดอายุแล้ว กรุณาขอรหัสใหม่</value></data>
+  <data name="auth.error.challenge.used" xml:space="preserve"><value>รหัสนี้ถูกใช้แล้ว กรุณาขอรหัสใหม่</value></data>
+  <data name="auth.error.challenge.locked" xml:space="preserve"><value>กรอกรหัสผิดหลายครั้งเกินไป กรุณาขอรหัสใหม่</value></data>
+  <data name="auth.error.delivery.unavailable" xml:space="preserve"><value>ระบบส่งรหัสไม่พร้อมใช้งานในขณะนี้</value></data>
+  <data name="auth.error.form.generic" xml:space="preserve"><value>คำขอล้มเหลว กรุณาลองอีกครั้ง</value></data>
+  <data name="auth.error.network.unavailable" xml:space="preserve"><value>เครือข่ายไม่พร้อมใช้งาน กรุณาตรวจสอบการเชื่อมต่อแล้วลองใหม่</value></data>
+  <data name="auth.error.network.timeout" xml:space="preserve"><value>คำขอหมดเวลา กรุณาลองอีกครั้ง</value></data>
+  <data name="auth.error.session.retry" xml:space="preserve"><value>ไม่สามารถรีเฟรชเซสชันได้ กรุณาลองอีกครั้ง</value></data>
+  <data name="auth.error.session.token_missing" xml:space="preserve"><value>ไม่พบโทเค็นเซสชัน กรุณาเข้าสู่ระบบใหม่</value></data>
+  <data name="auth.error.storage.failed" xml:space="preserve"><value>บันทึกข้อมูลความปลอดภัยไม่สำเร็จ กรุณาลองอีกครั้ง</value></data>
+</root>

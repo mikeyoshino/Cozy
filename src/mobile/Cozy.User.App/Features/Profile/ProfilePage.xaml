@@ -5,6 +5,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:vm="clr-namespace:Cozy.User.App.Features.Profile"
     xmlns:controls="clr-namespace:Cozy.User.App.Controls"
+    xmlns:auth="clr-namespace:Cozy.User.App.Features.Authentication"
     x:DataType="vm:ProfileViewModel"
     Shell.NavBarIsVisible="False"
     Shell.TabBarIsVisible="False"
@@ -128,31 +129,16 @@
                 </Border>
             </HorizontalStackLayout>
 
-            <!--  Sign in (signed out)  -->
+            <!--  Signed out guidance  -->
             <Border
                 Margin="22,20,22,0"
                 IsVisible="{Binding IsSignedOut}"
                 Style="{StaticResource Card}">
                 <VerticalStackLayout Spacing="10">
                     <Label
-                        FontAttributes="Bold"
                         FontSize="12"
-                        Text="เบอร์โทร" />
-                    <Border Style="{StaticResource FieldBorder}">
-                        <Entry
-                            Keyboard="Telephone"
-                            Placeholder="+66812345678"
-                            Text="{Binding PhoneNumber}" />
-                    </Border>
-                    <Label
-                        FontSize="12"
-                        IsVisible="{Binding HasError}"
-                        Text="{Binding Error}"
-                        TextColor="{StaticResource CozyError}" />
-                    <Button
-                        Command="{Binding SignInCommand}"
-                        Style="{StaticResource PrimaryButton}"
-                        Text="เข้าสู่ระบบ" />
+                        Text="{x:Static auth:AuthText.ProfileSignedOut}"
+                        TextColor="{StaticResource CozySub}" />
                 </VerticalStackLayout>
             </Border>
 
@@ -161,19 +147,30 @@
                 Margin="22,20,22,0"
                 IsVisible="{Binding IsSignedIn}"
                 Style="{StaticResource SoftCard}">
-                <HorizontalStackLayout Spacing="10">
-                    <Label
-                        FontFamily="MaterialIcons"
-                        FontSize="20"
-                        Text="{StaticResource IconMusic}"
-                        TextColor="{StaticResource CozyAccent}"
-                        VerticalOptions="Center" />
+                <VerticalStackLayout Spacing="10">
+                    <HorizontalStackLayout Spacing="10">
+                        <Label
+                            FontFamily="MaterialIcons"
+                            FontSize="20"
+                            Text="{StaticResource IconMusic}"
+                            TextColor="{StaticResource CozyAccent}"
+                            VerticalOptions="Center" />
+                        <Label
+                            FontSize="12"
+                            Text="{Binding IdentityText}"
+                            TextColor="{StaticResource CozyInk}"
+                            VerticalOptions="Center" />
+                    </HorizontalStackLayout>
                     <Label
                         FontSize="12"
-                        Text="คุณเข้าสู่ระบบแล้ว — ฟีดและเรดาร์จะปรับตามรสนิยมของคุณ"
-                        TextColor="{StaticResource CozyInk}"
-                        VerticalOptions="Center" />
-                </HorizontalStackLayout>
+                        Text="{Binding SessionText}"
+                        TextColor="{StaticResource CozySub}" />
+                    <Button
+                        AutomationId="auth-logout"
+                        Command="{Binding LogoutCommand}"
+                        Style="{StaticResource CozyAuthPrimaryAction}"
+                        Text="{x:Static auth:AuthText.ProfileLogout}" />
+                </VerticalStackLayout>
             </Border>
 
             <!--  Menu rows, matching the mock's grouped list  -->

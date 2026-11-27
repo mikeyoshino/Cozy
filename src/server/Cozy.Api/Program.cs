@@ -1,5 +1,6 @@
 using System.Text;
 using Cozy.Api.Features.Bookings;
+using Cozy.Api.Features.Identity;
 using Cozy.Api.Features.Realtime;
 using Cozy.Contracts.Features.Venues;
 using Cozy.Api.Shared.Controllers;
@@ -31,6 +32,9 @@ builder.Services.AddScoped<Cozy.Application.Features.Feed.IFeedPostPaging, Cozy.
 builder.Services.AddScoped<Cozy.Application.Features.Feed.IFeedCursorProtector, Cozy.Api.Features.Feed.FeedCursorProtector>();
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
+builder.Services.AddAuthenticationInfrastructure();
+builder.Services.AddSingleton<IOtpDelivery>(Cozy.Infrastructure.Features.Identity.OtpDeliverySelection.Create(
+  builder.Environment.EnvironmentName, builder.Configuration["Authentication:Otp:Provider"]));
 builder.Services.AddScoped<ICurrentUser, CurrentUser>();
 builder.Services.AddSingleton<ITokenService, TokenService>();
 var bookingProvider = builder.Configuration["BookingPayments:Provider"];
@@ -104,6 +108,7 @@ builder.Services.AddRateLimiter(options => options.AddPolicy("platform-admin-log
       PermitLimit = 5, Window = TimeSpan.FromMinutes(1), QueueLimit = 0
     })));
 builder.Services.AddBookingWriteLimit();
+builder.Services.AddCustomerAuthLimit();
 
 var app = builder.Build();
 

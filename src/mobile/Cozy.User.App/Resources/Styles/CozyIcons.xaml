@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <ResourceDictionary
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    xmlns:sys="clr-namespace:System;assembly=netstandard">
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
 
     <!--
         Material Icons glyphs (Resources/Fonts/MaterialIcons-Regular.ttf, family "MaterialIcons").
@@ -10,26 +9,26 @@
         FontFamily="MaterialIcons" and one of these strings, so the icon set stays in one place.
     -->
 
-    <sys:String x:Key="IconHome">&#xE88A;</sys:String>
-    <sys:String x:Key="IconPin">&#xE55F;</sys:String>
-    <sys:String x:Key="IconPeople">&#xE7EF;</sys:String>
-    <sys:String x:Key="IconStorefront">&#xEA12;</sys:String>
-    <sys:String x:Key="IconPerson">&#xE7FD;</sys:String>
-    <sys:String x:Key="IconTune">&#xE429;</sys:String>
-    <sys:String x:Key="IconLocate">&#xE55C;</sys:String>
-    <sys:String x:Key="IconSearch">&#xE8B6;</sys:String>
-    <sys:String x:Key="IconBell">&#xE7F4;</sys:String>
-    <sys:String x:Key="IconChevronRight">&#xE5CC;</sys:String>
-    <sys:String x:Key="IconFavoriteBorder">&#xE87E;</sys:String>
-    <sys:String x:Key="IconChat">&#xE0CB;</sys:String>
-    <sys:String x:Key="IconShare">&#xE80D;</sys:String>
-    <sys:String x:Key="IconBookmark">&#xE867;</sys:String>
-    <sys:String x:Key="IconAdd">&#xE145;</sys:String>
-    <sys:String x:Key="IconClose">&#xE5CD;</sys:String>
-    <sys:String x:Key="IconMusic">&#xE405;</sys:String>
-    <sys:String x:Key="IconMic">&#xE029;</sys:String>
-    <sys:String x:Key="IconTicket">&#xE53F;</sys:String>
-    <sys:String x:Key="IconSettings">&#xE8B8;</sys:String>
-    <sys:String x:Key="IconLocationOn">&#xE0C8;</sys:String>
+    <x:String x:Key="IconHome">&#xE88A;</x:String>
+    <x:String x:Key="IconPin">&#xE55F;</x:String>
+    <x:String x:Key="IconPeople">&#xE7EF;</x:String>
+    <x:String x:Key="IconStorefront">&#xEA12;</x:String>
+    <x:String x:Key="IconPerson">&#xE7FD;</x:String>
+    <x:String x:Key="IconTune">&#xE429;</x:String>
+    <x:String x:Key="IconLocate">&#xE55C;</x:String>
+    <x:String x:Key="IconSearch">&#xE8B6;</x:String>
+    <x:String x:Key="IconBell">&#xE7F4;</x:String>
+    <x:String x:Key="IconChevronRight">&#xE5CC;</x:String>
+    <x:String x:Key="IconFavoriteBorder">&#xE87E;</x:String>
+    <x:String x:Key="IconChat">&#xE0CB;</x:String>
+    <x:String x:Key="IconShare">&#xE80D;</x:String>
+    <x:String x:Key="IconBookmark">&#xE867;</x:String>
+    <x:String x:Key="IconAdd">&#xE145;</x:String>
+    <x:String x:Key="IconClose">&#xE5CD;</x:String>
+    <x:String x:Key="IconMusic">&#xE405;</x:String>
+    <x:String x:Key="IconMic">&#xE029;</x:String>
+    <x:String x:Key="IconTicket">&#xE53F;</x:String>
+    <x:String x:Key="IconSettings">&#xE8B8;</x:String>
+    <x:String x:Key="IconLocationOn">&#xE0C8;</x:String>
 
 </ResourceDictionary>

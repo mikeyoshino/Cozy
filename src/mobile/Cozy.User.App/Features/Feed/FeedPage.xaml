@@ -4,29 +4,30 @@
  xmlns:feed="clr-namespace:Cozy.User.App.Features.Feed"
  Shell.NavBarIsVisible="False" Shell.TabBarIsVisible="False" BackgroundColor="#111112">
  <Grid x:Name="PageLayout">
-  <Grid RowDefinitions="60,*,70">
-   <Grid ColumnDefinitions="40,*,40" Padding="16,0" ZIndex="2">
+  <Grid RowDefinitions="66,*,70">
+   <Grid ColumnDefinitions="39,*,39" Padding="18,0" ZIndex="2">
     <Grid.Background><LinearGradientBrush EndPoint="0,1"><GradientStop Color="#9C111112" Offset="0"/><GradientStop Color="#00111112" Offset="1"/></LinearGradientBrush></Grid.Background>
     <Button x:Name="ComposeButton" Text="＋" Clicked="Compose" FontSize="24" />
     <Grid Grid.Column="1" HorizontalOptions="Center" MinimumWidthRequest="72">
      <Label HorizontalOptions="Center" VerticalOptions="Center" FontFamily="sans-serif" FontAttributes="Bold"
-       FontSize="27" CharacterSpacing="-1.5" TextColor="#F7F4F5" InputTransparent="True">
-      <Label.FormattedText><FormattedString><Span Text="Cozy"/><Span Text="." TextColor="#FF444B"/></FormattedString></Label.FormattedText>
+       FontSize="28" CharacterSpacing="-1.5" TextColor="#F7F4F2" InputTransparent="True">
+      <Label.FormattedText><FormattedString><Span Text="Cozy" FontAttributes="Bold"/><Span Text="." FontAttributes="Bold" TextColor="#FF393F"/></FormattedString></Label.FormattedText>
      </Label>
      <Button x:Name="Wordmark" Clicked="Search" BackgroundColor="Transparent" BorderWidth="0"/>
     </Grid>
-    <Grid Grid.Column="2" WidthRequest="39" HeightRequest="39" VerticalOptions="Center">
+    <Grid Grid.Column="2" WidthRequest="39" HeightRequest="40" VerticalOptions="Center">
      <Button x:Name="ActivityButton" Clicked="Notifications" FontSize="24"/>
      <Border x:Name="ActivityDot" InputTransparent="True" IsVisible="False" WidthRequest="8" HeightRequest="8"
        HorizontalOptions="End" VerticalOptions="Start" Margin="0,2,2,0" StrokeThickness="1" Stroke="#111112"
        BackgroundColor="#FF4655" StrokeShape="RoundRectangle 4"/>
     </Grid>
    </Grid>
-   <CollectionView Grid.RowSpan="2" x:Name="FeedList" ItemsSource="{Binding Posts}" SelectionMode="None"
+   <CollectionView Grid.RowSpan="3" x:Name="FeedList" ItemsSource="{Binding Posts}" SelectionMode="None"
      RemainingItemsThreshold="3" RemainingItemsThresholdReachedCommand="{Binding More}" ItemsUpdatingScrollMode="KeepScrollOffset">
-    <CollectionView.Header><VerticalStackLayout x:Name="FeedHeader" Padding="0,60,0,0" /></CollectionView.Header>
+    <CollectionView.Header><VerticalStackLayout x:Name="FeedHeader" Padding="0,66,0,0" /></CollectionView.Header>
     <CollectionView.ItemTemplate><DataTemplate><feed:FeedCard /></DataTemplate></CollectionView.ItemTemplate>
-    <CollectionView.Footer><Button x:Name="Footer" Text="{Binding Message}" Command="{Binding More}" /></CollectionView.Footer>
+    <CollectionView.Footer><Button x:Name="Footer" Margin="0,0,0,85" Padding="30" FontSize="12"
+      TextColor="#77717E" BackgroundColor="Transparent" Text="{Binding Message}" Command="{Binding More}" /></CollectionView.Footer>
    </CollectionView>
    <Border Grid.Row="2" Margin="14,0,14,12" Padding="4" Stroke="#403F43" BackgroundColor="#1c1c20" StrokeShape="RoundRectangle 32">
     <Grid x:Name="NavigationBar" ColumnDefinitions="*,*,*,*,*"/>

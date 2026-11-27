@@ -1,0 +1,306 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="Cozy.User.App.Features.Authentication.AuthPage"
+    x:Name="RootPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:auth="clr-namespace:Cozy.User.App.Features.Authentication"
+    xmlns:coreAuth="clr-namespace:Cozy.Mobile.Core.Auth;assembly=Cozy.Mobile.Core"
+    xmlns:inputs="clr-namespace:Cozy.User.App.Controls.Inputs"
+    x:DataType="coreAuth:AuthFlowViewModel"
+    BackgroundColor="{StaticResource CozyBackground}"
+    Shell.NavBarIsVisible="False"
+    Shell.TabBarIsVisible="False">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="24,24,24,32" Spacing="18">
+            <auth:AuthBrand Margin="0,10,0,6" />
+
+            <Grid HorizontalOptions="Fill">
+                <Grid HorizontalOptions="Center" MaximumWidthRequest="420"
+                      WidthRequest="{Binding Source={x:Reference RootPage}, Path=FormWidth}">
+                    <VerticalStackLayout HorizontalOptions="Fill" Spacing="18">
+                <HorizontalStackLayout Spacing="12">
+                    <Button
+                        AutomationId="auth-back"
+                        Command="{Binding BackCommand}"
+                        IsVisible="{Binding CanBack}"
+                        Style="{StaticResource CozyAuthSecondaryAction}"
+                        Text="{x:Static auth:AuthText.Back}" />
+                    <Button
+                        AutomationId="auth-change"
+                        Command="{Binding ChangeIdentifierCommand}"
+                        IsVisible="{Binding CanChangeIdentifier}"
+                        Style="{StaticResource CozyAuthSecondaryAction}"
+                        Text="{x:Static auth:AuthText.Change}" />
+                </HorizontalStackLayout>
+
+                <VerticalStackLayout Spacing="8">
+                    <Label
+                        FontAutoScalingEnabled="True"
+                        FontFamily="GoogleSansBold"
+                        FontSize="26"
+                        IsVisible="{Binding IsIdentifierStage}"
+                        Text="{x:Static auth:AuthText.TitleIdentifier}"
+                        TextColor="{StaticResource CozyInk}" />
+                    <Label
+                        FontAutoScalingEnabled="True"
+                        FontFamily="GoogleSansBold"
+                        FontSize="26"
+                        IsVisible="{Binding IsEmailPasswordStage}"
+                        Text="{x:Static auth:AuthText.TitleLogin}"
+                        TextColor="{StaticResource CozyInk}" />
+                    <Label
+                        FontAutoScalingEnabled="True"
+                        FontFamily="GoogleSansBold"
+                        FontSize="26"
+                        IsVisible="{Binding IsSignupEmailStage}"
+                        Text="{x:Static auth:AuthText.TitleSignupEmail}"
+                        TextColor="{StaticResource CozyInk}" />
+                    <Label
+                        FontAutoScalingEnabled="True"
+                        FontFamily="GoogleSansBold"
+                        FontSize="26"
+                        IsVisible="{Binding IsSignupPhoneStage}"
+                        Text="{x:Static auth:AuthText.TitleSignupPhone}"
+                        TextColor="{StaticResource CozyInk}" />
+                    <Label
+                        FontAutoScalingEnabled="True"
+                        FontFamily="GoogleSansBold"
+                        FontSize="26"
+                        IsVisible="{Binding IsOtpStage}"
+                        Text="{x:Static auth:AuthText.TitleOtp}"
+                        TextColor="{StaticResource CozyInk}" />
+                    <Label
+                        FontAutoScalingEnabled="True"
+                        FontFamily="GoogleSans"
+                        FontSize="14"
+                        IsVisible="{Binding IsIdentifierStage}"
+                        Text="{x:Static auth:AuthText.SubtitleIdentifier}"
+                        TextColor="{StaticResource CozySub}" />
+                    <Label
+                        FontAutoScalingEnabled="True"
+                        FontFamily="GoogleSans"
+                        FontSize="14"
+                        IsVisible="{Binding IsEmailPasswordStage}"
+                        Text="{x:Static auth:AuthText.SubtitleLogin}"
+                        TextColor="{StaticResource CozySub}" />
+                    <Label
+                        FontAutoScalingEnabled="True"
+                        FontFamily="GoogleSans"
+                        FontSize="14"
+                        IsVisible="{Binding IsSignupEmailStage}"
+                        Text="{x:Static auth:AuthText.SubtitleSignup}"
+                        TextColor="{StaticResource CozySub}" />
+                    <Label
+                        FontAutoScalingEnabled="True"
+                        FontFamily="GoogleSans"
+                        FontSize="14"
+                        IsVisible="{Binding IsSignupPhoneStage}"
+                        Text="{x:Static auth:AuthText.SubtitleSignup}"
+                        TextColor="{StaticResource CozySub}" />
+                    <Label
+                        FontAutoScalingEnabled="True"
+                        FontFamily="GoogleSans"
+                        FontSize="14"
+                        IsVisible="{Binding IsOtpStage}"
+                        Text="{Binding Source={x:Reference RootPage}, Path=OtpSubtitleText}"
+                        TextColor="{StaticResource CozySub}" />
+                </VerticalStackLayout>
+
+                <Label
+                    AutomationId="auth-error"
+                    FontAutoScalingEnabled="True"
+                    FontFamily="GoogleSansMedium"
+                    FontSize="13"
+                    IsVisible="{Binding HasError}"
+                    Text="{Binding Error}"
+                    TextColor="{StaticResource CozyError}" />
+
+                <VerticalStackLayout IsVisible="{Binding IsIdentifierStage}" Spacing="18">
+                    <inputs:CozyText
+                        AutomationId="auth-identifier"
+                        ErrorText="{Binding IdentifierError}"
+                        HelperText="{x:Static auth:AuthText.IdentifierHint}"
+                        IsEnabled="{Binding IsNotBusy}"
+                        Label="{x:Static auth:AuthText.Identifier}"
+                        Placeholder="{x:Static auth:AuthText.PlaceholderIdentifier}"
+                        Text="{Binding Identifier}" />
+                    <Button
+                        AutomationId="auth-continue"
+                        Command="{Binding ContinueCommand}"
+                        IsEnabled="{Binding IsNotBusy}"
+                        Style="{StaticResource CozyAuthPrimaryAction}"
+                        Text="{x:Static auth:AuthText.Continue}" />
+                    <Button
+                        AutomationId="auth-signup"
+                        Command="{Binding ChooseSignupMethodCommand}"
+                        CommandParameter="{x:Static coreAuth:AuthStageIdentifier.SignupEmail}"
+                        Style="{StaticResource CozyAuthSecondaryAction}"
+                        Text="{x:Static auth:AuthText.SignUp}" />
+                </VerticalStackLayout>
+
+                <VerticalStackLayout IsVisible="{Binding IsEmailPasswordStage}" Spacing="18">
+                    <inputs:CozyEmail
+                        AutomationId="auth-email"
+                        ErrorText="{Binding EmailError}"
+                        IsEnabled="{Binding IsNotBusy}"
+                        Label="{x:Static auth:AuthText.Email}"
+                        Placeholder="{x:Static auth:AuthText.PlaceholderEmail}"
+                        Text="{Binding Email}" />
+                    <inputs:CozyPassword
+                        AutomationId="auth-password"
+                        ErrorText="{Binding PasswordError}"
+                        HideText="{x:Static auth:AuthText.HidePassword}"
+                        IsEnabled="{Binding IsNotBusy}"
+                        Label="{x:Static auth:AuthText.Password}"
+                        Placeholder="{x:Static auth:AuthText.PlaceholderPassword}"
+                        ShowText="{x:Static auth:AuthText.ShowPassword}"
+                        Text="{Binding Password}" />
+                    <Button
+                        AutomationId="auth-login"
+                        Command="{Binding SubmitPasswordCommand}"
+                        IsEnabled="{Binding IsNotBusy}"
+                        Style="{StaticResource CozyAuthPrimaryAction}"
+                        Text="{x:Static auth:AuthText.Login}" />
+                    <Button
+                        AutomationId="auth-signup"
+                        Command="{Binding ChooseSignupMethodCommand}"
+                        CommandParameter="{x:Static coreAuth:AuthStageIdentifier.SignupEmail}"
+                        Style="{StaticResource CozyAuthSecondaryAction}"
+                        Text="{x:Static auth:AuthText.SignUp}" />
+                </VerticalStackLayout>
+
+                <VerticalStackLayout IsVisible="{Binding IsSignupEmailStage}" Spacing="18">
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                        <Button
+                            AutomationId="auth-email-tab"
+                            Command="{Binding ChooseSignupMethodCommand}"
+                            CommandParameter="{x:Static coreAuth:AuthStageIdentifier.SignupEmail}"
+                            Grid.Column="0"
+                            Style="{StaticResource CozyAuthPrimaryAction}"
+                            Text="{x:Static auth:AuthText.SignUpEmail}" />
+                        <Button
+                            AutomationId="auth-phone-tab"
+                            Command="{Binding ChooseSignupMethodCommand}"
+                            CommandParameter="{x:Static coreAuth:AuthStageIdentifier.SignupPhone}"
+                            Grid.Column="1"
+                            Style="{StaticResource CozyAuthSecondaryAction}"
+                            Text="{x:Static auth:AuthText.SignUpPhone}" />
+                    </Grid>
+                    <inputs:CozyEmail
+                        AutomationId="auth-email"
+                        ErrorText="{Binding EmailError}"
+                        IsEnabled="{Binding IsNotBusy}"
+                        Label="{x:Static auth:AuthText.Email}"
+                        Placeholder="{x:Static auth:AuthText.PlaceholderEmail}"
+                        Text="{Binding Email}" />
+                    <inputs:CozyPassword
+                        AutomationId="auth-password"
+                        Autofill="NewPassword"
+                        ErrorText="{Binding PasswordError}"
+                        HelperText="{x:Static auth:AuthText.NewPasswordHint}"
+                        HideText="{x:Static auth:AuthText.HidePassword}"
+                        IsEnabled="{Binding IsNotBusy}"
+                        Label="{x:Static auth:AuthText.Password}"
+                        Placeholder="{x:Static auth:AuthText.PlaceholderPassword}"
+                        ShowText="{x:Static auth:AuthText.ShowPassword}"
+                        Text="{Binding Password}" />
+                    <Button
+                        AutomationId="auth-submit-email"
+                        Command="{Binding RegisterEmailCommand}"
+                        IsEnabled="{Binding IsNotBusy}"
+                        Style="{StaticResource CozyAuthPrimaryAction}"
+                        Text="{x:Static auth:AuthText.SubmitEmail}" />
+                </VerticalStackLayout>
+
+                <VerticalStackLayout IsVisible="{Binding IsSignupPhoneStage}" Spacing="18">
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                        <Button
+                            AutomationId="auth-email-tab"
+                            Command="{Binding ChooseSignupMethodCommand}"
+                            CommandParameter="{x:Static coreAuth:AuthStageIdentifier.SignupEmail}"
+                            Grid.Column="0"
+                            Style="{StaticResource CozyAuthSecondaryAction}"
+                            Text="{x:Static auth:AuthText.SignUpEmail}" />
+                        <Button
+                            AutomationId="auth-phone-tab"
+                            Command="{Binding ChooseSignupMethodCommand}"
+                            CommandParameter="{x:Static coreAuth:AuthStageIdentifier.SignupPhone}"
+                            Grid.Column="1"
+                            Style="{StaticResource CozyAuthPrimaryAction}"
+                            Text="{x:Static auth:AuthText.SignUpPhone}" />
+                    </Grid>
+                    <inputs:CozyPhone
+                        AutomationId="auth-phone"
+                        ErrorText="{Binding PhoneNumberError}"
+                        HelperText="{x:Static auth:AuthText.SignupPhoneHint}"
+                        IsEnabled="{Binding IsNotBusy}"
+                        Label="{x:Static auth:AuthText.Phone}"
+                        Placeholder="{x:Static auth:AuthText.PlaceholderPhone}"
+                        Text="{Binding PhoneNumber}" />
+                    <Button
+                        AutomationId="auth-send-code"
+                        Command="{Binding RequestSignupOtpCommand}"
+                        IsEnabled="{Binding IsNotBusy}"
+                        Style="{StaticResource CozyAuthPrimaryAction}"
+                        Text="{x:Static auth:AuthText.SendCode}" />
+                </VerticalStackLayout>
+
+                <VerticalStackLayout IsVisible="{Binding IsOtpStage}" Spacing="12">
+                    <inputs:CozyOtp
+                        AutomationId="auth-otp"
+                        ErrorText="{Binding OtpError}"
+                        IsEnabled="{Binding IsNotBusy}"
+                        Label="{x:Static auth:AuthText.Otp}"
+                        Placeholder="{x:Static auth:AuthText.PlaceholderOtp}"
+                        Text="{Binding OtpCode}" />
+                    <Border
+                        BackgroundColor="{StaticResource CozySoft}"
+                        IsVisible="{Binding Source={x:Reference RootPage}, Path=HasDevelopmentCode}"
+                        Padding="12,8"
+                        StrokeThickness="0">
+                        <Label
+                            AutomationId="auth-development-code"
+                            FontAutoScalingEnabled="True"
+                            FontFamily="GoogleSansMedium"
+                            FontSize="12"
+                            Text="{Binding Source={x:Reference RootPage}, Path=DevelopmentCodeText}"
+                            TextColor="{StaticResource CozyInk}" />
+                    </Border>
+                    <Label
+                        FontAutoScalingEnabled="True"
+                        FontFamily="GoogleSans"
+                        FontSize="12"
+                        IsVisible="{Binding Source={x:Reference RootPage}, Path=HasResendCaption}"
+                        Text="{Binding Source={x:Reference RootPage}, Path=ResendCaptionText}"
+                        TextColor="{StaticResource CozySub}" />
+                    <Label
+                        FontAutoScalingEnabled="True"
+                        FontFamily="GoogleSans"
+                        FontSize="12"
+                        IsVisible="{Binding Source={x:Reference RootPage}, Path=HasExpiryCaption}"
+                        Text="{Binding Source={x:Reference RootPage}, Path=ExpiryCaptionText}"
+                        TextColor="{StaticResource CozySub}" />
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                        <Button
+                            AutomationId="auth-verify"
+                            Command="{Binding VerifyOtpCommand}"
+                            IsEnabled="{Binding IsNotBusy}"
+                            Grid.Column="0"
+                            Style="{StaticResource CozyAuthPrimaryAction}"
+                            Text="{x:Static auth:AuthText.VerifyCode}" />
+                        <Button
+                            AutomationId="auth-resend"
+                            Command="{Binding ResendOtpCommand}"
+                            Grid.Column="1"
+                            Style="{StaticResource CozyAuthSecondaryAction}"
+                            Text="{x:Static auth:AuthText.ResendCode}" />
+                    </Grid>
+                </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </Grid>
+            </Grid>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

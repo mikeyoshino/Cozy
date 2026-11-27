@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="auth.title.identifier" xml:space="preserve"><value>Sign in or sign up</value></data>
+  <data name="auth.title.login" xml:space="preserve"><value>Sign in with email</value></data>
+  <data name="auth.title.signup.email" xml:space="preserve"><value>Create account with email</value></data>
+  <data name="auth.title.signup.phone" xml:space="preserve"><value>Create account with phone</value></data>
+  <data name="auth.title.otp" xml:space="preserve"><value>Verify one-time code</value></data>
+  <data name="auth.subtitle.identifier" xml:space="preserve"><value>Enter your email or phone number to continue.</value></data>
+  <data name="auth.subtitle.login" xml:space="preserve"><value>Use your account password to continue.</value></data>
+  <data name="auth.subtitle.signup" xml:space="preserve"><value>Choose an account method, then finish signup.</value></data>
+  <data name="auth.subtitle.otp" xml:space="preserve"><value>Enter the 6-digit code sent to {0}.</value></data>
+  <data name="auth.field.identifier" xml:space="preserve"><value>Email or phone</value></data>
+  <data name="auth.field.email" xml:space="preserve"><value>Email</value></data>
+  <data name="auth.field.phone" xml:space="preserve"><value>Phone number</value></data>
+  <data name="auth.field.password" xml:space="preserve"><value>Password</value></data>
+  <data name="auth.field.otp" xml:space="preserve"><value>One-time code</value></data>
+  <data name="auth.placeholder.identifier" xml:space="preserve"><value>name@example.com or +66812345678</value></data>
+  <data name="auth.placeholder.email" xml:space="preserve"><value>name@example.com</value></data>
+  <data name="auth.placeholder.phone" xml:space="preserve"><value>+66812345678</value></data>
+  <data name="auth.placeholder.password" xml:space="preserve"><value>Enter password</value></data>
+  <data name="auth.placeholder.otp" xml:space="preserve"><value>123456</value></data>
+  <data name="auth.helper.identifier" xml:space="preserve"><value>We detect whether to sign in with password or OTP.</value></data>
+  <data name="auth.helper.phone.signup" xml:space="preserve"><value>Use full international format with country code, for example +66...</value></data>
+  <data name="auth.helper.password.new" xml:space="preserve"><value>Use 12-128 characters.</value></data>
+  <data name="auth.button.back" xml:space="preserve"><value>Back</value></data>
+  <data name="auth.button.change" xml:space="preserve"><value>Change</value></data>
+  <data name="auth.button.continue" xml:space="preserve"><value>Continue</value></data>
+  <data name="auth.button.login" xml:space="preserve"><value>Sign in</value></data>
+  <data name="auth.button.signup" xml:space="preserve"><value>Sign up</value></data>
+  <data name="auth.button.signup.email" xml:space="preserve"><value>Email</value></data>
+  <data name="auth.button.signup.phone" xml:space="preserve"><value>Phone</value></data>
+  <data name="auth.button.submit.email" xml:space="preserve"><value>Create account</value></data>
+  <data name="auth.button.send.code" xml:space="preserve"><value>Send code</value></data>
+  <data name="auth.button.verify" xml:space="preserve"><value>Verify code</value></data>
+  <data name="auth.button.resend" xml:space="preserve"><value>Resend code</value></data>
+  <data name="auth.button.retry" xml:space="preserve"><value>Retry</value></data>
+  <data name="auth.password.show" xml:space="preserve"><value>Show</value></data>
+  <data name="auth.password.hide" xml:space="preserve"><value>Hide</value></data>
+  <data name="auth.caption.development_code" xml:space="preserve"><value>Development code: {0}</value></data>
+  <data name="auth.caption.resend_in" xml:space="preserve"><value>Resend available in {0}s</value></data>
+  <data name="auth.caption.expires_in" xml:space="preserve"><value>Code expires in {0}s</value></data>
+  <data name="auth.caption.resend_ready" xml:space="preserve"><value>You can request a new code now.</value></data>
+  <data name="auth.state.checking" xml:space="preserve"><value>Checking your saved session...</value></data>
+  <data name="auth.state.retry.title" xml:space="preserve"><value>Could not verify your session</value></data>
+  <data name="auth.state.retry.message.default" xml:space="preserve"><value>Please retry. Your saved credentials are unchanged.</value></data>
+  <data name="auth.profile.signed_out" xml:space="preserve"><value>Sign in to view your verified profile.</value></data>
+  <data name="auth.profile.identity" xml:space="preserve"><value>Signed in as {0}</value></data>
+  <data name="auth.profile.session" xml:space="preserve"><value>Your account is connected and synced.</value></data>
+  <data name="auth.profile.logout" xml:space="preserve"><value>Log out</value></data>
+  <data name="auth.error.identifier.invalid" xml:space="preserve"><value>Enter a valid email or phone number.</value></data>
+  <data name="auth.error.identifier.not_found" xml:space="preserve"><value>No account matched that identifier.</value></data>
+  <data name="auth.error.email.invalid" xml:space="preserve"><value>Enter a valid email address.</value></data>
+  <data name="auth.error.phone.invalid" xml:space="preserve"><value>Enter a valid phone number with country code.</value></data>
+  <data name="auth.error.password.required" xml:space="preserve"><value>Password is required.</value></data>
+  <data name="auth.error.password.policy" xml:space="preserve"><value>Password must be 12-128 characters.</value></data>
+  <data name="auth.error.otp.invalid" xml:space="preserve"><value>Enter a valid 6-digit code.</value></data>
+  <data name="auth.error.otp.cooldown" xml:space="preserve"><value>Please wait before requesting another code.</value></data>
+  <data name="auth.error.credentials.invalid" xml:space="preserve"><value>Email or password is incorrect.</value></data>
+  <data name="auth.error.identity.duplicate" xml:space="preserve"><value>This account already exists.</value></data>
+  <data name="auth.error.challenge.expired" xml:space="preserve"><value>This code has expired. Request a new one.</value></data>
+  <data name="auth.error.challenge.used" xml:space="preserve"><value>This code was already used. Request a new one.</value></data>
+  <data name="auth.error.challenge.locked" xml:space="preserve"><value>Too many invalid attempts. Request a new code.</value></data>
+  <data name="auth.error.delivery.unavailable" xml:space="preserve"><value>Code delivery is unavailable right now.</value></data>
+  <data name="auth.error.form.generic" xml:space="preserve"><value>Request failed. Please try again.</value></data>
+  <data name="auth.error.network.unavailable" xml:space="preserve"><value>Network unavailable. Check your connection and retry.</value></data>
+  <data name="auth.error.network.timeout" xml:space="preserve"><value>Request timed out. Please retry.</value></data>
+  <data name="auth.error.session.retry" xml:space="preserve"><value>We could not refresh your session. Please retry.</value></data>
+  <data name="auth.error.session.token_missing" xml:space="preserve"><value>Session token is missing. Please sign in again.</value></data>
+  <data name="auth.error.storage.failed" xml:space="preserve"><value>Secure storage failed. Please retry.</value></data>
+</root>

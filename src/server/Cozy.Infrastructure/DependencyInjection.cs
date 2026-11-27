@@ -6,6 +6,16 @@ using Microsoft.EntityFrameworkCore;
 
 public static class DependencyInjection
 {
+  public static IServiceCollection AddAuthenticationInfrastructure(this IServiceCollection services)
+  {
+    services.AddSingleton<IUserPasswordHasher, Features.Identity.IdentityUserPasswordHasher>();
+    services.AddSingleton<IOtpCodeVerifier, Features.Identity.OtpCodeVerifier>();
+    services.AddScoped<AuthTransactionLocks>();
+    services.AddScoped<IEmailAuthService, Features.Identity.EmailAuthService>();
+    services.AddScoped<IOtpAuthService, Features.Identity.OtpAuthService>();
+    return services;
+  }
+
   public static IServiceCollection AddMediaWorkerInfrastructure(this IServiceCollection services, IConfiguration configuration)
   {
     services.AddDbContext<CozyDbContext>(options => options.UseNpgsql(

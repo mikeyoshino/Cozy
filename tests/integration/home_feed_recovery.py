@@ -19,7 +19,9 @@ def start():
  log=open(folder/'runtime.log','a');subprocess.Popen(['dotnet',str(folder/'Cozy.Workers.Media.dll')],cwd=folder,env=env,stdout=log,stderr=subprocess.STDOUT,creationflags=subprocess.CREATE_NO_WINDOW)
 def call(method,path,**kw):
  r=requests.request(method,base+path,headers=headers,timeout=15,**kw);r.raise_for_status();return r.json()['data'] if r.content else None
-r=requests.post(base+'/api/v1/auth/otp/verify',json={'phoneNumber':'0894001127','otpCode':'123456','displayName':'Recovery test'});r.raise_for_status();headers={'Authorization':'Bearer '+r.json()['data']['accessToken'],'Idempotency-Key':str(uuid.uuid4())}
+r=requests.post(base+'/api/v1/auth/otp/request',json={'phoneNumber':'+668'+str(uuid.uuid4().int%100000000).zfill(8),'purpose':'signup'},timeout=20);r.raise_for_status();challenge=r.json()['data']
+assert challenge['developmentCode'], 'An explicit Development mock provider is required'
+r=requests.post(base+'/api/v1/auth/otp/verify',json={'challengeId':challenge['challengeId'],'otpCode':challenge['developmentCode']},timeout=20);r.raise_for_status();headers={'Authorization':'Bearer '+r.json()['data']['accessToken'],'Idempotency-Key':str(uuid.uuid4())}
 buf=io.BytesIO();Image.new('RGB',(800,500),'red').save(buf,format='PNG');raw=buf.getvalue()
 stop()
 try:

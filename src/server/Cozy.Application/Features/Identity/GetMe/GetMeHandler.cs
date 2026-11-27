@@ -25,6 +25,7 @@ public sealed class GetMeHandler(IRepository<User> users, ICurrentUser currentUs
         user.PhoneNumber,
         user.DisplayName,
         user.Role.ToString(),
-        user.IsVerified);
+        user.IsVerified,
+        user.Email);
   }
 }

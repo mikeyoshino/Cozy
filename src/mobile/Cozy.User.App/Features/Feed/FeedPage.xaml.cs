@@ -43,8 +43,8 @@ public partial class FeedPage : ContentPage
     SemanticProperties.SetDescription(ActivityButton, T("Notifications"));
     foreach (var b in new[] { ComposeButton, ActivityButton })
     {
-      b.WidthRequest = 39; b.HeightRequest = 39; b.CornerRadius = 20; b.BorderWidth = 1;
-      b.BorderColor = Color.FromArgb("#343035"); b.BackgroundColor = Color.FromArgb("#201c20");
+      b.WidthRequest = 39; b.HeightRequest = 40; b.CornerRadius = 20; b.BorderWidth = 1;
+      b.BorderColor = Color.FromArgb("#13FFFFFF"); b.BackgroundColor = Color.FromArgb("#78151518");
       b.FontFamily = "MaterialIcons"; b.Text = b == ComposeButton ? "\uE145" : "\uE87E";
     }
     var nav = new[] { "Home", "Radar", "Saved", "Tickets", "You" };
@@ -77,11 +77,11 @@ public partial class FeedPage : ContentPage
         try { await intro.ShowUntilReadyAsync(load); }
         finally { PageLayout.Remove(intro); intro.Handler?.DisconnectHandler(); }
         (Shell.Current as AppShell)?.PrepareRadarDocument(this);
-        await Bookings.CheckoutRecovery.RestoreAsync(this);
       }
       await load;
       if (!ct.IsCancellationRequested)
       {
+        await Bookings.CheckoutRecovery.RestoreAsync(this);
         _ = PollAsync(ct);
       }
     });

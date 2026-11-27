@@ -21,6 +21,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[2]
 APP = ROOT / "src/mobile/Cozy.User.App"
+LEGACY = ROOT / "docs/features/mobile-native-migration/legacy-ui-reference"
 SCENES = ("venue", "tables", "tickets", "deals", "review", "pass", "history")
 OPTION_SCENES = ("tables", "tickets", "deals")
 
@@ -541,7 +542,7 @@ def main():
         reference_view = ref.locator(".view").bounding_box()
         inset = int(reference_view["y"])
         # Both device surfaces use the requested viewport. Derive their safe content boxes separately.
-        target = (APP / "Resources/Raw/booking/index.html").resolve().as_uri()
+        target = (LEGACY / "booking/index.html").resolve().as_uri()
         live.goto(target)
         live.wait_for_function("typeof window.cozyBooking?.render === 'function'")
         for scene in SCENES:

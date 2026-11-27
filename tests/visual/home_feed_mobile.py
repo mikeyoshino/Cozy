@@ -1,7 +1,7 @@
 """Historical browser comparison for the pre-migration mobile UI.
 Native device checks are moving to tests/visual/native_mobile.py.
 
-Exercise the packaged feed with the real native-bridge protocol and controlled API responses.
+Exercise the archived feed with the original native-bridge protocol and controlled API responses.
 Run: python tests/visual/home_feed_mobile.py --out <artifact-directory>
 Test fixtures are confined to this runner; production assets contain no demo identities.
 """
@@ -11,6 +11,7 @@ from urllib.parse import urlparse,parse_qs,unquote
 from playwright.sync_api import sync_playwright
 ROOT=Path(__file__).resolve().parents[2]
 APP=ROOT/'src/mobile/Cozy.User.App'
+LEGACY=ROOT/'docs/features/mobile-native-migration/legacy-ui-reference/feed'
 ME={'id':'me','displayName':'ผู้ใช้งาน','handle':'me','avatarUrl':None,'bio':'','following':False,'followerCount':0}
 FRIEND={**ME,'id':'friend','displayName':'เพื่อน','handle':'friend'}
 def run(out,mock=None):
@@ -75,9 +76,9 @@ def run(out,mock=None):
     elif path=='/api/v2/feed/posts/p1' and method=='GET':data=post
    return {'id':request['id'],'data':data,'error':error}
   page.expose_binding('testBridge',bridge)
-  script=re.sub(r'location\.href\s*=[^;]+;', 'window.testBridge(message).then(m=>window.cozyFeed.receive(m));', (APP/'Resources/Raw/feed/feed.js').read_text(encoding='utf-8-sig'), count=1)
+  script=re.sub(r'location\.href\s*=[^;]+;', 'window.testBridge(message).then(m=>window.cozyFeed.receive(m));', (LEGACY/'feed.js').read_text(encoding='utf-8-sig'), count=1)
   page.route('**/feed.js',lambda route:route.fulfill(body=script,content_type='application/javascript'))
-  page.goto((APP/'Resources/Raw/feed/index.html').as_uri())
+  page.goto((LEGACY/'index.html').as_uri())
   page.evaluate('(d)=>{window.cozyFeed.start(d)}',{'labels':labels,'locale':'th-TH','draft':None,'pending':None,'photos':[]})
   page.locator('#post-p1').wait_for()
   def click(action,scope=None):

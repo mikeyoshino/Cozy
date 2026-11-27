@@ -9,6 +9,7 @@
                 <ResourceDictionary Source="Resources/Styles/CozyColors.xaml" />
                 <ResourceDictionary Source="Resources/Styles/CozyIcons.xaml" />
                 <ResourceDictionary Source="Resources/Styles/CozyStyles.xaml" />
+                <ResourceDictionary Source="Resources/Styles/CozyInputStyles.xaml" />
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </Application.Resources>

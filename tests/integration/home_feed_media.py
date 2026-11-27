@@ -3,8 +3,10 @@ import requests, uuid, io, time, json, os
 from PIL import Image
 base=os.environ.get('COZY_API_URL', 'http://127.0.0.1:5186').rstrip('/')
 def login(phone):
- r=requests.post(base+'/api/v1/auth/otp/verify',json={'phoneNumber':phone,'otpCode':'123456','displayName':'Media Flow Test'});r.raise_for_status();return {'Authorization':'Bearer '+r.json()['data']['accessToken']}
-a=login('0894001125'); b=login('0894001126'); results=[]
+ r=requests.post(base+'/api/v1/auth/otp/request',json={'phoneNumber':phone,'purpose':'signup'},timeout=20);r.raise_for_status();challenge=r.json()['data']
+ assert challenge['developmentCode'], 'An explicit Development mock provider is required'
+ r=requests.post(base+'/api/v1/auth/otp/verify',json={'challengeId':challenge['challengeId'],'otpCode':challenge['developmentCode']},timeout=20);r.raise_for_status();return {'Authorization':'Bearer '+r.json()['data']['accessToken']}
+a=login('+668'+str(uuid.uuid4().int%100000000).zfill(8)); b=login('+668'+str(uuid.uuid4().int%100000000).zfill(8)); results=[]
 def call(method,path,expected,headers=a,**kw):
  r=requests.request(method,base+path,headers=headers,timeout=20,**kw)
  assert r.status_code in expected, (method,path,r.status_code,r.text[:1500])

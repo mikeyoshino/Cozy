@@ -8,4 +8,4 @@ public sealed record GetMeQuery : IRequest<Result<GetMeResponse>>
   public string Path => RouteTemplate;
 }
 
-public sealed record GetMeResponse(Guid Id, string PhoneNumber, string DisplayName, string Role, bool IsVerified);
+public sealed record GetMeResponse(Guid Id, string? PhoneNumber, string DisplayName, string Role, bool IsVerified, string? Email = null);

@@ -13,7 +13,25 @@ public class MainActivity : MauiAppCompatActivity
   protected override void OnCreate(Bundle? savedInstanceState)
   {
     base.OnCreate(savedInstanceState);
+    OnBackPressedDispatcher.AddCallback(this, new PageBackCallback(this));
     ReceiveReturn(Intent);
+  }
+
+  private sealed class PageBackCallback(MainActivity activity) : AndroidX.Activity.OnBackPressedCallback(true)
+  {
+    public override void HandleOnBackPressed()
+    {
+      var page = Microsoft.Maui.Controls.Application.Current?.Windows
+        .FirstOrDefault(window => ReferenceEquals(window.Handler?.PlatformView, activity))?.Page;
+      if (page?.SendBackButtonPressed() == true)
+      {
+        return;
+      }
+
+      Enabled = false;
+      try { activity.OnBackPressedDispatcher.OnBackPressed(); }
+      finally { Enabled = true; }
+    }
   }
 
   protected override void OnNewIntent(Intent? intent)
