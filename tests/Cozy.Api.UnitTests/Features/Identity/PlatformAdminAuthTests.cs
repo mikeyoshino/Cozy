@@ -2,6 +2,7 @@ namespace Cozy.Api.UnitTests.Features.Identity;
 using System.Linq.Expressions;
 using System.Security.Cryptography;
 using Cozy.Api.Features.Identity;
+using Cozy.Api.Identity;
 using Cozy.Application.Abstractions;
 using Cozy.Application.Features.Identity.VerifyOtp;
 using Cozy.Contracts.Features.Identity.VerifyOtp;
@@ -46,7 +47,7 @@ public sealed class PlatformAdminAuthTests
     }
 
     var config = new ConfigurationBuilder().AddInMemoryCollection(values).Build();
-    var controller = new PlatformAdminAuthController(new Users(user), new Tokens(), config);
+    var controller = new PlatformAdminAuthController(new PlatformAdminLogin(new Users(user), new Tokens(), config));
     var result = await controller.Login(new(user.PhoneNumber!, password), TestContext.Current.CancellationToken);
     if (accepted)
     {

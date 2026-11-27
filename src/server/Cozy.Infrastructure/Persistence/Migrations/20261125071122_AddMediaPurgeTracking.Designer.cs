@@ -10,7 +10,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
 #nullable disable
 
-namespace Cozy.Persistence.Migrations
+namespace Cozy.Infrastructure.Persistence.Migrations
 {
     [DbContext(typeof(CozyDbContext))]
     [Migration("20261125071122_AddMediaPurgeTracking")]

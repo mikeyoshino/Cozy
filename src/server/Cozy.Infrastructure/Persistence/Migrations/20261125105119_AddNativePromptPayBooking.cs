@@ -2,7 +2,7 @@
 
 #nullable disable
 
-namespace Cozy.Persistence.Migrations
+namespace Cozy.Infrastructure.Persistence.Migrations
 {
     /// <inheritdoc />
     public partial class AddNativePromptPayBooking : Migration

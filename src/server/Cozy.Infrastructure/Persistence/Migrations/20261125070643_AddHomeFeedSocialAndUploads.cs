@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
-namespace Cozy.Persistence.Migrations
+namespace Cozy.Infrastructure.Persistence.Migrations
 {
     /// <inheritdoc />
     public partial class AddHomeFeedSocialAndUploads : Migration

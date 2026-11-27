@@ -10,7 +10,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
 #nullable disable
 
-namespace Cozy.Persistence.Migrations
+namespace Cozy.Infrastructure.Persistence.Migrations
 {
     [DbContext(typeof(CozyDbContext))]
     [Migration("20261126161155_EmailAndOtpAuthentication")]
@@ -928,6 +928,11 @@ namespace Cozy.Persistence.Migrations
                     b.Property<DateTimeOffset?>("PublishedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("published_at");
+
+                    b.Property<string>("TraceParent")
+                        .HasMaxLength(55)
+                        .HasColumnType("character varying(55)")
+                        .HasColumnName("trace_parent");
 
                     b.HasKey("Id")
                         .HasName("pk_feed_media_outbox");

@@ -51,6 +51,7 @@ public sealed class StructureTests
     var handlerUseCases = Directory
       .EnumerateFiles(ApplicationFeatures, "*Handler.cs", SearchOption.AllDirectories)
       .Select(file => Path.GetRelativePath(ApplicationFeatures, Path.GetDirectoryName(file)!))
+      .Distinct(StringComparer.Ordinal)
       .Order()
       .ToList();
 

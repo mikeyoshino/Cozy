@@ -37,6 +37,7 @@ builder.Services.AddSingleton<IOtpDelivery>(Cozy.Infrastructure.Features.Identit
   builder.Environment.EnvironmentName, builder.Configuration["Authentication:Otp:Provider"]));
 builder.Services.AddScoped<ICurrentUser, CurrentUser>();
 builder.Services.AddSingleton<ITokenService, TokenService>();
+builder.Services.AddScoped<PlatformAdminLogin>();
 var bookingProvider = builder.Configuration["BookingPayments:Provider"];
 if (string.Equals(bookingProvider, "Stripe", StringComparison.OrdinalIgnoreCase))
 {

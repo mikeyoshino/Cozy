@@ -17,6 +17,7 @@ using Microsoft.EntityFrameworkCore;
 public sealed class MediaController(MediaService media, ICurrentUser caller, IUnitOfWork work, IFileStorage files) : ControllerBase
 {
   [HttpPost("uploads")]
+  [EndpointName("CreateMediaUpload")]
   public async Task<IActionResult> Create(CreateMediaUpload request, CancellationToken ct)
   {
     var result = await media.CreateAsync(caller.UserId, Request.Headers["Idempotency-Key"].ToString(), request, ct);
@@ -24,6 +25,7 @@ public sealed class MediaController(MediaService media, ICurrentUser caller, IUn
   }
 
   [HttpPut("uploads/{id:guid}/content")]
+  [EndpointName("UploadMediaContent")]
   [RequestSizeLimit(MediaAsset.MaximumBytes)]
   public async Task<IActionResult> Upload(Guid id, CancellationToken ct)
   {
@@ -32,18 +34,21 @@ public sealed class MediaController(MediaService media, ICurrentUser caller, IUn
   }
 
   [HttpPost("uploads/{id:guid}/complete")]
+  [EndpointName("CompleteMediaUpload")]
   public async Task<IActionResult> Complete(Guid id, CancellationToken ct)
   {
     return StatusCode(202, ApiResponse<MediaStatusDetails>.Ok(await media.CompleteAsync(id, caller.UserId, ct)));
   }
 
   [HttpGet("{id:guid}/status")]
+  [EndpointName("GetMediaStatus")]
   public async Task<IActionResult> Status(Guid id, CancellationToken ct)
   {
     return Ok(ApiResponse<MediaStatusDetails>.Ok(await media.StatusAsync(id, caller.UserId, ct)));
   }
 
   [HttpDelete("{id:guid}")]
+  [EndpointName("DeleteMedia")]
   public async Task<IActionResult> Delete(Guid id, CancellationToken ct)
   {
     await media.DeleteAsync(id, caller.UserId, ct);
@@ -52,6 +57,7 @@ public sealed class MediaController(MediaService media, ICurrentUser caller, IUn
 
   [AllowAnonymous]
   [HttpGet("{id:guid}/{type}")]
+  [EndpointName("GetMediaContent")]
   public async Task<IActionResult> Content(Guid id, string type, [FromQuery] int version = 1, CancellationToken ct = default)
   {
     var asset = await work.Repository<MediaAsset>().FindAsync(x => x.Id == id && x.Status == MediaStatus.Ready, ct);
