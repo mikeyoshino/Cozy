@@ -15,18 +15,23 @@ public sealed class User : AggregateRoot<UserId>
 {
   private User() : base(default)
   {
-    PhoneNumber = null!;
-    DisplayName = null!;
+    DisplayName = "";
   }
 
-  private User(UserId id, string phoneNumber, string displayName, UserRole role) : base(id)
+  private User(UserId id, string? phoneNumber, string displayName, UserRole role) : base(id)
   {
     PhoneNumber = phoneNumber;
     DisplayName = displayName;
     Role = role;
   }
 
-  public string PhoneNumber { get; private set; }
+  public string? PhoneNumber { get; private set; }
+
+  public string? Email { get; private set; }
+
+  public string? NormalizedEmail { get; private set; }
+
+  public string? PasswordHash { get; private set; }
 
   public string DisplayName { get; private set; }
 
@@ -44,6 +49,19 @@ public sealed class User : AggregateRoot<UserId>
       role);
 
   public void Verify() => IsVerified = true;
+
+  public static User RegisterEmail(string email, string encodedHash, string displayName) =>
+    new(new UserId(Guid.NewGuid()), null, Guard.NotEmpty(displayName, nameof(displayName)).Trim(), UserRole.User)
+    {
+      Email = Guard.NotEmpty(email, nameof(email)).Trim(),
+      NormalizedEmail = NormalizeEmail(email),
+      PasswordHash = Guard.NotEmpty(encodedHash, nameof(encodedHash))
+    };
+
+  public static string NormalizeEmail(string email) => Guard.NotEmpty(email, nameof(email)).Trim().ToUpperInvariant();
+
+  public void ReplacePasswordHash(string encodedHash) =>
+    PasswordHash = Guard.NotEmpty(encodedHash, nameof(encodedHash));
 
   public void Rename(string displayName) => DisplayName = Guard.NotEmpty(displayName, nameof(displayName)).Trim();
 

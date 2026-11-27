@@ -6,6 +6,8 @@ using Cozy.Mobile.Core.Api;
 using Cozy.Mobile.Core.Auth;
 using Cozy.Mobile.Core.Realtime;
 using Cozy.Mobile.Shared;
+using Cozy.User.App.Features.Authentication;
+using System.Diagnostics.CodeAnalysis;
 using static NightUi;
 
 internal sealed partial class BookingDetailPage : ContentPage
@@ -190,7 +192,16 @@ internal sealed partial class BookingDetailPage : ContentPage
 
   private async Task<bool> VerifyOwnerAsync()
   {
-    var key = await CheckoutRecovery.KeyAsync();
+    string? key;
+    try
+    {
+      key = await CheckoutRecovery.KeyAsync();
+    }
+    catch (AuthStoreException)
+    {
+      Status = AuthText.Get("auth.error.storage.failed");
+      return false;
+    }
     if (key is null || (_ownerKey is not null && key != _ownerKey))
     {
       _denied = true;
@@ -370,7 +381,7 @@ internal static class CheckoutRecovery
   internal static void ReceiveReturn(Guid id)
   {
     _returned = id;
-    if (Shell.Current?.CurrentPage is { } page)
+    if (TryGetActiveShellPage(out var page))
     {
       page.Dispatcher.Dispatch(async () => await RestoreAsync(page));
     }
@@ -404,7 +415,6 @@ internal static class CheckoutRecovery
       }
 
       var redirect = _returned;
-      _returned = null;
       if (!Guid.TryParse(Preferences.Default.Get(key, ""), out var id) && redirect is null)
       {
         return;
@@ -418,19 +428,46 @@ internal static class CheckoutRecovery
       if (page is BookingDetailPage current && current.BookingId == id)
       {
         await current.CheckReturnAsync();
+        ClearReturnedIfCurrent(redirect);
         return;
       }
       var lookup = await ServiceHelper.Get<ICozyApi>().GetBookingAsync(id);
-      if (lookup.Data is { } item && Shell.Current.CurrentPage == page)
+      if (lookup.Data is { } item && TryGetActiveShellPage(out var currentPage) && currentPage == page)
       {
         await page.Navigation.PushAsync(new BookingDetailPage(item));
+        ClearReturnedIfCurrent(redirect);
       }
       else if (lookup.HttpStatus == 404)
       {
         Preferences.Default.Remove(key);
+        if (redirect is Guid returnedForNotFound && returnedForNotFound == id)
+        {
+          ClearReturnedIfCurrent(redirect);
+        }
       }
+    }
+    catch (AuthStoreException)
+    {
+      await page.DisplayAlertAsync(AuthText.RetryTitle,
+        AuthText.Get("auth.error.storage.failed"), AuthText.Back);
     }
     catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException) { }
     finally { _restoring = false; }
+  }
+
+  private static void ClearReturnedIfCurrent(Guid? expected)
+  {
+    if (expected is Guid candidate && _returned == candidate)
+    {
+      _returned = null;
+    }
+  }
+
+  private static bool TryGetActiveShellPage([NotNullWhen(true)] out Page? page)
+  {
+    page = Application.Current?.Windows.FirstOrDefault(window => window.Page is Shell)?.Page is Shell shell
+      ? shell.CurrentPage
+      : null;
+    return page is not null;
   }
 }

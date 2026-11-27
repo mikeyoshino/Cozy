@@ -1,31 +1,28 @@
 using CommunityToolkit.Mvvm.Input;
-
 namespace Cozy.User.App.Features.Profile;
 
-using Cozy.Contracts.Features.Identity.VerifyOtp;
+using System.Globalization;
+using System.Resources;
 using Cozy.Mobile.Core.Api;
 using Cozy.Mobile.Core.Auth;
 using Cozy.Mobile.Core.Mvvm;
 
 public sealed class ProfileViewModel : BaseViewModel
 {
+  private static readonly ResourceManager Strings = new("Cozy.User.App.Features.Authentication.AuthStrings", typeof(ProfileViewModel).Assembly);
   private readonly ICozyApi _api;
   private readonly IAuthStore _authStore;
-  private string _phoneNumber = "+66811111111";
+  private readonly AuthSessionManager _sessionManager;
   private string? _displayName;
+  private string? _primaryIdentity;
   private bool _isSignedIn;
 
-  public ProfileViewModel(ICozyApi api, IAuthStore authStore)
+  public ProfileViewModel(ICozyApi api, IAuthStore authStore, AuthSessionManager sessionManager)
   {
     _api = api;
     _authStore = authStore;
-    SignInCommand = new AsyncRelayCommand(SignInAsync);
-  }
-
-  public string PhoneNumber
-  {
-    get => _phoneNumber;
-    set => SetProperty(ref _phoneNumber, value);
+    _sessionManager = sessionManager;
+    LogoutCommand = new AsyncRelayCommand(LogoutAsync);
   }
 
   public string? DisplayName
@@ -40,8 +37,23 @@ public sealed class ProfileViewModel : BaseViewModel
     }
   }
 
-  /// <summary>The name shown under the avatar, with a friendly fallback while signed out.</summary>
-  public string DisplayNameText => string.IsNullOrWhiteSpace(DisplayName) ? "ผู้ใช้ Cozy" : DisplayName;
+  public string? PrimaryIdentity
+  {
+    get => _primaryIdentity;
+    private set
+    {
+      if (SetProperty(ref _primaryIdentity, value))
+      {
+        OnPropertyChanged(nameof(IdentityText));
+      }
+    }
+  }
+
+  public string DisplayNameText => string.IsNullOrWhiteSpace(DisplayName) ? "Cozy member" : DisplayName;
+  public string IdentityText => IsSignedIn
+    ? T("auth.profile.identity", PrimaryIdentity ?? DisplayNameText)
+    : T("auth.profile.signed_out");
+  public string SessionText => IsSignedIn ? T("auth.profile.session") : string.Empty;
 
   public bool IsSignedIn
   {
@@ -51,22 +63,26 @@ public sealed class ProfileViewModel : BaseViewModel
       if (SetProperty(ref _isSignedIn, value))
       {
         OnPropertyChanged(nameof(IsSignedOut));
+        OnPropertyChanged(nameof(IdentityText));
+        OnPropertyChanged(nameof(SessionText));
       }
     }
   }
 
   public bool IsSignedOut => !IsSignedIn;
 
-  public AsyncRelayCommand SignInCommand { get; }
+  public AsyncRelayCommand LogoutCommand { get; }
 
   public override Task OnAppearingAsync() => LoadMeAsync();
 
   private Task LoadMeAsync() => RunAsync(async () =>
   {
-    if (string.IsNullOrWhiteSpace(await _authStore.GetTokenAsync()))
+    var token = await _authStore.GetTokenAsync();
+    if (string.IsNullOrWhiteSpace(token))
     {
       IsSignedIn = false;
       DisplayName = null;
+      PrimaryIdentity = null;
       return;
     }
 
@@ -74,8 +90,10 @@ public sealed class ProfileViewModel : BaseViewModel
 
     if (result.HttpStatus == 401)
     {
+      await _authStore.ClearIfCurrentAsync(token);
       IsSignedIn = false;
       DisplayName = null;
+      PrimaryIdentity = null;
       return;
     }
 
@@ -85,21 +103,21 @@ public sealed class ProfileViewModel : BaseViewModel
     }
 
     DisplayName = result.Data.DisplayName;
+    PrimaryIdentity = result.Data.Email ?? result.Data.PhoneNumber ?? result.Data.DisplayName;
     IsSignedIn = true;
   });
 
-  public Task SignInAsync() => RunAsync(async () =>
+  public Task LogoutAsync() => RunAsync(async () =>
   {
-    var result = await _api.VerifyOtpAsync(new VerifyOtpCommand(PhoneNumber, "123456", null));
-
-    if (!result.Success || result.Data is null)
-    {
-      Error = result.UserMessage ?? "เข้าสู่ระบบไม่สำเร็จ";
-      return;
-    }
-
-    await _authStore.SetTokenAsync(result.Data.AccessToken);
-    DisplayName = result.Data.User.DisplayName;
-    IsSignedIn = true;
+    await _sessionManager.LogoutAsync();
+    IsSignedIn = false;
+    DisplayName = null;
+    PrimaryIdentity = null;
   });
+
+  private static string T(string key, params object?[] args)
+  {
+    var format = Strings.GetString(key, CultureInfo.CurrentUICulture) ?? key;
+    return args.Length == 0 ? format : string.Format(CultureInfo.CurrentCulture, format, args);
+  }
 }

@@ -13,6 +13,7 @@ using Cozy.Contracts.Features.Genres.GetGenres;
 using Cozy.Contracts.Features.Gigs.GetVenueSchedule;
 using Cozy.Contracts.Features.Identity.GetMe;
 using Cozy.Contracts.Features.Identity.VerifyOtp;
+using Cozy.Contracts.Features.Identity.Authentication;
 using Cozy.Contracts.Features.Marketplace.BuyListing;
 using Cozy.Contracts.Features.Marketplace.CreateListing;
 using Cozy.Contracts.Features.Radar.SearchRadar;
@@ -126,13 +127,29 @@ public sealed class FakeCozyApi : ICozyApi
     return result;
   }
 
+  public ApiResult<AuthSessionResponse> LoginEmailResult { get; set; } = ApiResult<AuthSessionResponse>.Fail(401, "Authentication not configured", httpStatus: 401);
+  public ApiResult<AuthSessionResponse> RegisterEmailResult { get; set; } = ApiResult<AuthSessionResponse>.Fail(401, "Authentication not configured", httpStatus: 401);
+  public ApiResult<RequestOtpResponse> RequestOtpResult { get; set; } = ApiResult<RequestOtpResponse>.Fail(503, "SMS delivery unavailable", httpStatus: 503);
+  public ApiResult<VerifyOtpResponse> VerifyOtpResult { get; set; } = ApiResult<VerifyOtpResponse>.Fail(401, "Authentication not configured", httpStatus: 401);
+  public Func<LoginEmailCommand, CancellationToken, Task<ApiResult<AuthSessionResponse>>>? LoginEmailHandler { get; set; }
+  public Func<RegisterEmailCommand, CancellationToken, Task<ApiResult<AuthSessionResponse>>>? RegisterEmailHandler { get; set; }
+  public Func<RequestOtpCommand, CancellationToken, Task<ApiResult<RequestOtpResponse>>>? RequestOtpHandler { get; set; }
+  public Func<VerifyOtpCommand, CancellationToken, Task<ApiResult<VerifyOtpResponse>>>? VerifyOtpHandler { get; set; }
+  public Func<CancellationToken, Task<ApiResult<GetMeResponse>>>? GetMeHandler { get; set; }
+
+  public Task<ApiResult<AuthSessionResponse>> LoginEmailAsync(LoginEmailCommand command, CancellationToken cancellationToken = default) =>
+    LoginEmailHandler is null ? Task.FromResult(LoginEmailResult) : LoginEmailHandler(command, cancellationToken);
+  public Task<ApiResult<AuthSessionResponse>> RegisterEmailAsync(RegisterEmailCommand command, CancellationToken cancellationToken = default) =>
+    RegisterEmailHandler is null ? Task.FromResult(RegisterEmailResult) : RegisterEmailHandler(command, cancellationToken);
+  public Task<ApiResult<RequestOtpResponse>> RequestOtpAsync(RequestOtpCommand command, CancellationToken cancellationToken = default) =>
+    RequestOtpHandler is null ? Task.FromResult(RequestOtpResult) : RequestOtpHandler(command, cancellationToken);
   public Task<ApiResult<VerifyOtpResponse>> VerifyOtpAsync(VerifyOtpCommand command, CancellationToken cancellationToken = default) =>
-    throw new NotSupportedException(nameof(VerifyOtpAsync));
+    VerifyOtpHandler is null ? Task.FromResult(VerifyOtpResult) : VerifyOtpHandler(command, cancellationToken);
 
   public ApiResult<GetMeResponse> MeResult { get; set; } = ApiResult<GetMeResponse>.Fail(401, "Unauthorized", httpStatus: 401);
 
   public Task<ApiResult<GetMeResponse>> GetMeAsync(CancellationToken cancellationToken = default) =>
-    Task.FromResult(MeResult);
+    GetMeHandler is null ? Task.FromResult(MeResult) : GetMeHandler(cancellationToken);
 
   public Task<ApiResult<GetFeedResponse>> GetFeedAsync(GetFeedQuery query, CancellationToken cancellationToken = default) =>
     throw new NotSupportedException(nameof(GetFeedAsync));

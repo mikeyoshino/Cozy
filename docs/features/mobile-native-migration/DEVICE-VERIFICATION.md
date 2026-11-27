@@ -41,3 +41,27 @@ This is native Android functional evidence and manual visual comparison, **not a
 iOS compilation/device behavior, signing and Maps configuration remain unverified on this Windows machine. Real Stripe PromptPay issuance/settlement, bank-app save/share interoperability and live webhook delivery require a configured Stripe test account and device test. Development confirmation and the admission QR are distinct from a bank payment QR. The sold-out deal fixture verifies rejection but does not exercise a successful deal purchase on device.
 
 The 1,000-post scroll probe uses uniquely marked local text fixtures and removes only its own rows in `finally`. Its metrics and traversal extent are recorded in `device/stress-results.json`; this is not an image-heavy or physical-device performance benchmark. No 1 ms rendering claim is made.
+
+## Additional local Android run
+
+A separate Windows-hosted run used AVD `Cozy_API_36` (Android 16, Pixel 6 profile, 1080 x 2400 at 420 dpi), the customer API on port 5080, club API on 5181, club website on 5054 and Docker PostgreSQL on 5433. It does not replace the historical run above or establish its unexercised scenarios.
+
+The customer and Store Android builds succeeded after fixing nullable picker input handling and XAML string resources. The mobile executable ran 74 tests without failures or skips against the local customer API. The final customer APK contained no executable HTML, CSS or JavaScript under its assets.
+
+The native Feed flow exercised reactions, saves, comments, composer, saved posts and notifications. Android hardware Back dismissed Feed overlays rather than exiting the app; a separate check dismissed the bookings overlay, then confirmed that Back on the root Feed still returned to the Android launcher. These checks do not establish every booking navigation-stack transition.
+
+The new `feed-text-layout` gate reproduced a doubled text-post gap (27.810 dp instead of 14 dp) and an inset, incorrectly colored separator before correction. It passed afterward, measuring 13.714 dp within native rounding tolerance and finding the archived full-width separator color. The compact header geometry, Feed extending behind floating navigation and footer color also passed. The runner writes `feed-layout-results.json` and the matching PNG/XML; see [test prerequisites](TEST-CASES.md#android-feed-layout-gate).
+
+Archived Feed and Radar browser scenarios ran against `legacy-ui-reference`. A separate same-account/live-data Feed comparison normalized the native content viewport beside Windows Chromium's archived rendering. Historical baseline screenshots were absent from this checkout. Typography, wrapping, avatar decoration and remaining layout differences are not signed off, and Windows system-font rendering is not an Android pixel baseline. This run does not establish full-screen identity, the complete Radar/Booking/Startup visual matrix, iOS or real payment settlement.
+
+## Native authentication preview
+
+Verified on 2026-11-27 in the isolated `feature/auth-login-signup` worktree using `Cozy_API_36`, the preview package `com.cozy.user.authtest`, customer API port 5082 and the owned Docker preview database. The original `com.cozy.user` package/data was preserved. Screenshots, UIAutomator hierarchies and result files are in this run's Copilot session artifacts, `files\native-auth`.
+
+Native email registration, email/password login, secure cold-session restore and logout passed. Phone registration, incorrect OTP, verification, existing-phone login and resend interaction passed with the API-returned development code; this is not real SMS. Backend/pure tests cover expiry, attempts, cooldown, purpose binding, single use, cancellation and token-storage races. The selected backend suite ran 90 cases and the final mobile suite ran 150 cases, without failures or skips. Customer and Store Android builds succeeded; the final customer APK contained no executable web UI assets.
+
+The centered brand and five form states use the shared Cozy inputs. Device checks covered native editors, password masking/Show/Hide, preserved values, secret clearing, the 44 dp visibility target and 150% system font size. The existing Feed flow and text-card layout gate also passed after authentication.
+
+Live font changes after logout initially crashed retained MAUI 10.0.0 Shell fragments through a disposed activity service provider. Disconnecting the handler alone was insufficient. Retirement now synchronously removes only native fragments belonging to that Shell before disconnecting its handler. The persisted `auth-lifecycle` gate passed on the final APK: email session, logout, live 150% font change, usable inputs, original font restoration and the same surviving process with no fatal crash. Signed-out root Back exited cleanly, and relaunch returned to login without exposing protected navigation. The emulator was left at normal font size on login with preview API readiness healthy.
+
+iOS, actual password-manager/autofill delivery, clipboard paste and the complete disabled/read-only device matrix remain unverified. No real SMS, purchases or full-screen pixel-parity claim is made. Checkout-return authentication guards were reviewed; this run does not establish a new real-payment acceptance result.

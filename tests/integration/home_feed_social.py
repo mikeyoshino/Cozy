@@ -16,9 +16,12 @@ def request(method, path, actor=None, expected=200, **kwargs):
     return response.json().get("data") if response.content else None
 
 
-def login(phone, name):
+def login(phone):
+    challenge = request("POST", "/api/v1/auth/otp/request", json={
+        "phoneNumber": phone, "purpose": "signup"})
+    assert challenge["developmentCode"], "An explicit Development mock provider is required"
     result = request("POST", "/api/v1/auth/otp/verify", json={
-        "phoneNumber": phone, "otpCode": "123456", "displayName": name})
+        "challengeId": challenge["challengeId"], "otpCode": challenge["developmentCode"]})
     return {"Authorization": "Bearer " + result["accessToken"]}
 
 
@@ -26,8 +29,8 @@ def create(actor, payload, path="/api/v2/feed/posts", expected=201, key=None):
     return request("POST", path, actor, expected, headers={"Idempotency-Key": key or str(uuid.uuid4())}, json=payload)
 
 
-author = login("08" + str(uuid.uuid4().int % 100000000).zfill(8), "HTTP Author")
-reader = login("08" + str(uuid.uuid4().int % 100000000).zfill(8), "HTTP Reader")
+author = login("+668" + str(uuid.uuid4().int % 100000000).zfill(8))
+reader = login("+668" + str(uuid.uuid4().int % 100000000).zfill(8))
 me = request("GET", "/api/v2/feed/people/me", author)
 person = request("GET", "/api/v2/feed/people/me", reader)
 request("GET", "/api/v2/feed", expected=401)

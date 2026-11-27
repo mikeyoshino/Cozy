@@ -25,9 +25,35 @@ dotnet run --project src/server/Cozy.Api
 
 - OpenAPI document: `GET /openapi/v1.json`
 - Health: `GET /health/live`, `GET /health/ready`
-- Auth smoke test: `POST /api/v1/auth/otp/verify` with `{"phoneNumber":"+66890000001","otpCode":"123456"}`
+- Email signup/login: `POST /api/v1/auth/email/register` or `/api/v1/auth/email/login` with `{"email":"member@example.com","password":"a long password"}`. New passwords require 12–128 Unicode code points; passwords are never trimmed.
+- Phone signup: `POST /api/v1/auth/otp/request` with `{"phoneNumber":"+66890000001","purpose":"signup"}`, then `POST /api/v1/auth/otp/verify` with `{"challengeId":"<returned GUID>","otpCode":"<delivered code>"}`. Signup requires an explicit country code. Use purpose `login` only for an existing phone account; login never creates an account.
+- Development explicitly configures `Authentication:Otp:Provider=DevelopmentMock`, returning `developmentCode` (`123456`). Without that provider, SMS is unavailable; configuring this mock outside Development fails startup. Codes expire after five minutes, requests share a 60-second phone cooldown, and five incorrect attempts lock the challenge. Legacy phone/code-only verification requests are rejected.
 
 The customer API applies EF migrations and seeds demo data on first run in Development.
+The email/OTP migration preserves existing phone identities. Downgrading it is refused while email-only accounts exist, rather than fabricating phone numbers.
+
+## Native customer authentication
+
+After the existing splash, the customer app restores a valid session or shows native login.
+Email identifiers continue to password login; phone identifiers continue to OTP verification.
+Signup offers email/password or phone/OTP. Network failures retain credentials for retry;
+logout and invalid sessions return to login without leaving the previous account's navigation accessible.
+The development-code banner is shown only when the API returns `developmentCode`.
+
+Reusable `CozyText`, `CozyEmail`, `CozyPhone`, `CozyPassword`, and `CozyOtp` controls live in
+`src/mobile/Cozy.User.App/Controls/Inputs`. They share two-way `Text`, labels, helper/error text,
+enabled/read-only state, maximum length, and return commands. Typography and scalable field/button
+dimensions are centralized in `Resources/Styles/CozyInputStyles.xaml`; password visibility and
+current/new-password autofill intent remain configurable. OTP uses one native six-digit editor.
+Authentication copy has neutral English and Thai resources.
+
+For an isolated Android preview, build with `-p:ApplicationId=com.cozy.user.authtest`
+and `-p:CozyApiBaseUrl=http://10.0.2.2:5082` against a separately started preview API.
+The native runner supports `COZY_NATIVE_PACKAGE`, `COZY_NATIVE_OUTPUT`, and
+`--flow auth`, `--flow auth-inputs`, `--flow auth-phone`, or `--flow auth-lifecycle`.
+The lifecycle flow starts signed out at normal system font size, exercises email authentication,
+then changes font size after logout and restores the original setting. Do not clear the main app's data to test login.
+Real SMS delivery and iOS/password-manager acceptance require their own configured environments.
 
 ## Run the club applications
 

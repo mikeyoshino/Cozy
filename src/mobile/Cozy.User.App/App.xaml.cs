@@ -2,11 +2,15 @@
 using Android.Views;
 using Microsoft.Maui.ApplicationModel;
 #endif
+using Cozy.Mobile.Shared;
+using Cozy.User.App.Features.Authentication;
 
 namespace Cozy.User.App;
 
 public partial class App : Application
 {
+  private readonly List<AuthRootCoordinator> _coordinators = [];
+
   public App()
   {
     InitializeComponent();
@@ -15,7 +19,15 @@ public partial class App : Application
 
   protected override Microsoft.Maui.Controls.Window CreateWindow(IActivationState? activationState)
   {
-    return new Microsoft.Maui.Controls.Window(new AppShell());
+    var coordinator = ServiceHelper.Get<AuthRootCoordinator>();
+    var window = coordinator.CreateWindow();
+    _coordinators.Add(coordinator);
+    window.Destroying += (_, _) =>
+    {
+      coordinator.Dispose();
+      _coordinators.Remove(coordinator);
+    };
+    return window;
   }
 
   protected override void OnStart()

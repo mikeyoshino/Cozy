@@ -13,12 +13,13 @@ public sealed class TokenService(IConfiguration configuration) : ITokenService
   {
     var signingKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(configuration["Jwt:Key"]!));
 
-    var claims = new[]
+    var claims = new List<Claim>
     {
       new Claim(ClaimTypes.NameIdentifier, user.Id.Value.ToString()),
-      new Claim(ClaimTypes.Role, user.Role.ToString()),
-      new Claim("phone", user.PhoneNumber)
+      new Claim(ClaimTypes.Role, user.Role.ToString())
     };
+    if (user.PhoneNumber is { } phone) claims.Add(new Claim("phone", phone));
+    if (user.Email is { } email) claims.Add(new Claim("email", email));
 
     var token = new JwtSecurityToken(
       issuer: configuration["Jwt:Issuer"],

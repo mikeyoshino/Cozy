@@ -74,7 +74,7 @@ public sealed class FeedCard : ContentView
     }
     Task Run(Func<FeedPage, Task> action) => Owner is { } p ? p.Guard(() => action(p)) : Task.CompletedTask;
     var stack = new VerticalStackLayout { Spacing = 0, Padding = new Thickness(17, 10, 17, 14) };
-    var header = new Grid { ColumnDefinitions = { new(GridLength.Auto), new(GridLength.Star), new(GridLength.Auto) }, ColumnSpacing = 12, Margin = new Thickness(0, 0, 0, 14) };
+    var header = new Grid { ColumnDefinitions = { new(GridLength.Auto), new(GridLength.Star), new(GridLength.Auto) }, ColumnSpacing = 12, MinimumHeightRequest = 40, Margin = new Thickness(0, 0, 0, 14) };
     var avatar = Action(string.Concat(post.Author.DisplayName.Take(2)), () => Run(p => p.Profile(post.Author.Id)));
     avatar.WidthRequest = 39; avatar.HeightRequest = 39; avatar.BorderWidth = 1; avatar.BorderColor = Color.FromArgb("#963e4b"); avatar.BackgroundColor = Color.FromArgb("#5c3248"); avatar.CornerRadius = 21;
     if (Photo(post.Author.AvatarUrl) is { } avatarSource)
@@ -144,7 +144,8 @@ public sealed class FeedCard : ContentView
     var actions = new Grid
     {
       HeightRequest = 35,
-      Margin = new Thickness(0, 14, 0, 0),
+      // The archived header/actions margins collapse when there is no intervening media.
+      Margin = new Thickness(0, post.Media.Count > 0 ? 14 : 0, 0, 0),
       ColumnDefinitions = { new(GridLength.Auto), new(GridLength.Auto), new(GridLength.Auto), new(GridLength.Star), new(GridLength.Auto) }
     };
     actions.Add(IconAction("Like", post.Liked ? Color.FromArgb("#ff4b59") : ink, T(post.Liked ? "Unlike" : "Like"),
@@ -205,7 +206,7 @@ public sealed class FeedCard : ContentView
     }
     var timestamp = TextLabel(post.PublishedAt?.ToLocalTime().ToString("d MMM HH:mm") ?? T("Processing"), 11, Color.FromArgb("#77717e"));
     timestamp.Margin = new Thickness(0, 9, 0, 14); stack.Add(timestamp);
-    stack.Add(new BoxView { HeightRequest = 1, Color = Color.FromArgb("#322930") });
+    stack.Add(new BoxView { HeightRequest = 1, Margin = new Thickness(-17, 0), Color = Color.FromArgb("#12ffffff") });
     ReplaceCardContent(stack);
   }
 

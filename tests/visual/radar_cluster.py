@@ -1,13 +1,14 @@
 """Historical browser comparison for the pre-migration mobile UI.
 Native device checks are moving to tests/visual/native_mobile.py.
 
-Exercise tapping a cluster in the packaged Radar WebView with Playwright."""
+Exercise tapping a cluster in the archived Radar UI with Playwright."""
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
 
-RADAR = Path(__file__).resolve().parents[2] / "src/mobile/Cozy.User.App/Resources/Raw/radar/index.html"
+RADAR = (Path(__file__).resolve().parents[2]
+         / "docs/features/mobile-native-migration/legacy-ui-reference/radar/index.html")
 
 
 def check(browser, native, offsets):

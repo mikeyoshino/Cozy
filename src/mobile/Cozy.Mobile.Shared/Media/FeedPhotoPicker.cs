@@ -10,6 +10,7 @@ public static class FeedPhotoPicker
     Directory.CreateDirectory(directory);
     foreach (var file in (files ?? []).Take(slots))
     {
+      if (file is null) throw new InvalidDataException("UnsupportedImage");
       using var source = await file.OpenReadAsync();
       using var input = new MemoryStream();
       var buffer = new byte[65536];

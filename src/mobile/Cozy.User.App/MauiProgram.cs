@@ -1,9 +1,12 @@
 using Cozy.Mobile.Core.Radar;
+using Cozy.Mobile.Core.Auth;
+using Cozy.Mobile.Core.Api;
 using Cozy.Mobile.Shared;
 using System.Globalization;
 using System.Reflection;
 using Cozy.User.App.Features.Feed;
 using Cozy.User.App.Features.Profile;
+using Cozy.User.App.Features.Authentication;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using MPowerKit.GoogleMaps;
@@ -54,6 +57,14 @@ public static class MauiProgram
     // The radar view model holds the attached map surface for the single radar page, so one instance
     // must survive page re-creation; its AttachMap re-applies the state to whatever page is current.
     builder.Services.AddSingleton<RadarViewModel>();
+    builder.Services.AddTransient<AuthFlowViewModel>(provider =>
+      new AuthFlowViewModel(
+        provider.GetRequiredService<ICozyApi>(),
+        provider.GetRequiredService<AuthSessionManager>(),
+        AuthText.Get,
+        provider.GetService<TimeProvider>()));
+    builder.Services.AddTransient<AuthPage>();
+    builder.Services.AddTransient<AuthRootCoordinator>();
     builder.Services.AddTransient<ProfileViewModel>();
 
 #if DEBUG

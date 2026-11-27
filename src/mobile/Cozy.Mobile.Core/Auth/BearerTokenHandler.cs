@@ -11,17 +11,18 @@ public sealed class BearerTokenHandler(IAuthStore authStore) : DelegatingHandler
     CancellationToken cancellationToken)
   {
     var token = await authStore.GetTokenAsync().ConfigureAwait(false);
+    var sentToken = string.IsNullOrWhiteSpace(token) ? null : token;
 
-    if (!string.IsNullOrWhiteSpace(token))
+    if (sentToken is not null)
     {
-      request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+      request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", sentToken);
     }
 
     var response = await base.SendAsync(request, cancellationToken).ConfigureAwait(false);
 
-    if (response.StatusCode == HttpStatusCode.Unauthorized)
+    if (response.StatusCode == HttpStatusCode.Unauthorized && sentToken is not null)
     {
-      await authStore.ClearAsync().ConfigureAwait(false);
+      await authStore.ClearIfCurrentAsync(sentToken).ConfigureAwait(false);
     }
 
     return response;
