@@ -85,6 +85,628 @@ namespace Cozy.Infrastructure.Persistence.Migrations
                     b.ToTable("artists");
                 });
 
+            modelBuilder.Entity("Cozy.Domain.Features.Chat.ChatAttachment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("ConversationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("conversation_id");
+
+                    b.Property<Guid>("MediaId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("media_id");
+
+                    b.Property<Guid?>("MessageId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("message_id");
+
+                    b.Property<Guid>("OwnerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("owner_id");
+
+                    b.Property<int>("State")
+                        .HasColumnType("integer")
+                        .HasColumnName("state");
+
+                    b.HasKey("Id")
+                        .HasName("pk_chat_attachments");
+
+                    b.HasAlternateKey("Id", "ConversationId")
+                        .HasName("ak_chat_attachments_id_conversation_id");
+
+                    b.HasIndex("ConversationId")
+                        .HasDatabaseName("ix_chat_attachments_conversation_id");
+
+                    b.HasIndex("MediaId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_chat_attachments_media_id");
+
+                    b.HasIndex("MessageId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_chat_attachments_message_id")
+                        .HasFilter("message_id IS NOT NULL");
+
+                    b.HasIndex("OwnerId")
+                        .HasDatabaseName("ix_chat_attachments_owner_id");
+
+                    b.HasIndex("MessageId", "ConversationId")
+                        .HasDatabaseName("ix_chat_attachments_message_id_conversation_id");
+
+                    b.ToTable("chat_attachments", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_chat_attachments_state", "state IN (0, 1, 2, 3)");
+                        });
+                });
+
+            modelBuilder.Entity("Cozy.Domain.Features.Chat.ChatMessage", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid?>("AttachmentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("attachment_id");
+
+                    b.Property<Guid>("ClientMessageId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("client_message_id");
+
+                    b.Property<Guid>("ConversationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("conversation_id");
+
+                    b.Property<bool>("Hidden")
+                        .HasColumnType("boolean")
+                        .HasColumnName("hidden");
+
+                    b.Property<string>("PayloadHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("payload_hash");
+
+                    b.Property<DateTimeOffset>("SavedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("saved_at");
+
+                    b.Property<Guid>("SenderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("sender_id");
+
+                    b.Property<long>("Sequence")
+                        .HasColumnType("bigint")
+                        .HasColumnName("sequence");
+
+                    b.Property<string>("Text")
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)")
+                        .HasColumnName("text");
+
+                    b.HasKey("Id")
+                        .HasName("pk_chat_messages");
+
+                    b.HasAlternateKey("Id", "ConversationId")
+                        .HasName("ak_chat_messages_id_conversation_id");
+
+                    b.HasIndex("AttachmentId", "ConversationId")
+                        .HasDatabaseName("ix_chat_messages_attachment_id_conversation_id");
+
+                    b.HasIndex("ConversationId", "Sequence")
+                        .IsUnique()
+                        .HasDatabaseName("ix_chat_messages_conversation_id_sequence");
+
+                    b.HasIndex("SenderId", "ClientMessageId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_chat_messages_sender_id_client_message_id");
+
+                    b.ToTable("chat_messages", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_chat_messages_hash", "payload_hash ~ '^[0-9a-f]{64}$'");
+
+                            t.HasCheckConstraint("ck_chat_messages_payload", "(text IS NOT NULL AND length(btrim(text)) > 0 OR attachment_id IS NOT NULL) AND (text IS NULL OR length(text) <= 4000) AND client_message_id <> '00000000-0000-0000-0000-000000000000'::uuid");
+
+                            t.HasCheckConstraint("ck_chat_messages_sequence", "sequence > 0");
+                        });
+                });
+
+            modelBuilder.Entity("Cozy.Domain.Features.Chat.ChatOutbox", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<int>("Attempts")
+                        .HasColumnType("integer")
+                        .HasColumnName("attempts");
+
+                    b.Property<Guid>("ConversationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("conversation_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<int>("Kind")
+                        .HasColumnType("integer")
+                        .HasColumnName("kind");
+
+                    b.Property<Guid?>("LeaseId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("lease_id");
+
+                    b.Property<DateTimeOffset?>("LeaseUntil")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("lease_until");
+
+                    b.Property<Guid?>("MessageId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("message_id");
+
+                    b.Property<DateTimeOffset>("NextAttemptAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("next_attempt_at");
+
+                    b.Property<DateTimeOffset?>("PublishedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("published_at");
+
+                    b.Property<Guid?>("ReadActorId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("read_actor_id");
+
+                    b.Property<Guid?>("RecipientCursor")
+                        .HasColumnType("uuid")
+                        .HasColumnName("recipient_cursor");
+
+                    b.Property<long>("Sequence")
+                        .HasColumnType("bigint")
+                        .HasColumnName("sequence");
+
+                    b.Property<Guid?>("TargetUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("target_user_id");
+
+                    b.Property<string>("TerminalCode")
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("terminal_code");
+
+                    b.Property<string>("TraceParent")
+                        .HasMaxLength(55)
+                        .HasColumnType("character varying(55)")
+                        .HasColumnName("trace_parent");
+
+                    b.HasKey("Id")
+                        .HasName("pk_chat_outbox");
+
+                    b.HasIndex("MessageId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_chat_outbox_message_id")
+                        .HasFilter("kind = 0");
+
+                    b.HasIndex("ReadActorId")
+                        .HasDatabaseName("ix_chat_outbox_read_actor_id");
+
+                    b.HasIndex("TargetUserId")
+                        .HasDatabaseName("ix_chat_outbox_target_user_id");
+
+                    b.HasIndex("MessageId", "ConversationId")
+                        .HasDatabaseName("ix_chat_outbox_message_id_conversation_id");
+
+                    b.HasIndex("ConversationId", "ReadActorId", "Sequence")
+                        .IsUnique()
+                        .HasDatabaseName("ix_chat_outbox_conversation_id_read_actor_id_sequence")
+                        .HasFilter("kind = 1");
+
+                    b.HasIndex("NextAttemptAt", "CreatedAt", "Id")
+                        .HasDatabaseName("ix_chat_outbox_next_attempt_at_created_at_id")
+                        .HasFilter("published_at IS NULL AND terminal_code IS NULL");
+
+                    b.ToTable("chat_outbox", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_chat_outbox_progress", "sequence >= 0 AND attempts >= 0 AND ((lease_id IS NULL) = (lease_until IS NULL))");
+
+                            t.HasCheckConstraint("ck_chat_outbox_shape", "(kind IN (0,3) AND message_id IS NOT NULL AND read_actor_id IS NULL AND target_user_id IS NULL) OR (kind = 1 AND message_id IS NULL AND read_actor_id IS NOT NULL AND target_user_id IS NULL) OR (kind = 2 AND message_id IS NULL AND read_actor_id IS NULL AND target_user_id IS NOT NULL)");
+
+                            t.HasCheckConstraint("ck_chat_outbox_trace", "trace_parent IS NULL OR (trace_parent ~ '^00-[0-9a-f]{32}-[0-9a-f]{16}-0[0-3]$' AND substring(trace_parent from 4 for 32) <> repeat('0',32) AND substring(trace_parent from 37 for 16) <> repeat('0',16))");
+                        });
+                });
+
+            modelBuilder.Entity("Cozy.Domain.Features.Chat.Conversation", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<int>("Consent")
+                        .HasColumnType("integer")
+                        .HasColumnName("consent");
+
+                    b.Property<Guid?>("DirectHighUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("direct_high_user_id");
+
+                    b.Property<Guid?>("DirectLowUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("direct_low_user_id");
+
+                    b.Property<Guid?>("InitiatorId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("initiator_id");
+
+                    b.Property<int>("Kind")
+                        .HasColumnType("integer")
+                        .HasColumnName("kind");
+
+                    b.Property<long>("LastSequence")
+                        .HasColumnType("bigint")
+                        .HasColumnName("last_sequence");
+
+                    b.Property<Guid?>("PartyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("party_id");
+
+                    b.Property<long>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_conversations");
+
+                    b.HasIndex("DirectHighUserId")
+                        .HasDatabaseName("ix_conversations_direct_high_user_id");
+
+                    b.HasIndex("InitiatorId")
+                        .HasDatabaseName("ix_conversations_initiator_id");
+
+                    b.HasIndex("PartyId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_conversations_party_id")
+                        .HasFilter("kind = 1");
+
+                    b.HasIndex("DirectLowUserId", "DirectHighUserId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_conversations_direct_low_user_id_direct_high_user_id")
+                        .HasFilter("kind = 0");
+
+                    b.ToTable("conversations", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_conversations_consent", "(kind = 1) OR (consent = 0 AND initiator_id IS NULL) OR (consent IN (1, 2) AND initiator_id IS NOT NULL AND (initiator_id = direct_low_user_id OR initiator_id = direct_high_user_id))");
+
+                            t.HasCheckConstraint("ck_conversations_sequences", "last_sequence >= 0 AND version >= 0");
+
+                            t.HasCheckConstraint("ck_conversations_shape", "(kind = 0 AND direct_low_user_id IS NOT NULL AND direct_high_user_id IS NOT NULL AND direct_low_user_id < direct_high_user_id AND party_id IS NULL) OR (kind = 1 AND direct_low_user_id IS NULL AND direct_high_user_id IS NULL AND initiator_id IS NULL AND party_id IS NOT NULL)");
+                        });
+                });
+
+            modelBuilder.Entity("Cozy.Domain.Features.Chat.ConversationMember", b =>
+                {
+                    b.Property<Guid>("ConversationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("conversation_id");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<bool>("Active")
+                        .HasColumnType("boolean")
+                        .HasColumnName("active");
+
+                    b.Property<long>("Generation")
+                        .HasColumnType("bigint")
+                        .HasColumnName("generation");
+
+                    b.Property<long>("JoinedAtSequence")
+                        .HasColumnType("bigint")
+                        .HasColumnName("joined_at_sequence");
+
+                    b.Property<long>("ReadSequence")
+                        .HasColumnType("bigint")
+                        .HasColumnName("read_sequence");
+
+                    b.HasKey("ConversationId", "UserId")
+                        .HasName("pk_conversation_members");
+
+                    b.HasIndex("ConversationId", "Active", "UserId")
+                        .HasDatabaseName("ix_conversation_members_conversation_id_active_user_id");
+
+                    b.HasIndex("UserId", "Active", "ConversationId")
+                        .HasDatabaseName("ix_conversation_members_user_id_active_conversation_id");
+
+                    b.ToTable("conversation_members", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_conversation_members_sequences", "joined_at_sequence >= 0 AND read_sequence >= joined_at_sequence AND generation > 0");
+                        });
+                });
+
+            modelBuilder.Entity("Cozy.Domain.Features.Chat.ConversationReceiptLease", b =>
+                {
+                    b.Property<Guid>("ConversationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("conversation_id");
+
+                    b.Property<Guid?>("LeaseId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("lease_id");
+
+                    b.Property<DateTimeOffset?>("LeaseUntil")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("lease_until");
+
+                    b.Property<DateTimeOffset>("NextAllowedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("next_allowed_at");
+
+                    b.Property<Guid?>("RecipientCursor")
+                        .HasColumnType("uuid")
+                        .HasColumnName("recipient_cursor");
+
+                    b.HasKey("ConversationId")
+                        .HasName("pk_conversation_receipt_leases");
+
+                    b.ToTable("conversation_receipt_leases", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_conversation_receipt_leases_shape", "(lease_id IS NULL) = (lease_until IS NULL)");
+                        });
+                });
+
+            modelBuilder.Entity("Cozy.Domain.Features.Chat.SocialPushDevice", b =>
+                {
+                    b.Property<Guid>("InstallationId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("installation_id");
+
+                    b.Property<bool>("PermissionGranted")
+                        .HasColumnType("boolean")
+                        .HasColumnName("permission_granted");
+
+                    b.Property<string>("Platform")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("platform");
+
+                    b.Property<long>("Revision")
+                        .HasColumnType("bigint")
+                        .HasColumnName("revision");
+
+                    b.Property<string>("SecretHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("secret_hash");
+
+                    b.Property<string>("Token")
+                        .IsRequired()
+                        .HasMaxLength(4096)
+                        .HasColumnType("character varying(4096)")
+                        .HasColumnName("token");
+
+                    b.Property<string>("TokenHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("token_hash");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("InstallationId")
+                        .HasName("pk_social_push_devices");
+
+                    b.HasIndex("TokenHash")
+                        .IsUnique()
+                        .HasDatabaseName("ix_social_push_devices_token_hash");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_social_push_devices_user_id");
+
+                    b.ToTable("social_push_devices", (string)null);
+                });
+
+            modelBuilder.Entity("Cozy.Domain.Features.Chat.SocialPushJob", b =>
+                {
+                    b.Property<Guid>("ConversationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("conversation_id");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<int>("Attempts")
+                        .HasColumnType("integer")
+                        .HasColumnName("attempts");
+
+                    b.Property<string>("LastOutcome")
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("last_outcome");
+
+                    b.Property<Guid?>("LeaseId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("lease_id");
+
+                    b.Property<DateTimeOffset?>("LeaseUntil")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("lease_until");
+
+                    b.Property<long?>("LeasedSequence")
+                        .HasColumnType("bigint")
+                        .HasColumnName("leased_sequence");
+
+                    b.Property<DateTimeOffset>("NextAttemptAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("next_attempt_at");
+
+                    b.Property<long>("Sequence")
+                        .HasColumnType("bigint")
+                        .HasColumnName("sequence");
+
+                    b.Property<string>("TerminalCode")
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("terminal_code");
+
+                    b.HasKey("ConversationId", "UserId")
+                        .HasName("pk_social_push_jobs");
+
+                    b.HasIndex("NextAttemptAt")
+                        .HasDatabaseName("ix_social_push_jobs_next_attempt_at")
+                        .HasFilter("terminal_code IS NULL");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_social_push_jobs_user_id");
+
+                    b.ToTable("social_push_jobs", (string)null);
+                });
+
+            modelBuilder.Entity("Cozy.Domain.Features.Chat.SocialReport", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid?>("AssignedAdminId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("assigned_admin_id");
+
+                    b.Property<Guid?>("ConversationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("conversation_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Details")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("details");
+
+                    b.Property<Guid?>("MessageId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("message_id");
+
+                    b.Property<string>("ReasonCode")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("reason_code");
+
+                    b.Property<Guid>("ReporterId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("reporter_id");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("state");
+
+                    b.Property<Guid>("TargetUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("target_user_id");
+
+                    b.Property<long>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_social_reports");
+
+                    b.HasIndex("AssignedAdminId")
+                        .HasDatabaseName("ix_social_reports_assigned_admin_id");
+
+                    b.HasIndex("ConversationId")
+                        .HasDatabaseName("ix_social_reports_conversation_id");
+
+                    b.HasIndex("ReporterId")
+                        .HasDatabaseName("ix_social_reports_reporter_id");
+
+                    b.HasIndex("TargetUserId")
+                        .HasDatabaseName("ix_social_reports_target_user_id");
+
+                    b.HasIndex("MessageId", "ConversationId")
+                        .HasDatabaseName("ix_social_reports_message_id_conversation_id");
+
+                    b.HasIndex("State", "CreatedAt", "Id")
+                        .HasDatabaseName("ix_social_reports_state_created_at_id");
+
+                    b.ToTable("social_reports", (string)null);
+                });
+
+            modelBuilder.Entity("Cozy.Domain.Features.Chat.SocialWriteQuota", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<string>("Operation")
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("operation");
+
+                    b.Property<DateTimeOffset>("BucketStart")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("bucket_start");
+
+                    b.Property<long>("Count")
+                        .HasColumnType("bigint")
+                        .HasColumnName("count");
+
+                    b.HasKey("UserId", "Operation", "BucketStart")
+                        .HasName("pk_social_write_quotas");
+
+                    b.HasIndex("BucketStart")
+                        .HasDatabaseName("ix_social_write_quotas_bucket_start");
+
+                    b.ToTable("social_write_quotas", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_social_write_quotas_count", "count > 0");
+
+                            t.HasCheckConstraint("ck_social_write_quotas_operation", "operation IN ('Send', 'Intro', 'Upload')");
+                        });
+                });
+
+            modelBuilder.Entity("Cozy.Domain.Features.Chat.UserBlock", b =>
+                {
+                    b.Property<Guid>("BlockerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("blocker_id");
+
+                    b.Property<Guid>("BlockedId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("blocked_id");
+
+                    b.HasKey("BlockerId", "BlockedId")
+                        .HasName("pk_user_blocks");
+
+                    b.HasIndex("BlockedId", "BlockerId")
+                        .HasDatabaseName("ix_user_blocks_blocked_id_blocker_id");
+
+                    b.ToTable("user_blocks", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_user_blocks_no_self", "blocker_id <> blocked_id");
+                        });
+                });
+
             modelBuilder.Entity("Cozy.Domain.Features.Feed.ContentReport", b =>
                 {
                     b.Property<Guid>("Id")
@@ -735,6 +1357,10 @@ namespace Cozy.Infrastructure.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("role");
 
+                    b.Property<bool>("SocialRestricted")
+                        .HasColumnType("boolean")
+                        .HasColumnName("social_restricted");
+
                     b.HasKey("Id")
                         .HasName("pk_users");
 
@@ -819,6 +1445,10 @@ namespace Cozy.Infrastructure.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("attempts");
 
+                    b.Property<Guid?>("ChatMessageId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("chat_message_id");
+
                     b.Property<string>("Checksum")
                         .HasMaxLength(64)
                         .HasColumnType("character varying(64)")
@@ -863,6 +1493,10 @@ namespace Cozy.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("post_id");
 
+                    b.Property<Guid?>("PrivateConversationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("private_conversation_id");
+
                     b.Property<string>("Provider")
                         .IsRequired()
                         .HasMaxLength(20)
@@ -872,6 +1506,10 @@ namespace Cozy.Infrastructure.Persistence.Migrations
                     b.Property<DateTimeOffset?>("PurgedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("purged_at");
+
+                    b.Property<int>("Purpose")
+                        .HasColumnType("integer")
+                        .HasColumnName("purpose");
 
                     b.Property<int>("Status")
                         .HasColumnType("integer")
@@ -888,13 +1526,22 @@ namespace Cozy.Infrastructure.Persistence.Migrations
                     b.HasIndex("PostId")
                         .HasDatabaseName("ix_feed_media_assets_post_id");
 
+                    b.HasIndex("PrivateConversationId")
+                        .HasDatabaseName("ix_feed_media_assets_private_conversation_id");
+
+                    b.HasIndex("ChatMessageId", "PrivateConversationId")
+                        .HasDatabaseName("ix_feed_media_assets_chat_message_id_private_conversation_id");
+
                     b.HasIndex("OwnerId", "ExpiresAt")
                         .HasDatabaseName("ix_feed_media_assets_owner_id_expires_at");
 
                     b.HasIndex("Status", "LeaseUntil")
                         .HasDatabaseName("ix_feed_media_assets_status_lease_until");
 
-                    b.ToTable("feed_media_assets", (string)null);
+                    b.ToTable("feed_media_assets", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_media_purpose", "(purpose IN (0,1) AND private_conversation_id IS NULL AND chat_message_id IS NULL) OR (purpose = 2 AND private_conversation_id IS NOT NULL AND post_id IS NULL)");
+                        });
                 });
 
             modelBuilder.Entity("Cozy.Domain.Features.Media.MediaOutboxMessage", b =>
@@ -1013,6 +1660,223 @@ namespace Cozy.Infrastructure.Persistence.Migrations
                         .HasName("pk_feed_media_variants");
 
                     b.ToTable("feed_media_variants", (string)null);
+                });
+
+            modelBuilder.Entity("Cozy.Domain.Features.Parties.Party", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<long>("ApprovedCount")
+                        .HasColumnType("bigint")
+                        .HasColumnName("approved_count");
+
+                    b.Property<long>("Capacity")
+                        .HasColumnType("bigint")
+                        .HasColumnName("capacity");
+
+                    b.Property<Guid?>("ClientCreationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("client_creation_id");
+
+                    b.Property<string>("CreationRequestHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("creation_request_hash");
+
+                    b.Property<DateTimeOffset>("EndsAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("ends_at");
+
+                    b.Property<Guid>("HostId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("host_id");
+
+                    b.Property<string>("Location")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("location");
+
+                    b.Property<int?>("MaximumAge")
+                        .HasColumnType("integer")
+                        .HasColumnName("maximum_age");
+
+                    b.Property<int>("MinimumAge")
+                        .HasColumnType("integer")
+                        .HasColumnName("minimum_age");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("name");
+
+                    b.Property<DateTimeOffset>("StartsAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("starts_at");
+
+                    b.Property<int>("State")
+                        .HasColumnType("integer")
+                        .HasColumnName("state");
+
+                    b.Property<string>("TimeZoneId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("time_zone_id");
+
+                    b.Property<Guid?>("VenueId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("venue_id");
+
+                    b.Property<long>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_parties");
+
+                    b.HasIndex("VenueId")
+                        .HasDatabaseName("ix_parties_venue_id");
+
+                    b.HasIndex("HostId", "ClientCreationId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_parties_host_id_client_creation_id")
+                        .HasFilter("client_creation_id IS NOT NULL");
+
+                    b.HasIndex("State", "StartsAt", "Id")
+                        .HasDatabaseName("ix_parties_state_starts_at_id");
+
+                    b.ToTable("parties", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_parties_age", "minimum_age >= 20 AND (maximum_age IS NULL OR maximum_age >= minimum_age)");
+
+                            t.HasCheckConstraint("ck_parties_capacity", "capacity >= 2 AND approved_count >= 1 AND approved_count <= capacity");
+
+                            t.HasCheckConstraint("ck_parties_times", "ends_at > starts_at");
+                        });
+                });
+
+            modelBuilder.Entity("Cozy.Domain.Features.Parties.PartyMember", b =>
+                {
+                    b.Property<Guid>("PartyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("party_id");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<int>("State")
+                        .HasColumnType("integer")
+                        .HasColumnName("state");
+
+                    b.HasKey("PartyId", "UserId")
+                        .HasName("pk_party_members");
+
+                    b.HasIndex("PartyId", "State", "UserId")
+                        .HasDatabaseName("ix_party_members_party_id_state_user_id");
+
+                    b.HasIndex("UserId", "State", "PartyId")
+                        .HasDatabaseName("ix_party_members_user_id_state_party_id");
+
+                    b.ToTable("party_members", (string)null);
+                });
+
+            modelBuilder.Entity("Cozy.Domain.Features.Profiles.PublicProfilePhoto", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<Guid>("MediaId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("media_id");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("integer")
+                        .HasColumnName("position");
+
+                    b.HasKey("UserId", "MediaId")
+                        .HasName("pk_public_profile_photos");
+
+                    b.HasIndex("MediaId")
+                        .HasDatabaseName("ix_public_profile_photos_media_id");
+
+                    b.HasIndex("UserId", "Position")
+                        .IsUnique()
+                        .HasDatabaseName("ix_public_profile_photos_user_id_position");
+
+                    b.ToTable("public_profile_photos", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_public_profile_photos_position", "position BETWEEN 0 AND 8");
+                        });
+                });
+
+            modelBuilder.Entity("Cozy.Domain.Features.Profiles.UserGenre", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<Guid>("GenreId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("genre_id");
+
+                    b.HasKey("UserId", "GenreId")
+                        .HasName("pk_user_genres");
+
+                    b.HasIndex("GenreId", "UserId")
+                        .HasDatabaseName("ix_user_genres_genre_id_user_id");
+
+                    b.ToTable("user_genres", (string)null);
+                });
+
+            modelBuilder.Entity("Cozy.Domain.Features.Profiles.UserProfile", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<Guid?>("AvatarMediaId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("avatar_media_id");
+
+                    b.Property<string>("Bio")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("bio");
+
+                    b.Property<DateOnly?>("BirthDate")
+                        .HasColumnType("date")
+                        .HasColumnName("birth_date");
+
+                    b.PrimitiveCollection<string[]>("FavoriteArtists")
+                        .IsRequired()
+                        .HasColumnType("text[]")
+                        .HasColumnName("favorite_artists");
+
+                    b.Property<long>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint")
+                        .HasColumnName("version");
+
+                    b.HasKey("UserId")
+                        .HasName("pk_user_profiles");
+
+                    b.HasIndex("AvatarMediaId")
+                        .HasDatabaseName("ix_user_profiles_avatar_media_id");
+
+                    b.ToTable("user_profiles", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_user_profiles_version", "version >= 0");
+                        });
                 });
 
             modelBuilder.Entity("Cozy.Domain.Features.Promotions.ApprovedCampaign", b =>
@@ -2604,6 +3468,250 @@ namespace Cozy.Infrastructure.Persistence.Migrations
                     b.ToTable("venue_physical_tables", (string)null);
                 });
 
+            modelBuilder.Entity("Cozy.Domain.Features.Chat.ChatAttachment", b =>
+                {
+                    b.HasOne("Cozy.Domain.Features.Chat.Conversation", null)
+                        .WithMany()
+                        .HasForeignKey("ConversationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_chat_attachments_conversations_conversation_id");
+
+                    b.HasOne("Cozy.Domain.Features.Media.MediaAsset", null)
+                        .WithMany()
+                        .HasForeignKey("MediaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_chat_attachments_feed_media_assets_media_id");
+
+                    b.HasOne("Cozy.Domain.Features.Identity.User", null)
+                        .WithMany()
+                        .HasForeignKey("OwnerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_chat_attachments_users_owner_id");
+
+                    b.HasOne("Cozy.Domain.Features.Chat.ChatMessage", null)
+                        .WithMany()
+                        .HasForeignKey("MessageId", "ConversationId")
+                        .HasPrincipalKey("Id", "ConversationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_chat_attachments_chat_messages_message_id_conversation_id");
+                });
+
+            modelBuilder.Entity("Cozy.Domain.Features.Chat.ChatMessage", b =>
+                {
+                    b.HasOne("Cozy.Domain.Features.Chat.Conversation", null)
+                        .WithMany()
+                        .HasForeignKey("ConversationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_chat_messages_conversations_conversation_id");
+
+                    b.HasOne("Cozy.Domain.Features.Identity.User", null)
+                        .WithMany()
+                        .HasForeignKey("SenderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_chat_messages_users_sender_id");
+
+                    b.HasOne("Cozy.Domain.Features.Chat.ChatAttachment", null)
+                        .WithMany()
+                        .HasForeignKey("AttachmentId", "ConversationId")
+                        .HasPrincipalKey("Id", "ConversationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_chat_messages_chat_attachments_attachment_id_conversation_id");
+                });
+
+            modelBuilder.Entity("Cozy.Domain.Features.Chat.ChatOutbox", b =>
+                {
+                    b.HasOne("Cozy.Domain.Features.Chat.Conversation", null)
+                        .WithMany()
+                        .HasForeignKey("ConversationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_chat_outbox_conversations_conversation_id");
+
+                    b.HasOne("Cozy.Domain.Features.Identity.User", null)
+                        .WithMany()
+                        .HasForeignKey("ReadActorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_chat_outbox_users_read_actor_id");
+
+                    b.HasOne("Cozy.Domain.Features.Identity.User", null)
+                        .WithMany()
+                        .HasForeignKey("TargetUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_chat_outbox_users_target_user_id");
+
+                    b.HasOne("Cozy.Domain.Features.Chat.ChatMessage", null)
+                        .WithMany()
+                        .HasForeignKey("MessageId", "ConversationId")
+                        .HasPrincipalKey("Id", "ConversationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_chat_outbox_chat_messages_message_id_conversation_id");
+                });
+
+            modelBuilder.Entity("Cozy.Domain.Features.Chat.Conversation", b =>
+                {
+                    b.HasOne("Cozy.Domain.Features.Identity.User", null)
+                        .WithMany()
+                        .HasForeignKey("DirectHighUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_conversations_users_direct_high_user_id");
+
+                    b.HasOne("Cozy.Domain.Features.Identity.User", null)
+                        .WithMany()
+                        .HasForeignKey("DirectLowUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_conversations_users_direct_low_user_id");
+
+                    b.HasOne("Cozy.Domain.Features.Identity.User", null)
+                        .WithMany()
+                        .HasForeignKey("InitiatorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_conversations_users_initiator_id");
+
+                    b.HasOne("Cozy.Domain.Features.Parties.Party", null)
+                        .WithMany()
+                        .HasForeignKey("PartyId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_conversations_parties_party_id");
+                });
+
+            modelBuilder.Entity("Cozy.Domain.Features.Chat.ConversationMember", b =>
+                {
+                    b.HasOne("Cozy.Domain.Features.Chat.Conversation", null)
+                        .WithMany()
+                        .HasForeignKey("ConversationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_conversation_members_conversations_conversation_id");
+
+                    b.HasOne("Cozy.Domain.Features.Identity.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_conversation_members_users_user_id");
+                });
+
+            modelBuilder.Entity("Cozy.Domain.Features.Chat.ConversationReceiptLease", b =>
+                {
+                    b.HasOne("Cozy.Domain.Features.Chat.Conversation", null)
+                        .WithOne()
+                        .HasForeignKey("Cozy.Domain.Features.Chat.ConversationReceiptLease", "ConversationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_conversation_receipt_leases_conversations_conversation_id");
+                });
+
+            modelBuilder.Entity("Cozy.Domain.Features.Chat.SocialPushDevice", b =>
+                {
+                    b.HasOne("Cozy.Domain.Features.Identity.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_social_push_devices_users_user_id");
+                });
+
+            modelBuilder.Entity("Cozy.Domain.Features.Chat.SocialPushJob", b =>
+                {
+                    b.HasOne("Cozy.Domain.Features.Chat.Conversation", null)
+                        .WithMany()
+                        .HasForeignKey("ConversationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_social_push_jobs_conversations_conversation_id");
+
+                    b.HasOne("Cozy.Domain.Features.Identity.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_social_push_jobs_users_user_id");
+                });
+
+            modelBuilder.Entity("Cozy.Domain.Features.Chat.SocialReport", b =>
+                {
+                    b.HasOne("Cozy.Domain.Features.Identity.User", null)
+                        .WithMany()
+                        .HasForeignKey("AssignedAdminId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_social_reports_users_assigned_admin_id");
+
+                    b.HasOne("Cozy.Domain.Features.Chat.Conversation", null)
+                        .WithMany()
+                        .HasForeignKey("ConversationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_social_reports_conversations_conversation_id");
+
+                    b.HasOne("Cozy.Domain.Features.Identity.User", null)
+                        .WithMany()
+                        .HasForeignKey("ReporterId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_social_reports_users_reporter_id");
+
+                    b.HasOne("Cozy.Domain.Features.Identity.User", null)
+                        .WithMany()
+                        .HasForeignKey("TargetUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_social_reports_users_target_user_id");
+
+                    b.HasOne("Cozy.Domain.Features.Chat.ChatMessage", null)
+                        .WithMany()
+                        .HasForeignKey("MessageId", "ConversationId")
+                        .HasPrincipalKey("Id", "ConversationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_social_reports_chat_messages_message_id_conversation_id");
+                });
+
+            modelBuilder.Entity("Cozy.Domain.Features.Chat.SocialWriteQuota", b =>
+                {
+                    b.HasOne("Cozy.Domain.Features.Identity.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_social_write_quotas_users_user_id");
+                });
+
+            modelBuilder.Entity("Cozy.Domain.Features.Chat.UserBlock", b =>
+                {
+                    b.HasOne("Cozy.Domain.Features.Identity.User", null)
+                        .WithMany()
+                        .HasForeignKey("BlockedId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_user_blocks_users_blocked_id");
+
+                    b.HasOne("Cozy.Domain.Features.Identity.User", null)
+                        .WithMany()
+                        .HasForeignKey("BlockerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_user_blocks_users_blocker_id");
+                });
+
+            modelBuilder.Entity("Cozy.Domain.Features.Media.MediaAsset", b =>
+                {
+                    b.HasOne("Cozy.Domain.Features.Chat.Conversation", null)
+                        .WithMany()
+                        .HasForeignKey("PrivateConversationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_feed_media_assets_conversations_private_conversation_id");
+
+                    b.HasOne("Cozy.Domain.Features.Chat.ChatMessage", null)
+                        .WithMany()
+                        .HasForeignKey("ChatMessageId", "PrivateConversationId")
+                        .HasPrincipalKey("Id", "ConversationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_feed_media_assets_chat_messages_chat_message_id_private_con~");
+                });
+
             modelBuilder.Entity("Cozy.Domain.Features.Media.MediaUploadRequest", b =>
                 {
                     b.HasOne("Cozy.Domain.Features.Media.MediaAsset", null)
@@ -2622,6 +3730,89 @@ namespace Cozy.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_feed_media_variants_feed_media_assets_media_id");
+                });
+
+            modelBuilder.Entity("Cozy.Domain.Features.Parties.Party", b =>
+                {
+                    b.HasOne("Cozy.Domain.Features.Identity.User", null)
+                        .WithMany()
+                        .HasForeignKey("HostId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_parties_users_host_id");
+
+                    b.HasOne("Cozy.Domain.Features.Venues.Venue", null)
+                        .WithMany()
+                        .HasForeignKey("VenueId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_parties__venues_venue_id");
+                });
+
+            modelBuilder.Entity("Cozy.Domain.Features.Parties.PartyMember", b =>
+                {
+                    b.HasOne("Cozy.Domain.Features.Parties.Party", null)
+                        .WithMany()
+                        .HasForeignKey("PartyId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_party_members_parties_party_id");
+
+                    b.HasOne("Cozy.Domain.Features.Identity.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_party_members_users_user_id");
+                });
+
+            modelBuilder.Entity("Cozy.Domain.Features.Profiles.PublicProfilePhoto", b =>
+                {
+                    b.HasOne("Cozy.Domain.Features.Media.MediaAsset", null)
+                        .WithMany()
+                        .HasForeignKey("MediaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_public_profile_photos_feed_media_assets_media_id");
+
+                    b.HasOne("Cozy.Domain.Features.Identity.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_public_profile_photos_users_user_id");
+                });
+
+            modelBuilder.Entity("Cozy.Domain.Features.Profiles.UserGenre", b =>
+                {
+                    b.HasOne("Cozy.Domain.Features.Genres.Genre", null)
+                        .WithMany()
+                        .HasForeignKey("GenreId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_user_genres_genres_genre_id");
+
+                    b.HasOne("Cozy.Domain.Features.Identity.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_user_genres_users_user_id");
+                });
+
+            modelBuilder.Entity("Cozy.Domain.Features.Profiles.UserProfile", b =>
+                {
+                    b.HasOne("Cozy.Domain.Features.Media.MediaAsset", null)
+                        .WithMany()
+                        .HasForeignKey("AvatarMediaId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_user_profiles_feed_media_assets_avatar_media_id");
+
+                    b.HasOne("Cozy.Domain.Features.Identity.User", null)
+                        .WithOne()
+                        .HasForeignKey("Cozy.Domain.Features.Profiles.UserProfile", "UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_user_profiles_users_user_id");
                 });
 
             modelBuilder.Entity("Cozy.Domain.Features.Promotions.BookingBenefit", b =>

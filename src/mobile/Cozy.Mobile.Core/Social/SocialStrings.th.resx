@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="social.title" xml:space="preserve"><value>สังคม</value></data>
+  <data name="social.tagline" xml:space="preserve"><value>เพื่อนดี ๆ อยู่ที่นี่</value></data>
+  <data name="social.chat" xml:space="preserve"><value>แชท</value></data>
+  <data name="social.friends" xml:space="preserve"><value>เพื่อน</value></data>
+  <data name="social.party" xml:space="preserve"><value>ปาร์ตี้</value></data>
+  <data name="social.back" xml:space="preserve"><value>‹ กลับ</value></data>
+  <data name="social.close" xml:space="preserve"><value>ปิด</value></data>
+  <data name="social.cancel" xml:space="preserve"><value>ยกเลิก</value></data>
+  <data name="social.retry" xml:space="preserve"><value>ลองอีกครั้ง</value></data>
+  <data name="social.ok" xml:space="preserve"><value>ตกลง</value></data>
+  <data name="social.profile" xml:space="preserve"><value>โปรไฟล์</value></data>
+  <data name="social.notifications" xml:space="preserve"><value>การแจ้งเตือน</value></data>
+  <data name="social.loading" xml:space="preserve"><value>กำลังโหลด…</value></data>
+  <data name="social.saved" xml:space="preserve"><value>บันทึกบนเซิร์ฟเวอร์แล้ว</value></data>
+  <data name="social.pending" xml:space="preserve"><value>รอการยืนยันจากเซิร์ฟเวอร์</value></data>
+  <data name="social.failed" xml:space="preserve"><value>ส่งไม่สำเร็จ แตะเพื่อลองอีกครั้ง</value></data>
+  <data name="social.offline_retry" xml:space="preserve"><value>ออฟไลน์ แตะเพื่อลองอีกครั้ง</value></data>
+  <data name="social.unconfirmed" xml:space="preserve"><value>ยังไม่ยืนยัน แตะเพื่อลองอีกครั้ง</value></data>
+  <data name="social.read" xml:space="preserve"><value>อ่านแล้ว</value></data>
+  <data name="social.not_read" xml:space="preserve"><value>ยังไม่อ่าน</value></data>
+  <data name="social.read_count" xml:space="preserve"><value>อ่านแล้ว {0} จาก {1} คน</value></data>
+  <data name="social.receipts" xml:space="preserve"><value>สถานะการอ่าน</value></data>
+  <data name="social.more_readers" xml:space="preserve"><value>ดูผู้อ่านเพิ่มเติม</value></data>
+  <data name="social.write" xml:space="preserve"><value>พิมพ์ข้อความ…</value></data>
+  <data name="social.send" xml:space="preserve"><value>ส่งข้อความ</value></data>
+  <data name="social.message_text" xml:space="preserve"><value>ข้อความ</value></data>
+  <data name="social.options" xml:space="preserve"><value>ตัวเลือกการสนทนา</value></data>
+  <data name="social.add_image" xml:space="preserve"><value>เพิ่มรูปภาพส่วนตัว</value></data>
+  <data name="social.new_messages" xml:space="preserve"><value>ข้อความใหม่ ↓</value></data>
+  <data name="social.direct" xml:space="preserve"><value>การสนทนาส่วนตัว</value></data>
+  <data name="social.party_conversation" xml:space="preserve"><value>แชทปาร์ตี้</value></data>
+  <data name="social.introduction" xml:space="preserve"><value>ข้อความทักทาย ตอบเป็นข้อความเพื่อเริ่มแชท</value></data>
+  <data name="social.wait_reply" xml:space="preserve"><value>รอคำตอบจากอีกฝ่าย</value></data>
+  <data name="social.reply_allow" xml:space="preserve"><value>ตอบเพื่อเริ่มแชท</value></data>
+  <data name="social.introduction_wait" xml:space="preserve"><value>รออีกฝ่ายตอบก่อนส่งข้อความทักทายเพิ่มเติม</value></data>
+  <data name="social.introduction_text" xml:space="preserve"><value>ข้อความทักทายและข้อความตอบรับต้องเป็นข้อความเท่านั้น</value></data>
+  <data name="social.section.incoming" xml:space="preserve"><value>รอคุณตอบ</value></data>
+  <data name="social.section.waiting" xml:space="preserve"><value>รอคำตอบ</value></data>
+  <data name="social.section.established" xml:space="preserve"><value>การสนทนา</value></data>
+  <data name="social.empty_chat" xml:space="preserve"><value>ยังไม่มีการสนทนา พบเพื่อนใหม่ได้ในแท็บเพื่อน</value></data>
+  <data name="social.empty_friends" xml:space="preserve"><value>ยังไม่พบคนที่ชอบเพลงเหมือนกัน แก้ไขแนวเพลงที่ชอบในโปรไฟล์</value></data>
+  <data name="social.empty_parties" xml:space="preserve"><value>ยังไม่มีปาร์ตี้ แตะ + เพื่อสร้างปาร์ตี้ของคุณ</value></data>
+  <data name="social.shared_taste" xml:space="preserve"><value>คนที่ชอบเพลงเหมือนคุณ</value></data>
+  <data name="social.age_privacy" xml:space="preserve"><value>อายุระบุโดยเจ้าของโปรไฟล์ วันเกิดเต็มจะเป็นส่วนตัว</value></data>
+  <data name="social.age" xml:space="preserve"><value>อายุ {0} ปี (ระบุเอง)</value></data>
+  <data name="social.age_people" xml:space="preserve"><value>อายุ {0} ปีขึ้นไป · {1} / {2} คน</value></data>
+  <data name="social.age_range_people" xml:space="preserve"><value>อายุ {0}–{1} ปี · {2} / {3} คน</value></data>
+  <data name="social.host_counts" xml:space="preserve"><value>นับผู้จัดเป็นหนึ่งคน เฉพาะสมาชิกที่ได้รับอนุมัติเท่านั้นที่เข้าแชทได้</value></data>
+  <data name="social.host_seats" xml:space="preserve"><value>นับผู้จัดเป็นหนึ่งคน คำขอที่รออนุมัติไม่ใช้ที่นั่งและยังเข้าแชทไม่ได้</value></data>
+  <data name="social.host_approval" xml:space="preserve"><value>ต้องได้รับอนุมัติจากผู้จัด</value></data>
+  <data name="social.tonight" xml:space="preserve"><value>คืนนี้</value></data>
+  <data name="social.upcoming" xml:space="preserve"><value>เร็ว ๆ นี้</value></data>
+  <data name="social.mine" xml:space="preserve"><value>ของฉัน</value></data>
+  <data name="social.create_party" xml:space="preserve"><value>สร้างปาร์ตี้</value></data>
+  <data name="social.create_night" xml:space="preserve"><value>สร้างค่ำคืนของคุณ</value></data>
+  <data name="social.party_name" xml:space="preserve"><value>ชื่อปาร์ตี้</value></data>
+  <data name="social.party_place" xml:space="preserve"><value>สถานที่หรือนัดพบ</value></data>
+  <data name="social.people" xml:space="preserve"><value>จำนวนคนรวมคุณ</value></data>
+  <data name="social.optional" xml:space="preserve"><value>ไม่บังคับ</value></data>
+  <data name="social.date_time" xml:space="preserve"><value>วันที่และเวลา ตามเวลาประเทศไทย</value></data>
+  <data name="social.total_people" xml:space="preserve"><value>จำนวนคนทั้งหมด รวมคุณในฐานะผู้จัด</value></data>
+  <data name="social.minimum_age" xml:space="preserve"><value>อายุขั้นต่ำ ต้อง 20 ปีขึ้นไป</value></data>
+  <data name="social.maximum_age" xml:space="preserve"><value>อายุสูงสุด ไม่บังคับ</value></data>
+  <data name="social.party_rules" xml:space="preserve"><value>แอปไม่จำกัดจำนวนคนสูงสุด อายุเป็นข้อมูลที่ระบุเอง
+ผู้จัดอนุมัติแล้วจึงเข้าแชทได้ ปาร์ตี้สิ้นสุดหลังเริ่มหกชั่วโมง</value></data>
+  <data name="social.party_validation" xml:space="preserve"><value>เลือกอย่างน้อย 2 คน และอายุขั้นต่ำอย่างน้อย 20 ปี</value></data>
+  <data name="social.open_party_chat" xml:space="preserve"><value>เปิดแชทปาร์ตี้</value></data>
+  <data name="social.end_party" xml:space="preserve"><value>จบปาร์ตี้</value></data>
+  <data name="social.cancel_party" xml:space="preserve"><value>ยกเลิกปาร์ตี้</value></data>
+  <data name="social.leave_party" xml:space="preserve"><value>ออกจากปาร์ตี้</value></data>
+  <data name="social.withdraw" xml:space="preserve"><value>ถอนคำขอ</value></data>
+  <data name="social.request" xml:space="preserve"><value>ขอเข้าร่วม</value></data>
+  <data name="social.requests" xml:space="preserve"><value>คำขอที่รออนุมัติ แตะชื่อเพื่ออนุมัติหรือปฏิเสธ</value></data>
+  <data name="social.approve" xml:space="preserve"><value>อนุมัติ</value></data>
+  <data name="social.reject" xml:space="preserve"><value>ปฏิเสธ</value></data>
+  <data name="social.state.open" xml:space="preserve"><value>เปิดรับสมาชิก</value></data>
+  <data name="social.state.pending" xml:space="preserve"><value>รออนุมัติ</value></data>
+  <data name="social.state.approved" xml:space="preserve"><value>อนุมัติแล้ว</value></data>
+  <data name="social.state.rejected" xml:space="preserve"><value>ถูกปฏิเสธ</value></data>
+  <data name="social.state.withdrawn" xml:space="preserve"><value>ถอนคำขอแล้ว</value></data>
+  <data name="social.state.removed" xml:space="preserve"><value>ถูกนำออก</value></data>
+  <data name="social.state.left" xml:space="preserve"><value>ออกแล้ว</value></data>
+  <data name="social.state.ended" xml:space="preserve"><value>จบแล้ว</value></data>
+  <data name="social.state.cancelled" xml:space="preserve"><value>ยกเลิกแล้ว</value></data>
+  <data name="social.state.canceled" xml:space="preserve"><value>ยกเลิกแล้ว</value></data>
+  <data name="social.state.full" xml:space="preserve"><value>เต็มแล้ว</value></data>
+  <data name="social.state.host" xml:space="preserve"><value>ผู้จัด</value></data>
+  <data name="social.state.unknown" xml:space="preserve"><value>ไม่พร้อมใช้งาน</value></data>
+  <data name="social.access_revoked" xml:space="preserve"><value>การเข้าถึงถูกยกเลิก คุณไม่สามารถดูหรือส่งข้อความในการสนทนานี้ได้อีก</value></data>
+  <data name="social.offline" xml:space="preserve"><value>ออฟไลน์ ข้อความร่างยังถูกเก็บไว้ ลองอีกครั้งเมื่อเชื่อมต่อแล้ว</value></data>
+  <data name="social.timeout" xml:space="preserve"><value>การเชื่อมต่อหมดเวลา กรุณาลองอีกครั้ง</value></data>
+  <data name="social.drafts.secure" xml:space="preserve"><value>เปิดข้อความร่างที่เข้ารหัสไม่ได้ อย่าล้างข้อมูลแอป กรุณาติดต่อฝ่ายช่วยเหลือ</value></data>
+  <data name="social.drafts.storage" xml:space="preserve"><value>พื้นที่เก็บข้อความร่างที่ปลอดภัยไม่พร้อมใช้งาน ข้อความร่างยังอยู่ กรุณาลองอีกครั้ง</value></data>
+  <data name="social.drafts.limit" xml:space="preserve"><value>กรุณาลองส่งหรือจัดการข้อความที่รอส่งก่อน</value></data>
+  <data name="social.drafts.photo_limit" xml:space="preserve"><value>กรุณาลองอัปโหลดรูปที่รออยู่ก่อนเพิ่มรูปใหม่</value></data>
+  <data name="social.error.sign_in" xml:space="preserve"><value>กรุณาเข้าสู่ระบบอีกครั้ง</value></data>
+  <data name="social.error.conflict" xml:space="preserve"><value>ข้อมูลเปลี่ยนแล้ว กรุณาโหลดใหม่และลองอีกครั้ง</value></data>
+  <data name="social.error.validation" xml:space="preserve"><value>ตรวจสอบข้อมูลและลองอีกครั้ง</value></data>
+  <data name="social.error.rate" xml:space="preserve"><value>ส่งคำขอถี่เกินไป กรุณารอสักครู่แล้วลองอีกครั้ง</value></data>
+  <data name="social.error.retry" xml:space="preserve"><value>ดำเนินการไม่สำเร็จ ข้อความร่างยังอยู่ กรุณาลองอีกครั้ง</value></data>
+  <data name="social.attachment_unavailable" xml:space="preserve"><value>ประมวลผลรูปไม่ได้ ข้อความร่างยังอยู่ กรุณาลองภายหลัง</value></data>
+  <data name="social.party_unavailable" xml:space="preserve"><value>ปาร์ตี้นี้ไม่พร้อมใช้งาน กรุณากลับไปยังรายการปาร์ตี้</value></data>
+  <data name="social.party_closed" xml:space="preserve"><value>ปาร์ตี้นี้ปิดแล้ว</value></data>
+  <data name="social.party_age_ineligible" xml:space="preserve"><value>อายุที่คุณระบุไม่ตรงตามเงื่อนไขอายุของปาร์ตี้นี้</value></data>
+  <data name="social.profile_incomplete" xml:space="preserve"><value>กรุณากรอกโปรไฟล์ให้ครบก่อนดำเนินการต่อ</value></data>
+  <data name="social.invalid_genres" xml:space="preserve"><value>บางแนวเพลงที่เลือกไม่พร้อมใช้งานแล้ว กรุณาโหลดแนวเพลงที่ชอบใหม่</value></data>
+  <data name="social.photo" xml:space="preserve"><value>รูปภาพ</value></data>
+  <data name="social.private_photo" xml:space="preserve"><value>รูปภาพส่วนตัว</value></data>
+  <data name="social.private_unavailable" xml:space="preserve"><value>ไม่สามารถเปิดรูปภาพส่วนตัวได้</value></data>
+  <data name="social.photo_types" xml:space="preserve"><value>เลือกรูปภาพชนิด JPEG, PNG หรือ WebP</value></data>
+  <data name="social.private_size" xml:space="preserve"><value>รูปภาพส่วนตัวต้องมีขนาดไม่เกิน 10 MiB</value></data>
+  <data name="social.uploading_private" xml:space="preserve"><value>กำลังอัปโหลดรูปภาพส่วนตัว…</value></data>
+  <data name="social.processing_private" xml:space="preserve"><value>กำลังประมวลผลรูปภาพอย่างปลอดภัย…</value></data>
+  <data name="social.saving" xml:space="preserve"><value>กำลังบันทึกข้อความ…</value></data>
+  <data name="social.block" xml:space="preserve"><value>บล็อก</value></data>
+  <data name="social.report" xml:space="preserve"><value>รายงาน</value></data>
+  <data name="social.report_reason" xml:space="preserve"><value>เหตุผลที่รายงาน</value></data>
+  <data name="social.report_profile" xml:space="preserve"><value>รายงานโปรไฟล์</value></data>
+  <data name="social.report.harassment" xml:space="preserve"><value>การคุกคาม</value></data>
+  <data name="social.report.spam" xml:space="preserve"><value>สแปม</value></data>
+  <data name="social.report.unsafe" xml:space="preserve"><value>เนื้อหาไม่ปลอดภัย</value></data>
+  <data name="social.report.other" xml:space="preserve"><value>อื่น ๆ</value></data>
+  <data name="social.report_saved" xml:space="preserve"><value>บันทึกรายงานเพื่อให้ผู้ดูแลตรวจสอบแล้ว</value></data>
+  <data name="social.open_profile_safety" xml:space="preserve"><value>เปิดโปรไฟล์ของอีกฝ่ายเพื่อบล็อกหรือรายงาน</value></data>
+  <data name="social.music_together" xml:space="preserve"><value>ดนตรีพาเรามาพบกัน</value></data>
+  <data name="social.music_common" xml:space="preserve"><value>เพลงที่ชอบเหมือนกัน</value></data>
+  <data name="social.favorite_artists" xml:space="preserve"><value>ศิลปินที่ชื่นชอบ</value></data>
+  <data name="social.say_hello" xml:space="preserve"><value>ทักทาย</value></data>
+  <data name="social.profile_rules" xml:space="preserve"><value>ส่งข้อความทักทายได้หนึ่งครั้งจนกว่าอีกฝ่ายจะตอบ
+อายุระบุโดยเจ้าของโปรไฟล์ วันเกิดเต็มจะเป็นส่วนตัว</value></data>
+  <data name="social.avatar" xml:space="preserve"><value>รูปโปรไฟล์สาธารณะ</value></data>
+  <data name="social.public_photo_number" xml:space="preserve"><value>รูปโปรไฟล์สาธารณะลำดับที่ {0}</value></data>
+  <data name="social.public_photos" xml:space="preserve"><value>รูปโปรไฟล์สาธารณะ</value></data>
+  <data name="social.public_rules" xml:space="preserve"><value>สูงสุด 9 รูป รูปเหล่านี้เป็นสาธารณะ ไม่ใช่รูปในแชท
+แตะรูปเพื่อใช้เป็นรูปโปรไฟล์หรือนำออกจากสาธารณะ</value></data>
+  <data name="social.add_public" xml:space="preserve"><value>+ เพิ่มรูปสาธารณะ</value></data>
+  <data name="social.avatar_options" xml:space="preserve"><value>ตัวเลือกรูปโปรไฟล์</value></data>
+  <data name="social.photo_options" xml:space="preserve"><value>ตัวเลือกรูปภาพ</value></data>
+  <data name="social.public_photo" xml:space="preserve"><value>รูปโปรไฟล์สาธารณะ</value></data>
+  <data name="social.set_avatar" xml:space="preserve"><value>ใช้เป็นรูปโปรไฟล์</value></data>
+  <data name="social.remove" xml:space="preserve"><value>นำออก</value></data>
+  <data name="social.public_limit" xml:space="preserve"><value>นำรูปออกก่อนเพิ่มรูปใหม่ (สูงสุด 9 รูป)</value></data>
+  <data name="social.public_size" xml:space="preserve"><value>รูปสาธารณะต้องมีขนาดไม่เกิน 6 MiB</value></data>
+  <data name="social.uploading_public" xml:space="preserve"><value>กำลังอัปโหลดรูปสาธารณะ…</value></data>
+  <data name="social.processing_public" xml:space="preserve"><value>กำลังประมวลผลรูป… ยังไม่เผยแพร่</value></data>
+  <data name="social.public_processing_failed" xml:space="preserve"><value>ประมวลผลรูปไม่ได้ รูปยังไม่ถูกเผยแพร่ กรุณาลองภายหลัง</value></data>
+  <data name="social.public_published" xml:space="preserve"><value>เผยแพร่รูปสาธารณะแล้ว</value></data>
+  <data name="social.session.signed_out" xml:space="preserve"><value>ออกจากระบบแล้ว</value></data>
+  <data name="social.session.connecting" xml:space="preserve"><value>กำลังเชื่อมต่อ</value></data>
+  <data name="social.session.connected" xml:space="preserve"><value>เชื่อมต่อแล้ว</value></data>
+  <data name="social.session.reconnecting" xml:space="preserve"><value>กำลังเชื่อมต่อใหม่ ข้อความยังถูกบันทึกไว้</value></data>
+  <data name="social.push.unconfigured" xml:space="preserve"><value>ยังไม่ได้ตั้งค่าการแจ้งเตือน</value></data>
+  <data name="social.push.capability" xml:space="preserve"><value>บริการแจ้งเตือนไม่พร้อมใช้งาน</value></data>
+  <data name="social.push.fcm" xml:space="preserve"><value>ยังไม่ได้ตั้งค่าการแจ้งเตือน ต้องตั้งค่าบริการ FCM</value></data>
+  <data name="social.push.firebase" xml:space="preserve"><value>ยังไม่ได้ตั้งค่าการแจ้งเตือน ต้องตั้งค่าแอป Firebase ภายนอก</value></data>
+  <data name="social.push.permission" xml:space="preserve"><value>การแจ้งเตือนถูกปิด กรุณาอนุญาตในการตั้งค่า</value></data>
+  <data name="social.push.apns" xml:space="preserve"><value>ยังไม่ได้ตั้งค่าการแจ้งเตือน ต้องตั้งค่าบริการ APNs</value></data>
+  <data name="social.push.offline" xml:space="preserve"><value>ลงทะเบียนแจ้งเตือนไม่ได้ขณะออฟไลน์ ลองอีกครั้งในการตั้งค่า</value></data>
+  <data name="social.push.unavailable" xml:space="preserve"><value>การแจ้งเตือนไม่พร้อมใช้งาน ตรวจสอบผู้ให้บริการและการตั้งค่าอุปกรณ์</value></data>
+  <data name="social.push.enabled" xml:space="preserve"><value>เปิดการแจ้งเตือนแบบไม่เปิดเผยเนื้อหาแล้ว</value></data>
+  <data name="social.push.failed" xml:space="preserve"><value>ลงทะเบียนแจ้งเตือนไม่สำเร็จ ลองอีกครั้งในการตั้งค่า</value></data>
+  <data name="social.push.cleanup_retry" xml:space="preserve"><value>ยังไม่ยืนยันการยกเลิกแจ้งเตือนของอุปกรณ์ คุณยังอยู่ในระบบ กรุณาลองออกจากระบบอีกครั้งเมื่อเชื่อมต่อได้</value></data>
+  <data name="social.push.removed" xml:space="preserve"><value>ยกเลิกแจ้งเตือนของอุปกรณ์แล้ว</value></data>
+  <data name="social.push.obsolete" xml:space="preserve"><value>การแจ้งเตือนหมดอายุหรือสิทธิ์เข้าถึงถูกยกเลิกแล้ว</value></data>
+  <data name="social.push.deferred" xml:space="preserve"><value>จะเปิดการแจ้งเตือนเมื่อเชื่อมต่อได้อีกครั้ง</value></data>
+</root>

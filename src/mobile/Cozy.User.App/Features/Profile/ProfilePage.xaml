@@ -6,10 +6,11 @@
     xmlns:vm="clr-namespace:Cozy.User.App.Features.Profile"
     xmlns:controls="clr-namespace:Cozy.User.App.Controls"
     xmlns:auth="clr-namespace:Cozy.User.App.Features.Authentication"
+    xmlns:profiles="clr-namespace:Cozy.Mobile.Core.Profiles;assembly=Cozy.Mobile.Core"
     x:DataType="vm:ProfileViewModel"
     Shell.NavBarIsVisible="False"
     Shell.TabBarIsVisible="False"
-    Title="โปรไฟล์">
+    Title="{x:Static profiles:ProfileText.Title}">
 
     <Grid>
         <ScrollView>
@@ -19,11 +20,12 @@
             <Grid
                 Padding="22,14,16,2"
                 ColumnDefinitions="*,Auto">
-                <Label Style="{StaticResource PageTitle}" Text="โปรไฟล์" VerticalOptions="Center" />
+                <Label Style="{StaticResource PageTitle}" Text="{x:Static profiles:ProfileText.Title}" VerticalOptions="Center" />
                 <Button
                     Grid.Column="1"
                     Style="{StaticResource IconButton}"
                     Text="{StaticResource IconSettings}"
+                    Clicked="OnSocialSettingsClicked"
                     VerticalOptions="Center" />
             </Grid>
 
@@ -61,7 +63,8 @@
                         FontAttributes="Bold"
                         FontSize="25"
                         HorizontalOptions="Center"
-                        Text="Co"
+                        FontFamily="MaterialIcons"
+                        Text="{StaticResource IconPeople}"
                         TextColor="{StaticResource CozyAccent}"
                         VerticalOptions="Center" />
                 </Border>
@@ -84,7 +87,7 @@
                     Text="{Binding DisplayNameText}" />
                 <Label
                     FontSize="12"
-                    Text="Indie music, good company."
+                    Text="{Binding Bio}"
                     TextColor="{StaticResource CozySub}" />
             </VerticalStackLayout>
 
@@ -109,25 +112,30 @@
                 <Label
                     FontAttributes="Bold"
                     FontSize="17"
-                    Text="Music taste"
+                    Text="{x:Static profiles:ProfileText.Genres}"
                     VerticalOptions="Center" />
             </HorizontalStackLayout>
-            <HorizontalStackLayout Padding="22,10,22,0" Spacing="8">
-                <Border
-                    Padding="14,7"
-                    Stroke="{StaticResource CozyChipLine}"
-                    StrokeShape="RoundRectangle 18"
-                    StrokeThickness="1">
-                    <Label FontSize="12" Text="Indie" />
-                </Border>
-                <Border
-                    Padding="14,7"
-                    Stroke="{StaticResource CozyChipLine}"
-                    StrokeShape="RoundRectangle 18"
-                    StrokeThickness="1">
-                    <Label FontSize="12" Text="Jazz" />
-                </Border>
-            </HorizontalStackLayout>
+            <FlexLayout Margin="22,10,22,0" Wrap="Wrap" BindableLayout.ItemsSource="{Binding GenreNames}">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="x:String">
+                        <Border Margin="0,0,8,8" Padding="14,7" Stroke="{StaticResource CozyChipLine}"
+                                StrokeShape="RoundRectangle 18" StrokeThickness="1">
+                            <Label FontSize="12" Text="{Binding .}" />
+                        </Border>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </FlexLayout>
+            <VerticalStackLayout Padding="22,10,22,0" Spacing="10">
+                <Label Text="{Binding AvatarText}" Style="{StaticResource CozyInputLabel}" />
+                <Label Text="{Binding PhotoStateText}" Style="{StaticResource CozyInputLabel}" />
+                <Label AutomationId="profile-summary-error" Text="{Binding Error}" IsVisible="{Binding HasError}"
+                       TextColor="{StaticResource CozyError}" />
+                <Button Command="{Binding RetryCommand}" IsVisible="{Binding HasError}"
+                        Text="{x:Static profiles:ProfileText.Retry}" MinimumHeightRequest="48"
+                        Style="{StaticResource CozyAuthSecondaryAction}" />
+                <Button AutomationId="profile-edit" Clicked="OnEditClicked" IsVisible="{Binding IsSignedIn}"
+                        Text="{Binding EditActionText}" Style="{StaticResource CozyAuthPrimaryAction}" />
+            </VerticalStackLayout>
 
             <!--  Signed out guidance  -->
             <Border

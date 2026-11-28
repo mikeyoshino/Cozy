@@ -1,6 +1,8 @@
 namespace Cozy.Infrastructure.Persistence;
 
 using Cozy.Application.Abstractions;
+using Cozy.Domain.Features.Chat;
+using Cozy.Domain.Features.Profiles;
 using Cozy.Infrastructure.Persistence.Repositories;
 
 /// <summary>
@@ -14,6 +16,23 @@ public sealed class CozyDbContext(DbContextOptions<CozyDbContext> options) : DbC
   public DbSet<OtpChallenge> OtpChallenges => Set<OtpChallenge>();
 
   public DbSet<Genre> Genres => Set<Genre>();
+
+  public DbSet<UserProfile> UserProfiles => Set<UserProfile>();
+
+  public DbSet<UserGenre> UserGenres => Set<UserGenre>();
+
+  public DbSet<PublicProfilePhoto> PublicProfilePhotos => Set<PublicProfilePhoto>();
+
+  public DbSet<UserBlock> UserBlocks => Set<UserBlock>();
+  public DbSet<Conversation> Conversations => Set<Conversation>();
+  public DbSet<ConversationMember> ConversationMembers => Set<ConversationMember>();
+  public DbSet<ChatMessage> ChatMessages => Set<ChatMessage>();
+  public DbSet<ChatAttachment> ChatAttachments => Set<ChatAttachment>();
+  public DbSet<ChatOutbox> ChatOutbox => Set<ChatOutbox>();
+  public DbSet<SocialWriteQuota> SocialWriteQuotas => Set<SocialWriteQuota>();
+  public DbSet<ConversationReceiptLease> ConversationReceiptLeases => Set<ConversationReceiptLease>();
+  public DbSet<Cozy.Domain.Features.Parties.Party> Parties => Set<Cozy.Domain.Features.Parties.Party>();
+  public DbSet<Cozy.Domain.Features.Parties.PartyMember> PartyMembers => Set<Cozy.Domain.Features.Parties.PartyMember>();
 
   public DbSet<Venue> Venues => Set<Venue>();
 

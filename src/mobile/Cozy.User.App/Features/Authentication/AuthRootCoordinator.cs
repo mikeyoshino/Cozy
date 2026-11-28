@@ -1,6 +1,9 @@
 namespace Cozy.User.App.Features.Authentication;
 
 using Cozy.Mobile.Core.Auth;
+using Cozy.Mobile.Core.Profiles;
+using Cozy.User.App.Features.Profile;
+using Cozy.Mobile.Core.Social;
 using Microsoft.Extensions.DependencyInjection;
 
 public sealed class AuthRootCoordinator : IDisposable
@@ -10,6 +13,10 @@ public sealed class AuthRootCoordinator : IDisposable
   private readonly IServiceProvider _services;
   private readonly AuthSessionManager _sessionManager;
   private readonly IAuthStore _authStore;
+  private readonly ProfileCompletionCoordinator _profileCompletion;
+  private readonly SocialSession _social;
+  private ProfileEditorPage? _completionPage;
+  private long _completionGeneration;
   private readonly SemaphoreSlim _restoreGate = new(1, 1);
   private Window? _window;
   private AuthBootstrapPage? _bootstrapPage;
@@ -22,11 +29,14 @@ public sealed class AuthRootCoordinator : IDisposable
   private int _startupRestoreRequested;
   private bool _disposed;
 
-  public AuthRootCoordinator(IServiceProvider services, AuthSessionManager sessionManager, IAuthStore authStore)
+  public AuthRootCoordinator(IServiceProvider services, AuthSessionManager sessionManager, IAuthStore authStore,
+    ProfileCompletionCoordinator profileCompletion)
   {
     _services = services;
     _sessionManager = sessionManager;
     _authStore = authStore;
+    _profileCompletion = profileCompletion;
+    _social = services.GetRequiredService<SocialSession>();
     _authStore.Changed += OnAuthStoreChanged;
   }
 
@@ -39,6 +49,8 @@ public sealed class AuthRootCoordinator : IDisposable
 
     _window = new Window();
     _window.Destroying += OnWindowDestroying;
+    _window.Activated += OnWindowActivated;
+    _window.Deactivated += OnWindowDeactivated;
     SetActiveCoordinator(this);
     EnsureBootstrapPageOnWindowThread();
     _window.Page = _bootstrapPage;
@@ -78,7 +90,7 @@ public sealed class AuthRootCoordinator : IDisposable
             break;
           }
 
-          await ShowAppShellAsync(restoredToken, generation).ConfigureAwait(false);
+          await RouteAuthenticatedAsync(restoredToken, generation).ConfigureAwait(false);
           break;
         case SessionRestoreState.SignedOut:
           await ShowAuthAsync(generation).ConfigureAwait(false);
@@ -164,11 +176,89 @@ public sealed class AuthRootCoordinator : IDisposable
       next.AcceptedSession += OnAcceptedSession;
       _isAuthenticated = false;
       _activeToken = null;
+      _social.Stop();
       DetachAuthPage();
+      DetachCompletionPage();
       _authPage = next;
       SetRootPage(_authPage);
       RequestStartupRestoreIfNeeded();
     }).ConfigureAwait(false);
+  }
+
+  private async Task RouteAuthenticatedAsync(string expectedToken, long generation)
+  {
+    if (_disposed || !IsCurrentGeneration(generation)) return;
+    var result = await _profileCompletion.CheckAsync(expectedToken, generation, IsCurrentGeneration).ConfigureAwait(false);
+    if (_disposed || !IsCurrentGeneration(generation)) return;
+    if (result.State == ProfileCompletionState.Complete)
+    {
+      _social.Activate(result.Profile!.UserId, expectedToken);
+      await ShowAppShellAsync(expectedToken, generation).ConfigureAwait(false);
+      return;
+    }
+    if (result.State == ProfileCompletionState.RetryRequired)
+    {
+      await ShowRetryAsync(result.Error, generation).ConfigureAwait(false);
+      return;
+    }
+    if (result.State != ProfileCompletionState.Required) return;
+    try
+    {
+      if (!string.Equals(await _authStore.GetTokenAsync().ConfigureAwait(false), expectedToken, StringComparison.Ordinal)) return;
+      await RunOnWindowThreadAsync(() =>
+      {
+        if (_disposed || !IsCurrentGeneration(generation)) return;
+        DetachAuthPage();
+        DetachCompletionPage();
+        var page = _services.GetRequiredService<ProfileEditorPage>();
+        page.ConfigureCompletion(expectedToken);
+        page.Saved += OnProfileSaved;
+        page.Cancelled += OnProfileCancelled;
+        _completionPage = page;
+        _completionGeneration = generation;
+        _isAuthenticated = true;
+        _activeToken = expectedToken;
+        SetRootPage(page);
+      }).ConfigureAwait(false);
+    }
+    catch (AuthStoreException)
+    {
+      await ShowRetryAsync("auth.error.storage.failed", generation).ConfigureAwait(false);
+    }
+  }
+
+  private async void OnProfileSaved(object? sender, ProfileSavedEventArgs args)
+  {
+    if (_disposed || !ReferenceEquals(sender, _completionPage)) return;
+    var generation = _completionGeneration;
+    if (!IsCurrentGeneration(generation) || !string.Equals(args.ExpectedToken, _activeToken, StringComparison.Ordinal)) return;
+    if (ProfileCompletionCoordinator.RequiresCompletion(args.Profile))
+    {
+      await RunOnWindowThreadAsync(() =>
+      {
+        if (!_disposed && IsCurrentGeneration(generation) && ReferenceEquals(sender, _completionPage))
+          _completionPage?.ShowRemainingRequirements(args.Profile);
+      }).ConfigureAwait(false);
+      return;
+    }
+    if (!_disposed && IsCurrentGeneration(generation)) _social.Activate(args.Profile.UserId, args.ExpectedToken);
+    await ShowAppShellAsync(args.ExpectedToken, generation).ConfigureAwait(false);
+  }
+
+  private async void OnProfileCancelled(object? sender, EventArgs args)
+  {
+    if (_disposed || !ReferenceEquals(sender, _completionPage) || _activeToken is not { } expectedToken) return;
+    var generation = _completionGeneration;
+    try { await _sessionManager.LogoutAsync(expectedToken).ConfigureAwait(false); }
+    catch (AuthStoreException) { await ShowRetryAsync("auth.error.storage.failed", generation).ConfigureAwait(false); }
+    catch (SignOutCleanupException)
+    {
+      await MainThread.InvokeOnMainThreadAsync(() =>
+        !_disposed && IsCurrentGeneration(generation) && _completionPage is { } page
+          ? page.DisplayAlertAsync(Cozy.Mobile.Core.Social.SocialText.Get("social.notifications"),
+              Cozy.Mobile.Core.Social.SocialText.Get("social.push.cleanup_retry"), Cozy.Mobile.Core.Social.SocialText.Get("social.ok"))
+          : Task.CompletedTask);
+    }
   }
 
   private async Task ShowAppShellAsync(string expectedToken, long generation)
@@ -215,8 +305,10 @@ public sealed class AuthRootCoordinator : IDisposable
       _activeToken = expectedToken;
       _activeShell = shell;
       DetachAuthPage();
+      DetachCompletionPage();
       SetRootPage(shell);
       RequestStartupRestoreIfNeeded();
+      _ = _services.GetRequiredService<Cozy.User.App.Features.Community.NativePushCoordinator>().ActivateAsync();
     }).ConfigureAwait(false);
 
     try
@@ -254,6 +346,7 @@ public sealed class AuthRootCoordinator : IDisposable
       _isAuthenticated = false;
       _activeToken = null;
       DetachAuthPage();
+      DetachCompletionPage();
       SetRootPage(bootstrapPage);
       bootstrapPage.ShowRetry(text);
       RequestStartupRestoreIfNeeded();
@@ -270,9 +363,11 @@ public sealed class AuthRootCoordinator : IDisposable
       previous.Handler?.DisconnectHandler();
       if (previous is AppShell retiredShell)
       {
+        retiredShell.RetireProfilePages();
         retiredShell.Items.Clear();
         if (ReferenceEquals(_activeShell, retiredShell)) _activeShell = null;
       }
+      if (previous is ProfileEditorPage editor) editor.Dispose();
     }
     _window.Page = page;
   }
@@ -331,7 +426,7 @@ public sealed class AuthRootCoordinator : IDisposable
       }
 
       var generation = NextRoutingGeneration();
-      await ShowAppShellAsync(expectedToken, generation).ConfigureAwait(false);
+      await RouteAuthenticatedAsync(expectedToken, generation).ConfigureAwait(false);
     }
     catch (OperationCanceledException) { }
   }
@@ -342,7 +437,9 @@ public sealed class AuthRootCoordinator : IDisposable
     {
       return;
     }
+    if (_isAuthenticated) _services.GetRequiredService<Cozy.User.App.Features.Community.NativePushCoordinator>().ClearDeferred();
 
+    var changeGeneration = NextRoutingGeneration();
     string? token;
     try
     {
@@ -350,15 +447,16 @@ public sealed class AuthRootCoordinator : IDisposable
     }
     catch (AuthStoreException)
     {
-      await ShowRetryAsync("auth.error.storage.failed", NextRoutingGeneration()).ConfigureAwait(false);
+      await ShowRetryAsync("auth.error.storage.failed", changeGeneration).ConfigureAwait(false);
       return;
     }
 
+    if (_disposed || !IsCurrentGeneration(changeGeneration)) return;
     if (string.IsNullOrWhiteSpace(token))
     {
-      if (_isAuthenticated || _window?.Page is AppShell)
+      if (_isAuthenticated || _window?.Page is AppShell || _completionPage is not null || _authPage is null)
       {
-        await ShowAuthAsync(NextRoutingGeneration()).ConfigureAwait(false);
+        await ShowAuthAsync(changeGeneration).ConfigureAwait(false);
       }
 
       return;
@@ -373,6 +471,8 @@ public sealed class AuthRootCoordinator : IDisposable
   }
 
   private void OnWindowDestroying(object? sender, EventArgs e) => Dispose();
+  private void OnWindowActivated(object? sender, EventArgs e) => _social.SetForeground(true);
+  private void OnWindowDeactivated(object? sender, EventArgs e) => _social.SetForeground(false);
 
   private async Task RunOnWindowThreadAsync(Action action)
   {
@@ -403,7 +503,11 @@ public sealed class AuthRootCoordinator : IDisposable
     await completion.Task.ConfigureAwait(false);
   }
 
-  private long NextRoutingGeneration() => Interlocked.Increment(ref _routingGeneration);
+  private long NextRoutingGeneration()
+  {
+    _profileCompletion.CancelPendingWork();
+    return Interlocked.Increment(ref _routingGeneration);
+  }
 
   private bool IsCurrentGeneration(long generation) => generation == Volatile.Read(ref _routingGeneration);
 
@@ -451,6 +555,15 @@ public sealed class AuthRootCoordinator : IDisposable
     _authPage = null;
   }
 
+  private void DetachCompletionPage()
+  {
+    if (_completionPage is null) return;
+    _completionPage.Saved -= OnProfileSaved;
+    _completionPage.Cancelled -= OnProfileCancelled;
+    _completionPage.Dispose();
+    _completionPage = null;
+  }
+
   public void Dispose()
   {
     if (_disposed)
@@ -463,6 +576,8 @@ public sealed class AuthRootCoordinator : IDisposable
     if (_window is not null)
     {
       _window.Destroying -= OnWindowDestroying;
+      _window.Activated -= OnWindowActivated;
+      _window.Deactivated -= OnWindowDeactivated;
     }
 
     if (_bootstrapPage is not null)
@@ -474,6 +589,10 @@ public sealed class AuthRootCoordinator : IDisposable
 
     ClearActiveCoordinator(this);
     DetachAuthPage();
+    DetachCompletionPage();
+    _activeShell?.RetireProfilePages();
+    _profileCompletion.Dispose();
+    _social.Stop();
     var restore = Interlocked.Exchange(ref _restoreCts, null);
     restore?.Cancel();
     restore?.Dispose();

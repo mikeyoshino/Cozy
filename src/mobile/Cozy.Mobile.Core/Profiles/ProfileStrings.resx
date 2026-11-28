@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="profile.title" xml:space="preserve"><value>Profile</value></data>
+  <data name="profile.complete" xml:space="preserve"><value>Complete your profile</value></data>
+  <data name="profile.edit" xml:space="preserve"><value>Edit profile</value></data>
+  <data name="profile.name" xml:space="preserve"><value>Display name</value></data>
+  <data name="profile.bio" xml:space="preserve"><value>About you</value></data>
+  <data name="profile.birth_date" xml:space="preserve"><value>Birth date (private, optional)</value></data>
+  <data name="profile.birth_date.required" xml:space="preserve"><value>Birth date (private, required for profile completion)</value></data>
+  <data name="profile.completion.required.birth_date" xml:space="preserve"><value>Your private birth date is still required to complete your profile.</value></data>
+  <data name="profile.completion.required.preferences" xml:space="preserve"><value>Select at least one music preference to complete your profile.</value></data>
+  <data name="profile.completion.required.both" xml:space="preserve"><value>Your private birth date and music preferences are still required to complete your profile.</value></data>
+  <data name="profile.birth_date.privacy" xml:space="preserve"><value>Your birth date stays private. Only your self-declared age may appear publicly. You can sign up under 20; age 20+ applies only to Party admission.</value></data>
+  <data name="profile.birth_date.clear" xml:space="preserve"><value>Remove birth date</value></data>
+  <data name="profile.birth_date.none" xml:space="preserve"><value>Not provided</value></data>
+  <data name="profile.genres" xml:space="preserve"><value>Music preferences</value></data>
+  <data name="profile.save" xml:space="preserve"><value>Save profile</value></data>
+  <data name="profile.retry" xml:space="preserve"><value>Retry loading</value></data>
+  <data name="profile.reload" xml:space="preserve"><value>Reload server profile (discard edits)</value></data>
+  <data name="profile.cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="profile.cancel_work" xml:space="preserve"><value>Cancel request</value></data>
+  <data name="profile.sign_out" xml:space="preserve"><value>Sign out</value></data>
+  <data name="profile.member" xml:space="preserve"><value>Cozy member</value></data>
+  <data name="profile.photos.empty" xml:space="preserve"><value>No published photos</value></data>
+  <data name="profile.photos.metadata" xml:space="preserve"><value>Published photo metadata exists; photo display is not available yet.</value></data>
+  <data name="profile.avatar.empty" xml:space="preserve"><value>No avatar</value></data>
+  <data name="profile.avatar.metadata" xml:space="preserve"><value>Avatar metadata exists; image display is not available yet.</value></data>
+  <data name="profile.error.load" xml:space="preserve"><value>We could not load your profile or music choices. Your session is still valid. Please retry.</value></data>
+  <data name="profile.error.save" xml:space="preserve"><value>Your profile was not saved. Your edits are kept. Please retry.</value></data>
+  <data name="profile.error.conflict" xml:space="preserve"><value>Your profile changed elsewhere. Your edits are kept. Reload the server profile before saving again; reloading discards your local edits.</value></data>
+  <data name="profile.error.validation" xml:space="preserve"><value>Use a name of 1–80 characters, a bio up to 500 characters, and at least one music choice. Birth date cannot be in the future.</value></data>
+  <data name="profile.error.network" xml:space="preserve"><value>Cannot connect. Your profile was not saved. Your session and edits are kept. Please retry.</value></data>
+  <data name="profile.error.timeout" xml:space="preserve"><value>The request timed out. Please reload to check the server profile before retrying.</value></data>
+  <data name="profile.error.storage" xml:space="preserve"><value>Secure storage is unavailable. Please retry; no profile changes were confirmed.</value></data>
+  <data name="profile.error.session" xml:space="preserve"><value>Your account changed or you signed out. Reopen your profile to continue.</value></data>
+  <data name="profile.error.cancelled" xml:space="preserve"><value>Request cancelled. Reload to check for any server changes before retrying.</value></data>
+</root>

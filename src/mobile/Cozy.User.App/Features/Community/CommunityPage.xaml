@@ -1,71 +1,31 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<ContentPage
+<community:SocialPage
     x:Class="Cozy.User.App.Features.Community.CommunityPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:community="clr-namespace:Cozy.User.App.Features.Community"
+    xmlns:social="clr-namespace:Cozy.Mobile.Core.Social;assembly=Cozy.Mobile.Core"
     xmlns:controls="clr-namespace:Cozy.User.App.Controls"
-    Shell.NavBarIsVisible="False"
-    Shell.TabBarIsVisible="False"
-    Title="สังคม">
-
-    <Grid>
-        <Grid
-            Padding="0,14,0,96"
-            RowDefinitions="Auto,*">
-
-            <Label
-                Padding="22,0"
-                Style="{StaticResource PageTitle}"
-                Text="สังคม" />
-
-            <VerticalStackLayout
-                Grid.Row="1"
-                Padding="38,0"
-                Spacing="10"
-                VerticalOptions="Center">
-                <Border
-                    BackgroundColor="{StaticResource CozySoft}"
-                    HeightRequest="76"
-                    HorizontalOptions="Center"
-                    StrokeShape="RoundRectangle 38"
-                    StrokeThickness="0"
-                    WidthRequest="76">
-                    <Label
-                        FontFamily="MaterialIcons"
-                        FontSize="32"
-                        HorizontalOptions="Center"
-                        Text="{StaticResource IconPeople}"
-                        TextColor="{StaticResource CozyAccent}"
-                        VerticalOptions="Center" />
-                </Border>
-                <Label
-                    Margin="0,6,0,0"
-                    FontAttributes="Bold"
-                    FontSize="20"
-                    HorizontalTextAlignment="Center"
-                    Text="สังคม" />
-                <Border
-                    Padding="10,5"
-                    BackgroundColor="{StaticResource CozySoft}"
-                    HorizontalOptions="Center"
-                    StrokeShape="RoundRectangle 14"
-                    StrokeThickness="0">
-                    <Label
-                        CharacterSpacing="0.4"
-                        FontSize="11"
-                        Text="เร็ว ๆ นี้"
-                        TextColor="{StaticResource CozySubDeep}" />
-                </Border>
-                <Label
-                    FontSize="12"
-                    HorizontalTextAlignment="Center"
-                    LineHeight="1.5"
-                    Text="พื้นที่สำหรับคุยและนัดเจอกับคนที่ชอบเพลงเดียวกัน กำลังจะมาเร็ว ๆ นี้"
-                    TextColor="{StaticResource CozySub}" />
-            </VerticalStackLayout>
+    Title="{x:Static social:SocialText.Title}" Shell.NavBarIsVisible="False" Shell.TabBarIsVisible="False"
+    BackgroundColor="#101010">
+    <Grid RowDefinitions="Auto,Auto,Auto,*,Auto">
+        <Grid Padding="22,16,22,8" ColumnDefinitions="*,Auto">
+            <Label Text="{x:Static social:SocialText.Title}" Style="{StaticResource PageTitle}" />
+            <Label Grid.Column="1" Text="{x:Static social:SocialText.Tagline}" FontSize="12" TextColor="#A8A8A8" VerticalOptions="Center" />
         </Grid>
-
-        <controls:CozyTabBar ActiveRoute="community" />
+        <Grid x:Name="Tabs" Grid.Row="1" ColumnDefinitions="*,*,*" ColumnSpacing="8" Padding="18,6">
+            <Button x:Name="ChatTab" Text="{x:Static social:SocialText.Chat}" Clicked="ChatClicked" AutomationId="SocialChatTab" />
+            <Button x:Name="FriendsTab" Grid.Column="1" Text="{x:Static social:SocialText.Friends}" Clicked="FriendsClicked" AutomationId="SocialFriendsTab" />
+            <Button x:Name="PartyTab" Grid.Column="2" Text="{x:Static social:SocialText.Party}" Clicked="PartyClicked" AutomationId="SocialPartyTab" />
+        </Grid>
+        <VerticalStackLayout x:Name="Filters" Grid.Row="2" Padding="18,4" Spacing="6" />
+        <Grid Grid.Row="3">
+            <CollectionView x:Name="Rows" SelectionMode="Single" SelectionChanged="RowSelected" RemainingItemsThreshold="5"
+                            RemainingItemsThresholdReached="MoreRows" ItemSizingStrategy="MeasureFirstItem" />
+            <Button x:Name="CreateButton" Text="+" FontSize="24" WidthRequest="56" HeightRequest="56" CornerRadius="28"
+                    HorizontalOptions="End" VerticalOptions="End" Margin="22" IsVisible="False"
+                    Clicked="CreateClicked" AutomationId="SocialCreateParty" BackgroundColor="#E64853" TextColor="#F3F3F3" />
+        </Grid>
+        <controls:CozyTabBar Grid.Row="4" ActiveRoute="community" BookingShortcut="True" />
     </Grid>
-
-</ContentPage>
+</community:SocialPage>

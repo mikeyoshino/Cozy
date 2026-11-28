@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="social.title" xml:space="preserve"><value>Social</value></data>
+  <data name="social.tagline" xml:space="preserve"><value>good company.</value></data>
+  <data name="social.chat" xml:space="preserve"><value>Chat</value></data>
+  <data name="social.friends" xml:space="preserve"><value>Friends</value></data>
+  <data name="social.party" xml:space="preserve"><value>Party</value></data>
+  <data name="social.back" xml:space="preserve"><value>‹ Back</value></data>
+  <data name="social.close" xml:space="preserve"><value>Close</value></data>
+  <data name="social.cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="social.retry" xml:space="preserve"><value>Retry</value></data>
+  <data name="social.ok" xml:space="preserve"><value>OK</value></data>
+  <data name="social.profile" xml:space="preserve"><value>Profile</value></data>
+  <data name="social.notifications" xml:space="preserve"><value>Notifications</value></data>
+  <data name="social.loading" xml:space="preserve"><value>Loading…</value></data>
+  <data name="social.saved" xml:space="preserve"><value>Saved on server</value></data>
+  <data name="social.pending" xml:space="preserve"><value>Pending — waiting for server</value></data>
+  <data name="social.failed" xml:space="preserve"><value>Failed — tap to retry</value></data>
+  <data name="social.offline_retry" xml:space="preserve"><value>Offline — tap to retry</value></data>
+  <data name="social.unconfirmed" xml:space="preserve"><value>Not confirmed — tap to retry</value></data>
+  <data name="social.read" xml:space="preserve"><value>Read</value></data>
+  <data name="social.not_read" xml:space="preserve"><value>Not read yet</value></data>
+  <data name="social.read_count" xml:space="preserve"><value>Read by {0} of {1}</value></data>
+  <data name="social.receipts" xml:space="preserve"><value>Read receipts</value></data>
+  <data name="social.more_readers" xml:space="preserve"><value>More readers</value></data>
+  <data name="social.write" xml:space="preserve"><value>Write a message…</value></data>
+  <data name="social.send" xml:space="preserve"><value>Send message</value></data>
+  <data name="social.message_text" xml:space="preserve"><value>Message text</value></data>
+  <data name="social.options" xml:space="preserve"><value>Conversation options</value></data>
+  <data name="social.add_image" xml:space="preserve"><value>Add private image</value></data>
+  <data name="social.new_messages" xml:space="preserve"><value>New messages ↓</value></data>
+  <data name="social.direct" xml:space="preserve"><value>Direct conversation</value></data>
+  <data name="social.party_conversation" xml:space="preserve"><value>Party conversation</value></data>
+  <data name="social.introduction" xml:space="preserve"><value>Introduction — a text reply allows chat</value></data>
+  <data name="social.wait_reply" xml:space="preserve"><value>Wait for their reply</value></data>
+  <data name="social.reply_allow" xml:space="preserve"><value>Reply to allow chat</value></data>
+  <data name="social.introduction_wait" xml:space="preserve"><value>Wait for their reply before sending another introduction.</value></data>
+  <data name="social.introduction_text" xml:space="preserve"><value>Introductions and accepting replies must be text only.</value></data>
+  <data name="social.section.incoming" xml:space="preserve"><value>AWAITING YOUR REPLY</value></data>
+  <data name="social.section.waiting" xml:space="preserve"><value>WAITING FOR A REPLY</value></data>
+  <data name="social.section.established" xml:space="preserve"><value>CONVERSATIONS</value></data>
+  <data name="social.empty_chat" xml:space="preserve"><value>No conversations yet. Meet someone in Friends.</value></data>
+  <data name="social.empty_friends" xml:space="preserve"><value>No shared tastes yet. Edit your music preferences in Profile.</value></data>
+  <data name="social.empty_parties" xml:space="preserve"><value>No parties here yet. Create your night with +.</value></data>
+  <data name="social.shared_taste" xml:space="preserve"><value>People who share your taste in music</value></data>
+  <data name="social.age_privacy" xml:space="preserve"><value>Age is self-declared. Full birth dates stay private.</value></data>
+  <data name="social.age" xml:space="preserve"><value>Age {0} (self-declared)</value></data>
+  <data name="social.age_people" xml:space="preserve"><value>Age {0}+ · {1} / {2} people</value></data>
+  <data name="social.age_range_people" xml:space="preserve"><value>Age {0}–{1} · {2} / {3} people</value></data>
+  <data name="social.host_counts" xml:space="preserve"><value>Host counts as one. Only approved members enter party chat.</value></data>
+  <data name="social.host_seats" xml:space="preserve"><value>Host counts as one. Pending requests do not occupy seats or unlock chat.</value></data>
+  <data name="social.host_approval" xml:space="preserve"><value>Host approval required</value></data>
+  <data name="social.tonight" xml:space="preserve"><value>Tonight</value></data>
+  <data name="social.upcoming" xml:space="preserve"><value>Upcoming</value></data>
+  <data name="social.mine" xml:space="preserve"><value>Mine</value></data>
+  <data name="social.create_party" xml:space="preserve"><value>Create party</value></data>
+  <data name="social.create_night" xml:space="preserve"><value>Create your night</value></data>
+  <data name="social.party_name" xml:space="preserve"><value>Party name</value></data>
+  <data name="social.party_place" xml:space="preserve"><value>Venue or meeting place</value></data>
+  <data name="social.people" xml:space="preserve"><value>People including you</value></data>
+  <data name="social.optional" xml:space="preserve"><value>Optional</value></data>
+  <data name="social.date_time" xml:space="preserve"><value>Date &amp; time — Bangkok time</value></data>
+  <data name="social.total_people" xml:space="preserve"><value>Total people — includes you as host</value></data>
+  <data name="social.minimum_age" xml:space="preserve"><value>Minimum age — 20+ required</value></data>
+  <data name="social.maximum_age" xml:space="preserve"><value>Maximum age — optional</value></data>
+  <data name="social.party_rules" xml:space="preserve"><value>No app-imposed capacity maximum. Age is self-declared.
+Host approval unlocks chat. Ends six hours after the start.</value></data>
+  <data name="social.party_validation" xml:space="preserve"><value>Choose at least 2 people and a minimum age of 20.</value></data>
+  <data name="social.open_party_chat" xml:space="preserve"><value>Open party chat</value></data>
+  <data name="social.end_party" xml:space="preserve"><value>End party</value></data>
+  <data name="social.cancel_party" xml:space="preserve"><value>Cancel party</value></data>
+  <data name="social.leave_party" xml:space="preserve"><value>Leave party</value></data>
+  <data name="social.withdraw" xml:space="preserve"><value>Withdraw request</value></data>
+  <data name="social.request" xml:space="preserve"><value>Request to join</value></data>
+  <data name="social.requests" xml:space="preserve"><value>Pending requests — tap a person to approve or reject</value></data>
+  <data name="social.approve" xml:space="preserve"><value>Approve</value></data>
+  <data name="social.reject" xml:space="preserve"><value>Reject</value></data>
+  <data name="social.state.open" xml:space="preserve"><value>Open</value></data>
+  <data name="social.state.pending" xml:space="preserve"><value>Pending</value></data>
+  <data name="social.state.approved" xml:space="preserve"><value>Approved</value></data>
+  <data name="social.state.rejected" xml:space="preserve"><value>Rejected</value></data>
+  <data name="social.state.withdrawn" xml:space="preserve"><value>Withdrawn</value></data>
+  <data name="social.state.removed" xml:space="preserve"><value>Removed</value></data>
+  <data name="social.state.left" xml:space="preserve"><value>Left</value></data>
+  <data name="social.state.ended" xml:space="preserve"><value>Ended</value></data>
+  <data name="social.state.cancelled" xml:space="preserve"><value>Cancelled</value></data>
+  <data name="social.state.canceled" xml:space="preserve"><value>Cancelled</value></data>
+  <data name="social.state.full" xml:space="preserve"><value>Full</value></data>
+  <data name="social.state.host" xml:space="preserve"><value>Host</value></data>
+  <data name="social.state.unknown" xml:space="preserve"><value>Unavailable</value></data>
+  <data name="social.access_revoked" xml:space="preserve"><value>Access revoked. You can no longer view or send messages in this conversation.</value></data>
+  <data name="social.offline" xml:space="preserve"><value>Offline. Saved drafts are kept; retry when connected.</value></data>
+  <data name="social.timeout" xml:space="preserve"><value>Connection timed out. Try again.</value></data>
+  <data name="social.drafts.secure" xml:space="preserve"><value>Secure drafts cannot be opened. Do not clear app storage; contact support.</value></data>
+  <data name="social.drafts.storage" xml:space="preserve"><value>Secure draft storage is unavailable. Drafts are kept; retry when storage is available.</value></data>
+  <data name="social.drafts.limit" xml:space="preserve"><value>Retry or resolve your pending messages first.</value></data>
+  <data name="social.drafts.photo_limit" xml:space="preserve"><value>Retry pending photo uploads before adding more.</value></data>
+  <data name="social.error.sign_in" xml:space="preserve"><value>Please sign in again.</value></data>
+  <data name="social.error.conflict" xml:space="preserve"><value>This has changed. Reload and try again.</value></data>
+  <data name="social.error.validation" xml:space="preserve"><value>Check the details and try again.</value></data>
+  <data name="social.error.rate" xml:space="preserve"><value>Too many requests. Wait a moment and retry.</value></data>
+  <data name="social.error.retry" xml:space="preserve"><value>Unable to complete this action. Your draft is kept; retry.</value></data>
+  <data name="social.attachment_unavailable" xml:space="preserve"><value>Image processing is unavailable. Your draft is kept; retry later.</value></data>
+  <data name="social.party_unavailable" xml:space="preserve"><value>This party is unavailable. Return to the party list.</value></data>
+  <data name="social.party_closed" xml:space="preserve"><value>This party is closed.</value></data>
+  <data name="social.party_age_ineligible" xml:space="preserve"><value>Your self-declared age does not meet this party's age requirements.</value></data>
+  <data name="social.profile_incomplete" xml:space="preserve"><value>Complete your profile before continuing.</value></data>
+  <data name="social.invalid_genres" xml:space="preserve"><value>Some selected genres are no longer available. Reload your music preferences.</value></data>
+  <data name="social.photo" xml:space="preserve"><value>Photo</value></data>
+  <data name="social.private_photo" xml:space="preserve"><value>Private photo</value></data>
+  <data name="social.private_unavailable" xml:space="preserve"><value>Private image unavailable</value></data>
+  <data name="social.photo_types" xml:space="preserve"><value>Choose a JPEG, PNG or WebP image.</value></data>
+  <data name="social.private_size" xml:space="preserve"><value>Private images are limited to 10 MiB.</value></data>
+  <data name="social.uploading_private" xml:space="preserve"><value>Uploading private image…</value></data>
+  <data name="social.processing_private" xml:space="preserve"><value>Processing image securely…</value></data>
+  <data name="social.saving" xml:space="preserve"><value>Saving message…</value></data>
+  <data name="social.block" xml:space="preserve"><value>Block</value></data>
+  <data name="social.report" xml:space="preserve"><value>Report</value></data>
+  <data name="social.report_reason" xml:space="preserve"><value>Report reason</value></data>
+  <data name="social.report_profile" xml:space="preserve"><value>Report profile</value></data>
+  <data name="social.report.harassment" xml:space="preserve"><value>Harassment</value></data>
+  <data name="social.report.spam" xml:space="preserve"><value>Spam</value></data>
+  <data name="social.report.unsafe" xml:space="preserve"><value>Unsafe content</value></data>
+  <data name="social.report.other" xml:space="preserve"><value>Other</value></data>
+  <data name="social.report_saved" xml:space="preserve"><value>Report saved for moderation.</value></data>
+  <data name="social.open_profile_safety" xml:space="preserve"><value>Open the person's profile to block or report.</value></data>
+  <data name="social.music_together" xml:space="preserve"><value>Music brings us together.</value></data>
+  <data name="social.music_common" xml:space="preserve"><value>MUSIC IN COMMON</value></data>
+  <data name="social.favorite_artists" xml:space="preserve"><value>FAVORITE ARTISTS</value></data>
+  <data name="social.say_hello" xml:space="preserve"><value>Say hello</value></data>
+  <data name="social.profile_rules" xml:space="preserve"><value>One text introduction until they reply.
+Age is self-declared. Full birth dates stay private.</value></data>
+  <data name="social.avatar" xml:space="preserve"><value>Public profile avatar</value></data>
+  <data name="social.public_photo_number" xml:space="preserve"><value>Public profile photo {0}</value></data>
+  <data name="social.public_photos" xml:space="preserve"><value>Public profile photos</value></data>
+  <data name="social.public_rules" xml:space="preserve"><value>Up to 9 photos. These are explicitly public, not chat images.
+Tap a photo to set your avatar or remove public access.</value></data>
+  <data name="social.add_public" xml:space="preserve"><value>+ Add public photo</value></data>
+  <data name="social.avatar_options" xml:space="preserve"><value>Avatar — options</value></data>
+  <data name="social.photo_options" xml:space="preserve"><value>Photo — options</value></data>
+  <data name="social.public_photo" xml:space="preserve"><value>Public profile photo</value></data>
+  <data name="social.set_avatar" xml:space="preserve"><value>Set avatar</value></data>
+  <data name="social.remove" xml:space="preserve"><value>Remove</value></data>
+  <data name="social.public_limit" xml:space="preserve"><value>Remove a photo before adding another (maximum 9).</value></data>
+  <data name="social.public_size" xml:space="preserve"><value>Public photos are limited to 6 MiB.</value></data>
+  <data name="social.uploading_public" xml:space="preserve"><value>Uploading public photo…</value></data>
+  <data name="social.processing_public" xml:space="preserve"><value>Processing photo… Not published yet.</value></data>
+  <data name="social.public_processing_failed" xml:space="preserve"><value>Photo processing is unavailable. It was not published; retry later.</value></data>
+  <data name="social.public_published" xml:space="preserve"><value>Public photo published.</value></data>
+  <data name="social.session.signed_out" xml:space="preserve"><value>Signed out</value></data>
+  <data name="social.session.connecting" xml:space="preserve"><value>Connecting</value></data>
+  <data name="social.session.connected" xml:space="preserve"><value>Connected</value></data>
+  <data name="social.session.reconnecting" xml:space="preserve"><value>Reconnecting — messages remain saved</value></data>
+  <data name="social.push.unconfigured" xml:space="preserve"><value>Notifications are not configured.</value></data>
+  <data name="social.push.capability" xml:space="preserve"><value>Push capability is unavailable.</value></data>
+  <data name="social.push.fcm" xml:space="preserve"><value>Notifications unconfigured — FCM service configuration required.</value></data>
+  <data name="social.push.firebase" xml:space="preserve"><value>Notifications unconfigured — external Firebase app configuration required.</value></data>
+  <data name="social.push.permission" xml:space="preserve"><value>Notifications disabled — grant permission in settings.</value></data>
+  <data name="social.push.apns" xml:space="preserve"><value>Notifications unconfigured — APNs service configuration required.</value></data>
+  <data name="social.push.offline" xml:space="preserve"><value>Notification registration is offline; retry in settings.</value></data>
+  <data name="social.push.unavailable" xml:space="preserve"><value>Notifications unavailable. Check provider and device configuration.</value></data>
+  <data name="social.push.enabled" xml:space="preserve"><value>Private generic notifications enabled.</value></data>
+  <data name="social.push.failed" xml:space="preserve"><value>Notification registration failed; retry in settings.</value></data>
+  <data name="social.push.cleanup_retry" xml:space="preserve"><value>Device notification removal was not confirmed. You are still signed in; retry sign out when connected.</value></data>
+  <data name="social.push.removed" xml:space="preserve"><value>Device notifications removed.</value></data>
+  <data name="social.push.obsolete" xml:space="preserve"><value>Notification is obsolete or access was revoked.</value></data>
+  <data name="social.push.deferred" xml:space="preserve"><value>Notification will open after connection is restored.</value></data>
+</root>

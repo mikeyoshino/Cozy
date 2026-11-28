@@ -17,14 +17,19 @@ public sealed class AuthenticationMigrationTests
     await using var test = await AuthTestDatabase.CreateAsync();
     await using var db = test.Open();
     var migrations = db.Database.GetMigrations().ToArray();
+    var authenticationIndex = Array.FindIndex(migrations,
+      migration => migration.EndsWith("_EmailAndOtpAuthentication", StringComparison.Ordinal));
+    Assert.InRange(authenticationIndex, 1, migrations.Length - 1);
     var migrator = db.GetService<IMigrator>();
-    await migrator.MigrateAsync(migrations[^2], Ct);
+    await migrator.MigrateAsync(migrations[authenticationIndex - 1], Ct);
     var id = Guid.NewGuid();
     var created = new DateTimeOffset(2020, 1, 2, 3, 4, 5, TimeSpan.Zero);
     await db.Database.ExecuteSqlInterpolatedAsync(
       $"INSERT INTO users (id, phone_number, display_name, role, is_verified, created_at) VALUES ({id}, '0812345678', 'Legacy owner', 1, true, {created})", Ct);
-    await migrator.MigrateAsync(migrations[^1], Ct);
-    var user = await db.Users.SingleAsync(Ct);
+    await migrator.MigrateAsync(migrations[authenticationIndex], Ct);
+    // Read only columns present at this historical authentication migration boundary.
+    var user = await db.Users.Select(user => new
+      { user.Id, user.PhoneNumber, user.Role, user.IsVerified, user.CreatedAt, user.Email, user.PasswordHash }).SingleAsync(Ct);
     Assert.Equal(id, user.Id.Value);
     Assert.Equal("0812345678", user.PhoneNumber);
     Assert.Equal(UserRole.Store, user.Role);
@@ -66,9 +71,13 @@ public sealed class AuthenticationMigrationTests
     db.Users.Add(User.RegisterEmail("member@example.com", test.Hasher.Hash("long password"), "Member"));
     await db.SaveChangesAsync(Ct);
     var migrations = db.Database.GetMigrations().ToArray();
-    await Assert.ThrowsAsync<PostgresException>(() => db.GetService<IMigrator>().MigrateAsync(migrations[^2], Ct));
+    var authenticationIndex = Array.FindIndex(migrations,
+      migration => migration.EndsWith("_EmailAndOtpAuthentication", StringComparison.Ordinal));
+    Assert.InRange(authenticationIndex, 1, migrations.Length - 1);
+    await Assert.ThrowsAsync<PostgresException>(() =>
+      db.GetService<IMigrator>().MigrateAsync(migrations[authenticationIndex - 1], Ct));
     await using var observer = test.Open();
-    var saved = await observer.Users.SingleAsync(Ct);
+    var saved = await observer.Users.Select(user => new { user.PhoneNumber, user.Email }).SingleAsync(Ct);
     Assert.Null(saved.PhoneNumber);
     Assert.Equal("member@example.com", saved.Email);
   }

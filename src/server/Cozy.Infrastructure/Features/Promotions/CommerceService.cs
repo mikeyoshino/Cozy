@@ -5,6 +5,7 @@ using Cozy.Application.Features.Promotions;
 using Cozy.Contracts.Club;
 using Cozy.Contracts.Features.Bookings;
 using Cozy.Contracts.Features.Promotions;
+using Cozy.Domain.Common;
 using Cozy.Domain.Features.Promotions;
 using Cozy.Infrastructure.Features.VenueMemberships;
 using Cozy.Infrastructure.Features.Gigs;
@@ -43,7 +44,7 @@ public sealed partial class CommerceService(IUnitOfWork unitOfWork, ICommerceRep
       // PostgreSQL timestamps retain microseconds. Return the same instant on the first
       // response and on a subsequent read, including repeat front-desk scans.
       var value = clock.GetUtcNow();
-      return value.AddTicks(-(value.Ticks % TimeSpan.TicksPerMicrosecond));
+      return TimestampPrecision.TruncateToMicroseconds(value);
     }
   }
 

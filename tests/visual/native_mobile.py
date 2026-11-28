@@ -23,13 +23,26 @@ OUT = Path(os.environ.get("COZY_NATIVE_OUTPUT", ROOT / ".temp/native-migration/d
 OUT.mkdir(parents=True, exist_ok=True)
 ADB = os.environ.get("ADB", r"C:\Program Files (x86)\Android\android-sdk\platform-tools\adb.exe")
 APP_PACKAGE = os.environ.get("COZY_NATIVE_PACKAGE", "com.cozy.user")
+DEVICE = os.environ.get("COZY_NATIVE_DEVICE")
 
 
 def adb(*args):
-    return subprocess.check_output([ADB, *args], timeout=20)
+    target = ["-s", DEVICE] if DEVICE else []
+    return subprocess.check_output([ADB, *target, *args], timeout=20)
+
+
+def social_text(key):
+    locale = os.environ.get("COZY_NATIVE_SOCIAL_LOCALE", "th")
+    resource = "SocialStrings.resx" if locale == "en" else "SocialStrings.th.resx"
+    labels = {node.get("name"): node.findtext("value") for node in ET.parse(
+        ROOT / "src/mobile/Cozy.Mobile.Core/Social" / resource).findall("data")}
+    assert key in labels, "Missing real Social resource: " + key
+    return labels[key]
 
 
 def launch_app():
+    adb("shell", "input", "keyevent", "224")
+    adb("shell", "input", "keyevent", "82")
     result = adb("shell", "cmd", "package", "resolve-activity",
                  "--brief", APP_PACKAGE).decode().strip().splitlines()
     activity = result[-1] if result else ""
@@ -120,6 +133,70 @@ def logout():
     assert_signed_out()
 
 
+def profile_scroll_to(value, upwards=False):
+    """Find a real native profile control, scrolling the existing page only."""
+    size = re.search(r"(\d+)x(\d+)", adb("shell", "wm", "size").decode())
+    assert size
+    width, height = map(int, size.groups())
+    for attempt in range(8):
+        root, _ = tree()
+        for node in root.iter("node"):
+            if any(value in node.get(key, "") for key in ("resource-id", "content-desc", "text", "class")) \
+                    and node.get("bounds") not in {"", "[0,0][0,0]"}:
+                return node
+        start, end = (.32, .78) if upwards else (.78, .32)
+        adb("shell", "input", "swipe", str(width // 2), str(int(height * start)),
+            str(width // 2), str(int(height * end)), "350")
+        time.sleep(.3)
+    raise AssertionError("Native profile control not found: " + value)
+
+
+def select_profile_genre():
+    profile_scroll_to("android.widget.CheckBox")
+    root, _ = tree()
+    choices = [node for node in root.iter("node") if node.get("class") == "android.widget.CheckBox"]
+    assert choices, "No real API genre choices rendered"
+    first = choices[0]
+    x1, y1, x2, y2 = map(int, re.findall(r"\d+", first.get("bounds", "")))
+    densities = re.findall(r"(?:Physical|Override) density:\s*(\d+)", adb("shell", "wm", "density").decode())
+    assert densities and min(x2 - x1, y2 - y1) / (int(densities[-1]) / 160) >= 47, \
+        "Genre checkbox must offer at least a 48 dp target"
+    if first.get("checked") != "true":
+        adb("shell", "input", "tap", str((x1 + x2) // 2), str((y1 + y2) // 2))
+
+
+def complete_profile_preferences():
+    """Required completion flags cannot be bypassed with a null birth date."""
+    find("profile-name-editor", timeout=90, contains=True)
+    enter_field("profile-name-editor", "Native Preferences", replace=True)
+    profile_scroll_to("profile-bio")
+    enter_field("profile-bio", "Real native profile preferences", replace=True)
+    select_profile_genre()
+    profile_scroll_to("profile-save")
+    tap("profile-save", contains=True)
+    error = find("profile-error", timeout=18, contains=True)
+    labels = {node.get("name"): node.findtext("value") for node in ET.parse(
+        ROOT / "src/mobile/Cozy.Mobile.Core/Profiles/ProfileStrings.th-TH.resx").findall("data")}
+    assert labels["profile.completion.required.birth_date"] in error.get("text", ""), \
+        "Completion must explicitly explain the remaining required birth date"
+    root, _ = tree()
+    assert not any(node.get("content-desc") == "สร้างโพสต์" for node in root.iter("node")), \
+        "Null DOB bypassed required profile completion"
+    capture("profile-null-dob-completion-blocked")
+    profile_scroll_to("profile-birth-date", upwards=True)
+    tap("profile-birth-date", contains=True)
+    # Choosing today deliberately proves signup is not restricted to age 20+.
+    tap("android:id/button1", contains=True)
+    profile_scroll_to("profile-birth-date-text")
+    date_node = find("profile-birth-date-text", contains=True)
+    assert str(time.localtime().tm_year + 543) in date_node.get("text", ""), \
+        "Thai date display must use the Buddhist year, not change the stored date"
+    profile_scroll_to("profile-save")
+    capture("profile-preferences-before-save")
+    tap("profile-save", contains=True)
+    find("สร้างโพสต์", timeout=90)
+
+
 def auth():
     """Exercise mandatory gating and real email signup/login; never clear app data."""
     (OUT / "auth-results.json").unlink(missing_ok=True)
@@ -133,6 +210,7 @@ def auth():
     enter_field("auth-password-editor", password)
     capture("auth-signup-email")
     tap("auth-submit-email", contains=True)
+    complete_profile_preferences()
     find("สร้างโพสต์", timeout=90)
     capture("auth-email-accepted")
     adb("shell", "am", "force-stop", APP_PACKAGE)
@@ -253,6 +331,7 @@ def auth_phone():
     capture("auth-phone-invalid-code")
     enter_field("auth-otp-editor", otp, replace=True)
     tap("auth-verify", contains=True)
+    complete_profile_preferences()
     find("สร้างโพสต์", timeout=30)
     logout()
     enter_field("auth-identifier-editor", phone)
@@ -277,6 +356,34 @@ def auth_phone():
     }, indent=2))
 
 
+def profile_preferences():
+    """Real email onboarding, complete restore, then native profile editing."""
+    (OUT / "profile-preferences-results.json").unlink(missing_ok=True)
+    auth()
+    tap("ฉัน")
+    tap("บัญชีของฉัน")
+    profile_scroll_to("profile-edit")
+    tap("profile-edit", contains=True)
+    find("profile-name-editor", timeout=90, contains=True)
+    name = "Native Edit " + uuid.uuid4().hex[:8]
+    enter_field("profile-name-editor", name, replace=True)
+    profile_scroll_to("profile-bio")
+    enter_field("profile-bio", "Edited with real native controls", replace=True)
+    profile_scroll_to("profile-save")
+    tap("profile-save", contains=True)
+    find(name, timeout=90, contains=True)
+    find("Edited with real native controls", contains=True)
+    capture("profile-preferences-edited")
+    (OUT / "profile-preferences-results.json").write_text(json.dumps({
+        "passed": True, "package": APP_PACKAGE,
+        "flows": ["real email signup", "guarded profile completion", "native DOB",
+                  "null DOB cannot bypass onboarding",
+                  "Thai Buddhist display", "real genre selection", "under-20 signup",
+                  "complete session restore", "logout/login", "native editing"],
+        "excluded": ["real SMS", "iOS", "chat", "private/public image publication"],
+    }, indent=2))
+
+
 def feed():
     (OUT / "feed-results.json").unlink(missing_ok=True)
     find("สร้างโพสต์")
@@ -297,7 +404,8 @@ def feed():
     root, _ = tree()
     assert any(n.get("class") == "android.widget.EditText" for n in root.iter("node"))
     back()
-    tap("บันทึก")
+    tap("ค้นหา")
+    tap("โพสต์ที่บันทึก")
     capture("feed-saved")
     tap("หน้าแรก")
     tap("การแจ้งเตือน")
@@ -398,7 +506,7 @@ def draft_recovery():
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--flow", choices=["snapshot", "feed", "feed-layout", "feed-text-layout", "draft", "auth", "auth-inputs", "auth-phone", "auth-lifecycle"], default="snapshot")
+    parser.add_argument("--flow", choices=["snapshot", "feed", "feed-layout", "feed-text-layout", "draft", "auth", "auth-inputs", "auth-phone", "auth-lifecycle", "profile-preferences", "social"], default="snapshot")
     parser.add_argument("--name", default="current")
     parser.add_argument("--tap")
     args = parser.parse_args()
@@ -418,5 +526,20 @@ if __name__ == "__main__":
         auth_phone()
     elif args.flow == "auth-lifecycle":
         auth_lifecycle()
+    elif args.flow == "profile-preferences":
+        profile_preferences()
+    elif args.flow == "social":
+        launch_app()
+        tap("สังคม", contains=True)
+        find("SocialChatTab", timeout=45, contains=True)
+        find("การจอง")
+        capture("social-chat-home")
+        tap("SocialFriendsTab", contains=True)
+        capture("social-friends")
+        tap("SocialPartyTab", contains=True)
+        capture("social-party")
+        tap("SocialCreateParty", contains=True)
+        find(social_text("social.create_night"))
+        capture("social-create-party")
     else:
         print(json.dumps(capture(args.name), ensure_ascii=False, indent=2))

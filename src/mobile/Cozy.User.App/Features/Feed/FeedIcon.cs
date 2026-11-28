@@ -43,6 +43,7 @@ internal sealed class FeedIcon : GraphicsView, IDrawable
       case "Like":
         M(12, 21); L(3.4f, 12.4f); C(-1.2f, 7.7f, 4.7f, 0.7f, 9.8f, 4.5f); L(12, 6.6f); L(14.1f, 4.5f);
         C(19.5f, 0.5f, 25, 7.8f, 20.6f, 12.4f); path.Close(); break;
+      case "Social":
       case "Comments":
         M(21, 11); C(21, 16, 17, 20, 12, 20); L(4, 20); L(1, 22); L(3, 15);
         C(0, 2, 17, -3, 21, 9); path.Close(); break;

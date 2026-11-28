@@ -38,6 +38,8 @@ public sealed class User : AggregateRoot<UserId>
   public UserRole Role { get; private set; }
 
   public bool IsVerified { get; private set; }
+  public bool SocialRestricted { get; private set; }
+  public void RestrictSocial() => SocialRestricted = true;
 
   public DateTimeOffset CreatedAt { get; private set; } = DateTimeOffset.UtcNow;
 

@@ -1,0 +1,19 @@
+{
+  "uid": "cozy-social-durability", "title": "Social Durability", "schemaVersion": 39, "version": 1, "editable": false,
+  "description": "Durable commits, bounded fanout and provider outcomes. Saved and provider accepted do not prove delivery or read. Backlog is replicated: use max, not sum.",
+  "tags": ["cozy", "social"], "time": {"from": "now-6h", "to": "now"}, "refresh": "30s",
+  "panels": [
+    {"id": 1, "type": "timeseries", "title": "Operations by finite outcome", "gridPos": {"x": 0, "y": 0, "w": 12, "h": 8},
+      "datasource": {"type": "prometheus", "uid": "prometheus"}, "targets": [
+        {"refId": "A", "expr": "sum by(operation,outcome)(rate(cozy_social_operations_total[$__rate_interval]))", "legendFormat": "{{operation}} {{outcome}}"}
+      ]},
+    {"id": 2, "type": "timeseries", "title": "Operation p95 (seconds)", "gridPos": {"x": 12, "y": 0, "w": 12, "h": 8},
+      "datasource": {"type": "prometheus", "uid": "prometheus"}, "fieldConfig": {"defaults": {"unit": "s"}, "overrides": []},
+      "targets": [{"refId": "A", "expr": "histogram_quantile(0.95,sum by(operation,le)(rate(cozy_social_duration_seconds_bucket[$__rate_interval])))", "legendFormat": "{{operation}}"}]},
+    {"id": 3, "type": "timeseries", "title": "Pending and terminal durable work", "gridPos": {"x": 0, "y": 8, "w": 12, "h": 8},
+      "datasource": {"type": "prometheus", "uid": "prometheus"}, "targets": [{"refId": "A", "expr": "max by(queue)(cozy_social_backlog)", "legendFormat": "{{queue}}"}]},
+    {"id": 4, "type": "timeseries", "title": "Oldest unpublished outbox age", "gridPos": {"x": 12, "y": 8, "w": 12, "h": 8},
+      "datasource": {"type": "prometheus", "uid": "prometheus"}, "fieldConfig": {"defaults": {"unit": "s"}, "overrides": []},
+      "targets": [{"refId": "A", "expr": "max(cozy_social_outbox_lag_seconds)", "legendFormat": "oldest unpublished"}]}
+  ]
+}

@@ -5,7 +5,11 @@
 
 แท็บ Radar แสดงร้านจากพิกัดที่ลงทะเบียนไว้ใน Club App ทดสอบบน Android Emulator ด้วย GPS จำลองที่ทองหล่อและแผนที่สำรองแล้ว ทั้งการปรับรัศมี เปิดรายการร้าน และดูรายละเอียดร้าน หากต้องการแผนที่ถนนของ Google ให้ตั้งค่าตามหัวข้อ Google Maps key
 
-ส่วน Feed/Profile ใช้งานได้จริงด้วย API client — Community/Marketplace ยังเป็นหน้าเปล่าเพราะฝั่ง server ยังไม่มี endpoint ให้อ่าน
+Feed and Profile use the real API client. Profile now supports saved music
+preferences and private date-only birth dates through native completion/editing.
+Community has native Chat/Friends/Party tabs, profile sheets, Party creation and
+host approval, full-screen sky-blue chat and private photo uploads. Marketplace
+remains outside this feature.
 
 ## Projects
 
@@ -32,6 +36,63 @@ else foreach (var post in result.Data!.Posts) { ... }
 - `SecureAuthStore` เก็บ token ใน `SecureStorage` (มี `InMemoryAuthStore` สำหรับ test)
 - DI: `builder.Services.AddCozyMobile(o => o.BaseUrl = "http://10.0.2.2:5080");`
 
+### Native profile completion and editing
+
+`IProfilesApi` is a focused port implemented by the same `CozyApi`, HTTP
+configuration, bearer handler and response-envelope transport as `ICozyApi`.
+It calls own-profile GET/PUT, discovery and public-profile routes.
+
+After real email/phone authentication or session restoration, incomplete profile
+flags open the native profile editor. Completion requires the remaining birth
+date and genre choices; a successful PUT that still reports incomplete does not
+advance into the application. Ordinary editing preserves the nullable birth-date
+contract. Age 20 is a Party admission policy, not a signup restriction.
+
+The editor loads actual genre IDs, preserves edits on a version conflict, and
+requires explicit reload before retrying a stale save. Loading failures keep the
+valid session and expose retry. Account/token changes cancel obsolete work and
+clear private profile state.
+
+The native date picker keeps a Gregorian date-only value for JSON/PostgreSQL;
+Thai Buddhist-year display does not convert the stored date through UTC. Public
+profiles expose self-declared age, not the full birth date. Public photo
+publication/private chat images remain separate feature boundaries.
+
+### Social session, drafts and notifications
+
+One `SocialSession` belongs to the authenticated application root, not rows or
+threads. Account changes/logout cancel transport and private page work. Reconnect
+uses authoritative forward history; read cursors are posted only for persisted
+messages actually displayed in the foreground. Draft client IDs and private upload
+bytes are stored before HTTP in an account-bound AES-GCM journal with a platform
+secure key. Failed/uncertain sends remain available for explicit retry.
+
+User Android now requires API 23+ because the Firebase Messaging 25 binding
+requires Android 6+. `Xamarin.Firebase.Messaging` is pinned to 125.0.0 to retain
+compatibility with the existing Google Maps/AndroidX graph. Supply Firebase app
+configuration externally with `COZY_FIREBASE_CONFIG`; do not commit it or service
+account keys. Request notification permission on Android 13+ in device settings.
+APNs needs an entitled/signed iOS application and external server credentials.
+`Platforms\iOS\Entitlements.plist` is connected through `CodesignEntitlements`;
+set the configured APNs environment/signing values for the intended deployment.
+`GET /api/v1/push/capability` reports unconfigured providers explicitly. An AOSP
+emulator without GMS cannot qualify real FCM delivery.
+
+Settings in Profile open explicit public photo publication or notification status.
+Initial introductions and accepting replies remain text-only. Chat content is
+downloaded with bearer authorization into bounded account/page-scoped memory,
+never a public URI image source.
+
+Device removal sends the installation proof and a persisted newer revision.
+An uncertain removal retries the same revision; an intentional new registration
+advances beyond it. A failed cleanup remains visible and does not silently clear
+the current authentication session. Party creation likewise persists an
+account-scoped `ClientCreationId` before HTTP and reuses it for uncertain retries.
+
+Owner-only public-photo processing retry is available at
+`POST /api/v1/profiles/me/photos/{id}/retry` with `expectedVersion`.
+It cannot retry Feed or private-chat media under the public-profile purpose.
+
 ## ฟอนต์
 
 UI ทั้งแอปใช้ **Google Sans** (`Google Sans Flex`, SIL OFL 1.1) — สร้าง static weight Regular/Medium/Bold
@@ -45,9 +106,16 @@ Google Sans ไม่มี glyph ไทย (เจตนา) ข้อควา
 |---|---|---|
 | `Features/Feed/FeedPage` | `GetFeedQuery` | RefreshView + CollectionView |
 | `Features/Radar/RadarPage` | `GetGenresQuery`, `SearchRadarQuery`, `GetVenueScheduleQuery` | หมุดและรายการร้านตามพิกัดที่ร้านลงทะเบียน เรียงตามระยะทาง แตะร้านเพื่อดูตารางแสดงและข้อเสนอ |
-| `Features/Profile/ProfilePage` | `GetMeQuery`, `VerifyOtpCommand` | กรอกเบอร์ → กดเข้าสู่ระบบ (OTP ตอนนี้รับ `123456`) |
+| `Features/Profile/ProfilePage` | `GetMeQuery`, `GetOwnProfileQuery`, `GetGenresQuery` | Real bio/preferences, edit action and existing session/logout behavior |
+| `Features/Profile/ProfileEditorPage` | `GetOwnProfileQuery`, `GetGenresQuery`, `UpdateOwnProfileCommand` | Native signup completion/editing, private birth date, version conflict/reload |
+| `Features/Community/CommunityPage` | Conversation lists, profile discovery and Party lists | Native Chat/Friends/Party tabs and existing app navigation |
+| `Features/Community/ConversationPage` | Messages, private attachments and read cursors | Dark incoming bubbles and sky-blue outgoing bubbles; durable retries and HTTP catch-up |
+| `Features/Community/FriendProfileSheet` | Public profile and explicitly published photos | Shared genres, self-declared age and public gallery; private DOB/chat photos remain excluded |
+| `Features/Community/CreatePartyPage`, `PartyDetailPage` | Party creation, membership requests and host approval | Capacity includes host; no product maximum; pending requests cannot enter chat |
 
-`Community` / `Marketplace` เป็น `ContentPage` เปล่า — รอ endpoint ฝั่ง server
+Community now has native Social screens. Their final device/reliability acceptance
+and production capacity qualification are separate from implementation.
+Marketplace remains outside this Social change.
 
 ## Base URL
 
@@ -111,6 +179,24 @@ tests\Cozy.Mobile.Tests\bin\Debug\net10.0\Cozy.Mobile.Tests.exe
 $env:COZY_API_URL='http://localhost:5080'
 tests\Cozy.Mobile.Tests\bin\Debug\net10.0\Cozy.Mobile.Tests.exe
 ```
+
+For native profile acceptance, use an owned device/AVD and an isolated API,
+not another developer's application or database. Build with
+`-p:ApplicationId=com.cozy.user.socialtest` and the isolated `CozyApiBaseUrl`.
+Select the device with `ANDROID_SERIAL`, set `ADB` to the installed SDK's
+platform-tools executable, and set `COZY_NATIVE_PACKAGE` to that isolated ID.
+From a signed-out state, run:
+
+```powershell
+python tests\visual\native_mobile.py --flow profile-preferences
+```
+
+The flow covers real email signup, null-birth-date completion blocking, genre
+selection, saved profile restoration and native editing. Use a separate
+`COZY_NATIVE_OUTPUT` directory for evidence. Do not clear app data to make
+restoration pass, replace `com.cozy.user`, or describe development OTP tests as
+real SMS/FCM delivery. The Android build requires the pinned SDK, the
+`maui-android` workload and a compatible JDK 21.
 
 ## TFM
 

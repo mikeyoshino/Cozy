@@ -4,6 +4,7 @@ using Cozy.Mobile.Core.Api;
 using Cozy.Mobile.Core.Auth;
 using Cozy.Mobile.Core.Location;
 using Cozy.Mobile.Core.Realtime;
+using Cozy.Mobile.Core.Profiles;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Cozy.Mobile.Shared.Auth;
@@ -28,15 +29,25 @@ public static class DependencyInjection
     services.TryAddSingleton<Func<string, string>>(_ => static key => key);
     services.AddSingleton<AuthSessionManager>();
     services.AddTransient<AuthFlowViewModel>();
+    services.AddTransient<ProfileEditorViewModel>();
+    services.AddTransient<ProfileCompletionCoordinator>();
     services.AddTransient<BearerTokenHandler>();
 
     services
-      .AddHttpClient<ICozyApi, CozyApi>(client =>
+      .AddHttpClient<CozyApi>(client =>
       {
         client.BaseAddress = new Uri(options.BaseUrl, UriKind.Absolute);
         client.Timeout = options.Timeout;
       })
       .AddHttpMessageHandler<BearerTokenHandler>();
+    services.AddTransient<ICozyApi>(provider => provider.GetRequiredService<CozyApi>());
+    services.AddTransient<IProfilesApi>(provider => provider.GetRequiredService<CozyApi>());
+    services.AddTransient<ISocialApi>(provider => provider.GetRequiredService<CozyApi>());
+    services.AddSingleton<Cozy.Mobile.Core.Social.ISendJournalStorage, Social.MauiSendJournalStorage>();
+    services.AddSingleton<Cozy.Mobile.Core.Social.SendJournal>();
+    services.AddSingleton<Cozy.Mobile.Core.Social.SocialSender>();
+    services.AddSingleton<Cozy.Mobile.Core.Social.SocialSession>(provider =>
+      new(provider.GetRequiredService<IAuthStore>(), new Uri(options.BaseUrl), provider.GetRequiredService<ILogger<Cozy.Mobile.Core.Social.SocialSession>>()));
 
     return services;
   }

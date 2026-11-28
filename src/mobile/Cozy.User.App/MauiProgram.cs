@@ -66,6 +66,11 @@ public static class MauiProgram
     builder.Services.AddTransient<AuthPage>();
     builder.Services.AddTransient<AuthRootCoordinator>();
     builder.Services.AddTransient<ProfileViewModel>();
+    builder.Services.AddTransient<ProfilePage>();
+    builder.Services.AddTransient<ProfileEditorPage>();
+    builder.Services.AddSingleton<Cozy.User.App.Features.Community.NativePushCoordinator>();
+    builder.Services.AddSingleton<Cozy.Mobile.Core.Auth.ISignOutParticipant>(provider =>
+      provider.GetRequiredService<Cozy.User.App.Features.Community.NativePushCoordinator>());
 
 #if DEBUG
     builder.Logging.AddDebug();

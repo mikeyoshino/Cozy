@@ -1,0 +1,72 @@
+name: cozy-social-capacity-${COZY_CAPACITY_SUFFIX:?isolated execution suffix required}
+services:
+  postgres:
+    image: postgres:17
+    container_name: cozy-social-capacity-${COZY_CAPACITY_SUFFIX}-postgres
+    labels:
+      cozy.social.capacity.execution: ${COZY_CAPACITY_EXECUTION:?execution identity required}
+    environment:
+      POSTGRES_USER: cozy_capacity
+      POSTGRES_DB: ${COZY_CAPACITY_DB:?owned capacity database required}
+      POSTGRES_PASSWORD: ${COZY_CAPACITY_PG_PASSWORD:?runtime secret required}
+    ports: ["127.0.0.1:57681:5432"]
+    volumes: ["postgres:/var/lib/postgresql/data"]
+    command: ["postgres", "-c", "max_connections=400", "-c", "shared_buffers=512MB"]
+    mem_limit: 3g
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cozy_capacity -d \"$${POSTGRES_DB}\""]
+      interval: 2s
+      timeout: 2s
+      retries: 60
+  redis:
+    image: redis:7-alpine
+    container_name: cozy-social-capacity-${COZY_CAPACITY_SUFFIX}-redis
+    labels:
+      cozy.social.capacity.execution: ${COZY_CAPACITY_EXECUTION}
+    environment:
+      REDIS_PASSWORD: ${COZY_CAPACITY_REDIS_PASSWORD:?runtime secret required}
+    command: ["sh", "-c", "exec redis-server --appendonly yes --requirepass \"$${REDIS_PASSWORD}\""]
+    ports: ["127.0.0.1:57682:6379"]
+    volumes: ["redis:/data"]
+    mem_limit: 1g
+  rabbit:
+    image: rabbitmq:4-management
+    container_name: cozy-social-capacity-${COZY_CAPACITY_SUFFIX}-rabbit
+    labels:
+      cozy.social.capacity.execution: ${COZY_CAPACITY_EXECUTION}
+    environment:
+      RABBITMQ_DEFAULT_USER: cozy_capacity
+      RABBITMQ_DEFAULT_PASS: ${COZY_CAPACITY_RABBIT_PASSWORD:?runtime secret required}
+    ports: ["127.0.0.1:57683:5672"]
+    volumes: ["rabbit:/var/lib/rabbitmq"]
+    mem_limit: 1g
+  telemetry:
+    image: otel/opentelemetry-collector-contrib:0.132.0
+    container_name: cozy-social-capacity-${COZY_CAPACITY_SUFFIX}-telemetry
+    labels:
+      cozy.social.capacity.execution: ${COZY_CAPACITY_EXECUTION}
+    command: ["--config=/etc/otelcol/config.yaml"]
+    ports: ["127.0.0.1:57684:4317", "127.0.0.1:57685:9464"]
+    volumes: ["./capacity.otel.yaml:/etc/otelcol/config.yaml:ro"]
+    mem_limit: 512m
+  proxy:
+    image: nginx:1.28-alpine
+    container_name: cozy-social-capacity-${COZY_CAPACITY_SUFFIX}-proxy
+    labels:
+      cozy.social.capacity.execution: ${COZY_CAPACITY_EXECUTION}
+    ports: ["127.0.0.1:53700:8080", "127.0.0.1:53701:8443"]
+    volumes:
+      - ./capacity.nginx.conf:/etc/nginx/nginx.conf:ro
+      - ${COZY_CAPACITY_TLS_DIRECTORY:?private runtime certificate directory required}:/etc/cozy/tls:ro
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    mem_limit: 1g
+volumes:
+  postgres:
+    labels:
+      cozy.social.capacity.execution: ${COZY_CAPACITY_EXECUTION}
+  redis:
+    labels:
+      cozy.social.capacity.execution: ${COZY_CAPACITY_EXECUTION}
+  rabbit:
+    labels:
+      cozy.social.capacity.execution: ${COZY_CAPACITY_EXECUTION}

@@ -15,6 +15,7 @@ public class MainActivity : MauiAppCompatActivity
     base.OnCreate(savedInstanceState);
     OnBackPressedDispatcher.AddCallback(this, new PageBackCallback(this));
     ReceiveReturn(Intent);
+    ReceiveSocial(Intent);
   }
 
   private sealed class PageBackCallback(MainActivity activity) : AndroidX.Activity.OnBackPressedCallback(true)
@@ -38,6 +39,19 @@ public class MainActivity : MauiAppCompatActivity
   {
     base.OnNewIntent(intent);
     ReceiveReturn(intent);
+    ReceiveSocial(intent);
+  }
+
+  protected override void OnResume()
+  {
+    base.OnResume();
+    _ = Cozy.Mobile.Shared.ServiceHelper.Get<Features.Community.NativePushCoordinator>().ActivateAsync();
+  }
+
+  private static void ReceiveSocial(Intent? intent)
+  {
+    if (Guid.TryParseExact(intent?.GetStringExtra("conversationId"), "D", out var room))
+      Cozy.Mobile.Shared.ServiceHelper.Get<Features.Community.NativePushCoordinator>().Receive(room);
   }
 
   private static void ReceiveReturn(Intent? intent)

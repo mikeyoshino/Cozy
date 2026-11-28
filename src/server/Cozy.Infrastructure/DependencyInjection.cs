@@ -51,6 +51,29 @@ public static class DependencyInjection
     services.AddScoped<IClubTeamService>(provider => provider.GetRequiredService<Features.VenueMemberships.ClubTeamService>());
     services.AddScoped<IClubAccess>(provider => provider.GetRequiredService<IClubTeamService>());
     services.AddScoped<ITransactionLocks, PostgresTransactionLocks>();
+    services.AddScoped<ISocialTransactionLocks, PostgresSocialTransactionLocks>();
+    services.AddScoped<Cozy.Application.Features.Chat.IConversationRouting, Features.Chat.PostgresConversationRouting>();
+    services.AddScoped<Cozy.Application.Features.Chat.IConversationAccess, Features.Chat.PostgresConversationAccess>();
+    services.AddScoped<Cozy.Application.Features.Chat.IChatHistoryQuery, Features.Chat.PostgresChatHistoryQuery>();
+    services.AddScoped<Cozy.Application.Features.Chat.IChatReceipts, Features.Chat.PostgresChatReceipts>();
+    services.AddScoped<Cozy.Application.Features.Chat.ISocialOutbox, Features.Chat.PostgresSocialOutbox>();
+    services.AddScoped<ISocialRecovery, Features.Chat.PostgresSocialRecovery>();
+    services.AddScoped<Cozy.Application.Features.Chat.Safety.ISocialSafety, Features.Chat.PostgresSocialSafety>();
+    services.AddScoped<Cozy.Application.Features.Push.IPushProvider, Features.Push.SocialPushProvider>();
+    services.AddScoped<Cozy.Application.Features.Push.ISocialPush, Features.Push.PostgresSocialPush>();
+    services.AddScoped<Features.Push.PostgresPushDeviceRevocation>();
+    services.AddScoped<Features.Chat.PostgresSocialEvidence>();
+    services.AddScoped<Features.Media.PublicProfilePhotoRetry>();
+    services.AddScoped<Cozy.Application.Features.Parties.IPartyCommands, Features.Parties.PostgresPartyCommands>();
+    services.AddScoped<Cozy.Application.Features.Parties.IPartyQueries, Features.Parties.PostgresPartyQueries>();
+    services.AddScoped<Cozy.Application.Features.Chat.IAttachmentAccess, Features.Chat.PostgresAttachmentAccess>();
+    services.AddScoped<Cozy.Application.Features.Chat.ISocialWriteQuota, Features.Chat.PostgresSocialWriteQuota>();
+    services.AddOptions<Features.Chat.SocialWriteQuotaOptions>()
+      .Bind(configuration.GetSection("Chat:Quotas"))
+      .Validate(options => options.SendLimit > 0 && options.IntroLimit > 0 && options.UploadLimit > 0,
+        "Chat quota limits must be positive finite integers.")
+      .ValidateOnStart();
+    services.AddScoped<Cozy.Application.Features.Profiles.IProfileDiscovery, Features.Profiles.PostgresProfileDiscovery>();
     services.AddScoped<IClubRoleRepository, ClubRoleRepository>();
     services.AddScoped<ICommerceRepository, CommerceRepository>();
     services.AddScoped<IUnitOfWork>(provider => provider.GetRequiredService<CozyDbContext>());

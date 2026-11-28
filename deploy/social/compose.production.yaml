@@ -1,0 +1,55 @@
+name: ${COZY_SOCIAL_PROJECT:?Set an isolated deployment project name}
+services:
+  api:
+    image: ${COZY_SOCIAL_API_IMAGE:?Set the built API image}
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__Cozy: ${COZY_SOCIAL_DATABASE:?Set the external PostgreSQL connection}
+      ConnectionStrings__SocialRedis: ${COZY_SOCIAL_REDIS:?Set the private Redis connection with credentials}
+      Jwt__Key: ${COZY_SOCIAL_JWT_KEY:?Set a private JWT signing key}
+      Jwt__Issuer: ${COZY_SOCIAL_ISSUER:?Set issuer}
+      Jwt__Audience: ${COZY_SOCIAL_AUDIENCE:?Set audience}
+      Social__ApplicationName: ${COZY_SOCIAL_PROJECT}
+      Social__ReplicaCount: "2"
+      DataProtection__KeyRingPath: /shared/keyring
+      Media__Root: /shared/media
+      Push__Fcm__ServiceAccountPath: /run/secrets/fcm.json
+      Push__Apns__PrivateKeyPath: /run/secrets/apns.p8
+      Push__Apns__TeamId: ${COZY_APNS_TEAM_ID:-}
+      Push__Apns__KeyId: ${COZY_APNS_KEY_ID:-}
+      Push__Apns__Topic: ${COZY_APNS_TOPIC:-}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${COZY_SOCIAL_OTLP_ENDPOINT:-http://otel-collector:4318}
+      OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
+    deploy:
+      replicas: 2
+    volumes:
+      - social-media:/shared/media
+      - social-keyring:/shared/keyring
+      - ${COZY_SOCIAL_SECRET_DIRECTORY:?Set a private external credential directory}:/run/secrets:ro
+    expose: ["8080"]
+    restart: unless-stopped
+  media-worker:
+    image: ${COZY_SOCIAL_MEDIA_IMAGE:?Set the existing media-worker image}
+    environment:
+      ConnectionStrings__Cozy: ${COZY_SOCIAL_DATABASE}
+      Media__Root: /shared/media
+      Media__RabbitMq: ${COZY_SOCIAL_RABBITMQ:?Set the private broker connection}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${COZY_SOCIAL_OTLP_ENDPOINT:-http://otel-collector:4318}
+      OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
+    volumes: ["social-media:/shared/media"]
+    restart: unless-stopped
+  tls:
+    image: caddy:2-alpine
+    environment:
+      COZY_SOCIAL_HOST: ${COZY_SOCIAL_HOST:?Set the HTTPS hostname}
+    ports: ["443:443", "80:80"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - social-tls:/data
+    depends_on: [api]
+    restart: unless-stopped
+volumes:
+  social-media:
+  social-keyring:
+  social-tls:

@@ -4,6 +4,57 @@ rule_files:
 evaluation_interval: 1m
 
 tests:
+  - name: Eligible push work with missing credentials must not count as delivery
+    interval: 1m
+    input_series:
+      - series: 'cozy_social_operations_total{operation="Push",outcome="unconfigured"}'
+        values: '0+1x20'
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: CozySocialPushUnconfigured
+        exp_alerts: []
+      - eval_time: 8m
+        alertname: CozySocialPushUnconfigured
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+            exp_annotations:
+              summary: "Social push credentials are missing"
+              description: "Eligible device notifications encountered an unconfigured provider for 5 minutes. Check /api/v1/push/capability and external credentials; no provider acceptance or delivery is claimed."
+  - name: Social lag must persist before alerting
+    interval: 1m
+    input_series:
+      - series: 'cozy_social_outbox_lag_seconds{job="cozy-api"}'
+        values: '0 31+0x12'
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: CozySocialOutboxStalled
+        exp_alerts: []
+      - eval_time: 5m
+        alertname: CozySocialOutboxStalled
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+            exp_annotations:
+              summary: "Social durable fanout is falling behind"
+              description: "Oldest unpublished Social work is over 30 seconds old for 3 minutes. Check PostgreSQL claims, Redis, transport and worker errors; do not infer delivery or read."
+  - name: Social terminal backlog is actionable independently of traffic
+    interval: 1m
+    input_series:
+      - series: 'cozy_social_backlog{queue="terminal",job="cozy-api"}'
+        values: '0 1+0x12'
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: CozySocialTerminalWork
+        exp_alerts: []
+      - eval_time: 7m
+        alertname: CozySocialTerminalWork
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+            exp_annotations:
+              summary: "Social terminal work requires operator recovery"
+              description: "At least one durable outbox or push job exhausted retries for 5 minutes. Restore the dependency, inspect finite terminal codes and use audited replay."
   - name: API errors need sustained traffic and error volume
     interval: 1m
     input_series:

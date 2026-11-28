@@ -378,7 +378,9 @@ public sealed class MediaWorker(IServiceScopeFactory scopes, ImageProcessor proc
       await ReconcilePost(id.Value, ct);
     }
     var expired = await work.Repository<MediaAsset>().Query().Where(x => x.PurgedAt == null &&
-      (x.Status == MediaStatus.Deleted || (x.PostId == null && x.ExpiresAt < now && x.Status != MediaStatus.Processing)))
+      (x.Status == MediaStatus.Deleted || (x.PostId == null && x.ChatMessageId == null &&
+        !work.Repository<Cozy.Domain.Features.Profiles.PublicProfilePhoto>().Query().Any(p => p.MediaId == x.Id) &&
+        x.ExpiresAt < now && x.Status != MediaStatus.Processing)))
       .OrderBy(x => x.ExpiresAt).Take(50).Select(x => x.Id).ToListAsync(ct);
     var locks = scope.ServiceProvider.GetRequiredService<IFeedTransactionLocks>();
     var files = scope.ServiceProvider.GetRequiredService<IFileStorage>();
@@ -390,7 +392,9 @@ public sealed class MediaWorker(IServiceScopeFactory scopes, ImageProcessor proc
         await locks.LockAsync($"media:{id}", ct);
         var asset = await work.Repository<MediaAsset>().FindAsync(x => x.Id == id, ct);
         if (asset is not null && asset.PurgedAt is null && (asset.Status == MediaStatus.Deleted ||
-          (asset.PostId is null && asset.ExpiresAt < now && asset.Status != MediaStatus.Processing)))
+          (asset.PostId is null && asset.ChatMessageId is null &&
+            !await work.Repository<Cozy.Domain.Features.Profiles.PublicProfilePhoto>().Query().AnyAsync(p => p.MediaId == asset.Id, ct) &&
+            asset.ExpiresAt < now && asset.Status != MediaStatus.Processing)))
         {
           asset.Delete();
           await files.DeleteAsync(MediaStorageKeys.Staging(id), ct);

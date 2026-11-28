@@ -88,6 +88,33 @@ groups:
           summary: "Slow database operations on {{ $labels.job }}"
           description: "Client-observed Npgsql p95 exceeds 500 ms over 5m, with at least 20 completed operations in that window, for 10m."
 
+  - name: cozy-social
+    rules:
+      - alert: CozySocialOutboxStalled
+        expr: max(cozy_social_outbox_lag_seconds) > 30
+        for: 3m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Social durable fanout is falling behind"
+          description: "Oldest unpublished Social work is over 30 seconds old for 3 minutes. Check PostgreSQL claims, Redis, transport and worker errors; do not infer delivery or read."
+      - alert: CozySocialTerminalWork
+        expr: max(cozy_social_backlog{queue="terminal"}) > 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Social terminal work requires operator recovery"
+          description: "At least one durable outbox or push job exhausted retries for 5 minutes. Restore the dependency, inspect finite terminal codes and use audited replay."
+      - alert: CozySocialPushUnconfigured
+        expr: sum(increase(cozy_social_operations_total{operation="Push",outcome="unconfigured"}[10m])) > 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Social push credentials are missing"
+          description: "Eligible device notifications encountered an unconfigured provider for 5 minutes. Check /api/v1/push/capability and external credentials; no provider acceptance or delivery is claimed."
+
       - alert: CozyDatabasePoolSaturation
         expr: |
           max by (job) (

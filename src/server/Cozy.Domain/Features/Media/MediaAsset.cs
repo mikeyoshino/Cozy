@@ -13,9 +13,15 @@ public enum MediaStatus
   Deleted
 }
 
+public enum MediaPurpose { Feed, PublicProfile, PrivateChat }
+
 public sealed class MediaAsset
 {
   public const long MaximumBytes = 6 * 1024 * 1024;
+  public const long MaximumPrivateBytes = 10 * 1024 * 1024;
+  public MediaPurpose Purpose { get; private set; }
+  public Guid? PrivateConversationId { get; private set; }
+  public Guid? ChatMessageId { get; private set; }
   public Guid Id { get; private set; }
   public Guid OwnerId { get; private set; }
   public string Provider { get; private set; } = "Local";
@@ -33,9 +39,11 @@ public sealed class MediaAsset
   public long Version { get; private set; }
   public DateTimeOffset? PurgedAt { get; private set; }
 
-  public static MediaAsset Create(Guid ownerId, string contentType, long bytes, DateTimeOffset now)
+  public static MediaAsset Create(Guid ownerId, string contentType, long bytes, DateTimeOffset now,
+    MediaPurpose purpose = MediaPurpose.Feed, Guid? conversationId = null)
   {
-    if (ownerId == Guid.Empty || bytes <= 0 || bytes > MaximumBytes ||
+    if (ownerId == Guid.Empty || bytes <= 0 || bytes > (purpose == MediaPurpose.PrivateChat ? MaximumPrivateBytes : MaximumBytes) ||
+        !Enum.IsDefined(purpose) || (purpose == MediaPurpose.PrivateChat ? conversationId is null || conversationId == Guid.Empty : conversationId is not null) ||
         contentType is not ("image/jpeg" or "image/png" or "image/webp"))
     {
       throw new DomainException("media_invalid", "Unsupported image type or size.");
@@ -44,7 +52,7 @@ public sealed class MediaAsset
     return new MediaAsset
     {
       Id = Guid.NewGuid(), OwnerId = ownerId, ContentType = contentType,
-      ExpectedBytes = bytes, CreatedAt = now, ExpiresAt = now.AddHours(24)
+      ExpectedBytes = bytes, CreatedAt = now, ExpiresAt = now.AddHours(24), Purpose = purpose, PrivateConversationId = conversationId
     };
   }
 
@@ -72,12 +80,21 @@ public sealed class MediaAsset
 
   public void Attach(Guid ownerId, Guid postId, DateTimeOffset now)
   {
-    if (OwnerId != ownerId || postId == Guid.Empty || (PostId.HasValue && PostId != postId) ||
+    if (Purpose != MediaPurpose.Feed || OwnerId != ownerId || postId == Guid.Empty || (PostId.HasValue && PostId != postId) ||
         (PostId is null && now >= ExpiresAt) || Status is MediaStatus.Deleted or MediaStatus.Expired or MediaStatus.Failed)
     {
       throw new DomainException("media_unavailable", "Media cannot be attached to this post.");
     }
     PostId = postId;
+    Version++;
+  }
+
+  public void BindChat(Guid owner, Guid room, Guid message)
+  {
+    if (Purpose != MediaPurpose.PrivateChat || PrivateConversationId != room || OwnerId != owner ||
+        Status != MediaStatus.Ready || message == Guid.Empty || (ChatMessageId is not null && ChatMessageId != message))
+      throw new DomainException("chat_attachment_unavailable", "The image cannot be bound.");
+    ChatMessageId = message;
     Version++;
   }
 

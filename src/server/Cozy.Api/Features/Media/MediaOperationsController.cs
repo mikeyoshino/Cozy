@@ -34,7 +34,7 @@ public sealed class MediaOperationsController(IUnitOfWork work, ICurrentUser cal
     {
       throw new FeedException("Invalid pagination.", 400);
     }
-    var query = work.Repository<MediaAsset>().Query();
+    var query = work.Repository<MediaAsset>().Query().Where(x => x.Purpose == MediaPurpose.Feed);
     if (!string.IsNullOrWhiteSpace(status))
     {
       if (!Enum.TryParse<MediaStatus>(status, true, out var parsed) || !Enum.IsDefined(parsed))
@@ -76,7 +76,7 @@ public sealed class MediaOperationsController(IUnitOfWork work, ICurrentUser cal
         }
       }
       await locks.LockAsync($"media:{id}", ct);
-      var asset = await work.Repository<MediaAsset>().FindAsync(x => x.Id == id, ct)
+      var asset = await work.Repository<MediaAsset>().FindAsync(x => x.Id == id && x.Purpose == MediaPurpose.Feed, ct)
         ?? throw new FeedException("Media not found.", 404);
       asset.Retry(request.ExpectedVersion);
       if (post?.Status == PostStatus.Failed)

@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Cozy.Social.Capacity</RootNamespace>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\server\Cozy.Contracts\Cozy.Contracts.csproj" />
+    <ProjectReference Include="..\..\src\server\Cozy.Infrastructure\Cozy.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\server\Cozy.Api\Cozy.Api.csproj" />
+    <PackageReference Include="Microsoft.AspNetCore.SignalR.Client" />
+  </ItemGroup>
+</Project>

@@ -9,6 +9,9 @@ public static class MediaTraceContext
   private const string Header = "traceparent";
   public const int TraceParentLength = 55;
 
+  public static string? FormatCurrent() =>
+    Format(Activity.Current is { IdFormat: ActivityIdFormat.W3C } current ? current.Context : default);
+
   public static MediaOutboxMessage CreateOutbox(Guid mediaId, string eventType, ActivityContext? parent = null)
     => new()
     {

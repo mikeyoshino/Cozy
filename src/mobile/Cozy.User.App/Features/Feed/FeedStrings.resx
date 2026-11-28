@@ -12,6 +12,9 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms</value>
   </resheader>
+  <data name="Social" xml:space="preserve">
+    <value>สังคม</value>
+  </data>
   <data name="NetworkError" xml:space="preserve">
     <value>เชื่อมต่อไม่สำเร็จ กรุณาลองอีกครั้ง</value>
   </data>

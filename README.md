@@ -137,8 +137,17 @@ src/mobile/Cozy.User.App/Features/<Slice>/          user app tabs: Feed · Radar
 src/mobile/Cozy.Store.App/Features/<Slice>/         store app tabs: Dashboard · Schedule · Scan · Posts · Venue
 ```
 
-Mobile: Feed · Radar · Profile are wired to the API; Community/Marketplace wait for server
-endpoints — see [`docs/04-mobile-setup.md`](docs/04-mobile-setup.md).
+Mobile: Feed, Radar, Profile and Community's Chat/Friends/Party screens are wired
+to the API. Social includes saved music preferences, consent-based direct chat,
+private images, read receipts and host-approved parties. The native conversation
+uses sky-blue outgoing bubbles on Cozy's dark background. Marketplace remains
+outside this Social change — see [`docs/04-mobile-setup.md`](docs/04-mobile-setup.md).
+
+Social deployment still needs external FCM/APNs credentials and platform
+qualification. The isolated 10,000-connection attempt did not pass its startup
+gate; no production capacity claim is made. See the
+[operational runbook](docs/observability/runbook.md) for configuration and capacity
+acceptance boundaries.
 
 Every slice lives under `Features/<Slice>/` in each project, so one feature is always at the same
 path — see [`docs/03-feature-map.md`](docs/03-feature-map.md).

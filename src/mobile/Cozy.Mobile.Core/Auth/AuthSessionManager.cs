@@ -31,12 +31,14 @@ public sealed class AuthSessionManager : IDisposable
 {
   private readonly ICozyApi _api;
   private readonly IAuthStore _store;
+  private readonly ISignOutParticipant? _signOut;
   private long _storeVersion;
 
-  public AuthSessionManager(ICozyApi api, IAuthStore store)
+  public AuthSessionManager(ICozyApi api, IAuthStore store, ISignOutParticipant? signOut = null)
   {
     _api = api;
     _store = store;
+    _signOut = signOut;
     _store.Changed += OnStoreChanged;
   }
 
@@ -160,7 +162,17 @@ public sealed class AuthSessionManager : IDisposable
     return true;
   }
 
-  public Task LogoutAsync() => _store.ClearAsync();
+  public async Task LogoutAsync()
+  {
+    var expectedToken = await _store.GetTokenAsync();
+    if (!string.IsNullOrWhiteSpace(expectedToken)) await LogoutAsync(expectedToken);
+  }
+  public async Task<bool> LogoutAsync(string expectedToken)
+  {
+    if (await _store.GetTokenAsync() != expectedToken) return false;
+    if (_signOut is not null) await _signOut.BeforeSignOutAsync(expectedToken);
+    return await _store.ClearIfCurrentAsync(expectedToken);
+  }
 
   private static bool IsInvalidIdentity(ApiResult<GetMeResponse> response) =>
     response.HttpStatus == 401 ||

@@ -11,6 +11,8 @@
   <ItemGroup>
     <Compile Include="../../src/mobile/Cozy.User.App/Features/Profile/ProfileViewModel.cs" Link="ProfileViewModel.cs" />
     <Compile Include="../../src/mobile/Cozy.User.App/Features/Bookings/BookingCheckoutModel.cs" Link="BookingCheckoutModel.cs" />
+    <Compile Include="../../src/mobile/Cozy.Mobile.Shared/Social/MauiSendJournalStorage.cs" Link="MauiSendJournalStorage.cs" />
+    <Compile Include="../../src/mobile/Cozy.User.App/Features/Community/NativePushCoordinator.cs" Link="NativePushCoordinator.cs" />
     <ProjectReference Include="..\..\src\mobile\Cozy.Mobile.Core\Cozy.Mobile.Core.csproj" />
   </ItemGroup>
 

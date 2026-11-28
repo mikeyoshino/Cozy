@@ -60,7 +60,7 @@ public sealed class MediaController(MediaService media, ICurrentUser caller, IUn
   [EndpointName("GetMediaContent")]
   public async Task<IActionResult> Content(Guid id, string type, [FromQuery] int version = 1, CancellationToken ct = default)
   {
-    var asset = await work.Repository<MediaAsset>().FindAsync(x => x.Id == id && x.Status == MediaStatus.Ready, ct);
+    var asset = await work.Repository<MediaAsset>().FindAsync(x => x.Id == id && x.Status == MediaStatus.Ready && x.Purpose == MediaPurpose.Feed, ct);
     var published = asset?.PostId is { } postId && await work.Repository<Post>().Query().AnyAsync(
       p => p.Id == new PostId(postId) && p.Status == PostStatus.Published && p.Visibility == PostVisibility.Public, ct);
     var privateAccess = caller.IsAuthenticated && asset is not null && (asset.OwnerId == caller.UserId ||

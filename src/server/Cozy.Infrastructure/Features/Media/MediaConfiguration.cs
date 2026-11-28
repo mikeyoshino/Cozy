@@ -16,7 +16,9 @@ public sealed class MediaConfiguration : IEntityTypeConfiguration<MediaAsset>,
   }
   public void Configure(EntityTypeBuilder<MediaAsset> builder)
   {
-    builder.ToTable("feed_media_assets");
+    builder.ToTable("feed_media_assets", table => table.HasCheckConstraint("ck_media_purpose",
+      "(purpose IN (0,1) AND private_conversation_id IS NULL AND chat_message_id IS NULL) OR " +
+      "(purpose = 2 AND private_conversation_id IS NOT NULL AND post_id IS NULL)"));
     builder.HasKey(x => x.Id);
     builder.Property(x => x.Provider).HasMaxLength(20);
     builder.Property(x => x.ContentType).HasMaxLength(80);
@@ -26,6 +28,9 @@ public sealed class MediaConfiguration : IEntityTypeConfiguration<MediaAsset>,
     builder.HasIndex(x => new { x.Status, x.LeaseUntil });
     builder.HasIndex(x => new { x.OwnerId, x.ExpiresAt });
     builder.HasIndex(x => x.PostId);
+    builder.HasOne<Cozy.Domain.Features.Chat.Conversation>().WithMany().HasForeignKey(x => x.PrivateConversationId).OnDelete(DeleteBehavior.Restrict);
+    builder.HasOne<Cozy.Domain.Features.Chat.ChatMessage>().WithMany().HasForeignKey(x => new { x.ChatMessageId, x.PrivateConversationId })
+      .HasPrincipalKey(x => new { x.Id, x.ConversationId }).OnDelete(DeleteBehavior.Restrict);
   }
 
   public void Configure(EntityTypeBuilder<MediaVariant> builder)

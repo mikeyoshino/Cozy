@@ -3,6 +3,7 @@ namespace Cozy.User.App;
 using Cozy.Mobile.Shared;
 using Cozy.Mobile.Shared.Location;
 using Cozy.User.App.Features.Radar;
+using Cozy.User.App.Features.Profile;
 
 public partial class AppShell : Shell
 {
@@ -12,6 +13,22 @@ public partial class AppShell : Shell
   {
     InitializeComponent();
     RadarTab.ContentTemplate = new DataTemplate(() => _radar.Value);
+  }
+
+  internal void RetireProfilePages()
+  {
+    foreach (var section in Items.SelectMany(item => item.Items))
+    {
+      foreach (var content in section.Items)
+      {
+        if (content.Content is ProfilePage profile) profile.Dispose();
+        if (content.Content is Features.Community.SocialPage social) social.Retire();
+      }
+      foreach (var editor in section.Navigation.NavigationStack.OfType<ProfileEditorPage>())
+        editor.Dispose();
+      foreach (var social in section.Navigation.NavigationStack.Concat(section.Navigation.ModalStack).OfType<Features.Community.SocialPage>())
+        social.Retire();
+    }
   }
 
   internal void PrepareRadarDocument(Page feed)

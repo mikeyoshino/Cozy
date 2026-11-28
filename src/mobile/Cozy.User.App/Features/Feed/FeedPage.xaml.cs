@@ -47,7 +47,7 @@ public partial class FeedPage : ContentPage
       b.BorderColor = Color.FromArgb("#13FFFFFF"); b.BackgroundColor = Color.FromArgb("#78151518");
       b.FontFamily = "MaterialIcons"; b.Text = b == ComposeButton ? "\uE145" : "\uE87E";
     }
-    var nav = new[] { "Home", "Radar", "Saved", "Tickets", "You" };
+    var nav = new[] { "Home", "Radar", "Social", "Tickets", "You" };
     for (var i = 0; i < nav.Length; i++)
     {
       var key = nav[i];
@@ -158,7 +158,7 @@ public partial class FeedPage : ContentPage
   {
     for (var i = 0; i < NavigationBar.Children.Count; i++)
     {
-      var active = i == (model.Saved ? 2 : 0);
+      var active = i == 0;
       var item = (Border)NavigationBar.Children[i];
       item.BackgroundColor = active ? Color.FromArgb("#3b292f") : Colors.Transparent;
       var items = (VerticalStackLayout)item.Content!;
@@ -179,6 +179,7 @@ public partial class FeedPage : ContentPage
         SelectRoute();
         await model.RefreshAsync(); break;
       case "Radar": await Shell.Current.GoToAsync("//radar"); break;
+      case "Social": await Shell.Current.GoToAsync("//community"); break;
       case "Tickets": await Navigation.PushAsync(new Bookings.BookingsPage()); break;
       case "You":
         if (string.IsNullOrWhiteSpace(await ServiceHelper.Get<IAuthStore>().GetTokenAsync())) { await Shell.Current.GoToAsync("//profile"); break; }
@@ -361,6 +362,7 @@ public partial class FeedPage : ContentPage
       model.Query = q.Text?.Trim() ?? ""; Close(); await model.RefreshAsync();
     }
     sheet.Add(Command("Search", Apply));
+    sheet.Add(Command("SavedPosts", () => Navigate("Saved")));
     q.Completed += async (_, _) => await Guard(Apply);
   }
 

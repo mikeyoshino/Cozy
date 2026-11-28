@@ -16,6 +16,9 @@ using Cozy.Infrastructure.Persistence;
 using Cozy.Observability;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.AspNetCore.DataProtection;
+using Cozy.Api.Features.Chat;
+using Cozy.Contracts.Features.Chat;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -26,7 +29,15 @@ builder.Logging.AddSimpleConsole(options => options.SingleLine = true);
 builder.AddCozyObservability("cozy-api", typeof(Program).Assembly);
 
 builder.Services.AddHttpContextAccessor();
-builder.Services.AddDataProtection();
+var socialApplication = builder.Configuration["Social:ApplicationName"] ?? "cozy-social-development";
+var protection = builder.Services.AddDataProtection().SetApplicationName(socialApplication);
+if (builder.Configuration["DataProtection:KeyRingPath"] is { Length: > 0 } keyRing)
+  protection.PersistKeysToFileSystem(new DirectoryInfo(keyRing));
+else if (builder.Configuration.GetValue<int>("Social:ReplicaCount", 1) > 1)
+  throw new InvalidOperationException("DataProtection:KeyRingPath must be a shared persistent directory in production.");
+builder.Services.AddScoped<Cozy.Application.Features.Chat.IChatCursor, Cozy.Api.Features.Chat.ChatCursor>();
+builder.Services.AddScoped<Cozy.Application.Features.Parties.IPartyCursor, Cozy.Api.Features.Parties.PartyCursor>();
+builder.Services.AddScoped<Cozy.Application.Features.Profiles.IProfileDiscoveryCursor, Cozy.Api.Features.Profiles.ProfileDiscoveryCursor>();
 builder.Services.AddScoped<Cozy.Application.Features.Feed.FeedService>();
 builder.Services.AddScoped<Cozy.Application.Features.Feed.IFeedPostPaging, Cozy.Infrastructure.Features.Feed.FeedPostPaging>();
 builder.Services.AddScoped<Cozy.Application.Features.Feed.IFeedCursorProtector, Cozy.Api.Features.Feed.FeedCursorProtector>();
@@ -55,7 +66,17 @@ else
 
 builder.Services.AddHostedService<Cozy.Api.Features.Bookings.BookingExpiryWorker>();
 builder.Services.AddControllers();
-builder.Services.AddSignalR();
+var signalR = builder.Services.AddSignalR();
+if (builder.Configuration.GetConnectionString("SocialRedis") is { Length: > 0 } redis)
+  signalR.AddStackExchangeRedis(redis, options => options.Configuration.ChannelPrefix = StackExchange.Redis.RedisChannel.Literal(socialApplication));
+else if (builder.Configuration.GetValue<int>("Social:ReplicaCount", 1) > 1)
+  throw new InvalidOperationException("ConnectionStrings:SocialRedis is required for production replicas.");
+builder.Services.AddSingleton<Cozy.Application.Features.Chat.ISocialNotifier, SignalRSocialNotifier>();
+builder.Services.AddHostedService<SocialOutboxWorker>();
+builder.Services.AddHostedService<SocialPushWorker>();
+builder.Services.AddHostedService<SocialOperationsWorker>();
+builder.Services.AddHttpClient<Cozy.Infrastructure.Features.Push.FcmPushProvider>();
+builder.Services.AddHttpClient<Cozy.Infrastructure.Features.Push.ApnsPushProvider>();
 builder.Services.AddHostedService<VenueChangeListener>();
 builder.Services.AddExceptionHandler<CozyExceptionHandler>();
 builder.Services.AddExceptionHandler(options => options.SuppressDiagnosticsCallback = static _ => true);
@@ -86,6 +107,14 @@ builder.Services
     // The auth middleware short-circuits, so 401/403 must write the envelope themselves.
     options.Events = new JwtBearerEvents
     {
+      OnMessageReceived = context =>
+      {
+        // Only the exact authenticated transport path may carry a query bearer token.
+        if (context.HttpContext.Request.Path == SocialRealtimeEvents.Route &&
+            context.HttpContext.Request.Query.TryGetValue("access_token", out var token) && token.Count == 1)
+          context.Token = token[0];
+        return Task.CompletedTask;
+      },
       OnChallenge = async context =>
       {
         context.HandleResponse();
@@ -127,6 +156,7 @@ if (app.Environment.IsDevelopment())
 
 app.MapControllers();
 app.MapHub<VenueHub>(VenueUpdateEvents.Route);
+app.MapHub<SocialHub>(SocialRealtimeEvents.Route, options => options.CloseOnAuthenticationExpiration = true);
 app.MapArtistMedia();
 app.MapCozyHealth();
 

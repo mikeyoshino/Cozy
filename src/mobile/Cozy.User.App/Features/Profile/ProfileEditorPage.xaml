@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="Cozy.User.App.Features.Profile.ProfileEditorPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:profiles="clr-namespace:Cozy.Mobile.Core.Profiles;assembly=Cozy.Mobile.Core"
+    xmlns:inputs="clr-namespace:Cozy.User.App.Controls.Inputs"
+    x:DataType="profiles:ProfileEditorViewModel"
+    BackgroundColor="{StaticResource CozyBackground}"
+    Shell.NavBarIsVisible="False"
+    Shell.TabBarIsVisible="False"
+    Title="{x:Static profiles:ProfileText.Edit}">
+    <ScrollView>
+        <VerticalStackLayout Padding="24,24,24,40" Spacing="18">
+            <Label x:Name="TitleLabel" Style="{StaticResource PageTitle}"
+                   Text="{x:Static profiles:ProfileText.Edit}" SemanticProperties.HeadingLevel="Level1" />
+            <ActivityIndicator AutomationId="profile-busy" IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}"
+                               Color="{StaticResource CozyAccent}" />
+            <VerticalStackLayout IsVisible="{Binding IsLoaded}" IsEnabled="{Binding IsNotBusy}" Spacing="18">
+                <inputs:CozyText x:Name="NameField" AutomationId="profile-name"
+                                Label="{x:Static profiles:ProfileText.Name}"
+                                Text="{Binding DisplayName, Mode=TwoWay}" ReturnType="Next" Completed="OnNameCompleted" />
+                <Label Style="{StaticResource CozyInputLabel}" Text="{x:Static profiles:ProfileText.Bio}" />
+                <Border Style="{StaticResource CozyInputBorder}">
+                    <Editor x:Name="BioEditor" AutomationId="profile-bio" Text="{Binding Bio, Mode=TwoWay}"
+                            AutoSize="TextChanges" MinimumHeightRequest="100" FontAutoScalingEnabled="True"
+                            IsTextPredictionEnabled="False" IsSpellCheckEnabled="False"
+                            SemanticProperties.Description="{x:Static profiles:ProfileText.Bio}"
+                            TextColor="{StaticResource CozyInk}" BackgroundColor="Transparent" />
+                </Border>
+                <inputs:CozyText x:Name="ArtistsField" AutomationId="profile-artists" Label="Favorite artists · optional, comma separated"
+                                 Text="{Binding FavoriteArtists, Mode=TwoWay}" />
+                <Label Style="{StaticResource CozyInputLabel}" Text="{Binding BirthDateLabel}" />
+                <Label Style="{StaticResource CozyInputLabel}" Text="{x:Static profiles:ProfileText.BirthDatePrivacy}" />
+                <Border Style="{StaticResource CozyInputBorder}">
+                    <DatePicker x:Name="BirthDatePicker" AutomationId="profile-birth-date"
+                                Date="{Binding SelectedDate, Mode=TwoWay}" MaximumDate="{Binding MaximumDate}"
+                                Format="{Binding BirthDateFormat}" MinimumHeightRequest="52" TextColor="{StaticResource CozyInk}"
+                                BackgroundColor="Transparent" FontAutoScalingEnabled="True"
+                                SemanticProperties.Description="{Binding BirthDateLabel}" />
+                </Border>
+                <Label AutomationId="profile-birth-date-text" Text="{Binding BirthDateText}"
+                       Style="{StaticResource CozyInputLabel}" />
+                <Button Command="{Binding ClearDateCommand}" Text="{x:Static profiles:ProfileText.ClearDate}"
+                        MinimumHeightRequest="48" Style="{StaticResource CozyAuthSecondaryAction}" />
+                <Label Style="{StaticResource CozyInputLabel}" Text="{x:Static profiles:ProfileText.Genres}" />
+                <VerticalStackLayout x:Name="GenresLayout" BindableLayout.ItemsSource="{Binding GenreChoices}" Spacing="4">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="profiles:GenreChoice">
+                            <Grid ColumnDefinitions="Auto,*" MinimumHeightRequest="52" ColumnSpacing="12">
+                                <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}" MinimumHeightRequest="48"
+                                          MinimumWidthRequest="48" Color="{StaticResource CozyAccent}"
+                                          SemanticProperties.Description="{Binding Name}" />
+                                <Label Grid.Column="1" Text="{Binding Name}" VerticalOptions="Center" />
+                            </Grid>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+            <Label AutomationId="profile-error" Text="{Binding Error}" IsVisible="{Binding HasError}"
+                   TextColor="{StaticResource CozyError}" FontAutoScalingEnabled="True" />
+            <Button AutomationId="profile-retry" Command="{Binding RetryCommand}" IsVisible="{Binding CanRetry}"
+                    Text="{x:Static profiles:ProfileText.Retry}" MinimumHeightRequest="48"
+                    Style="{StaticResource CozyAuthSecondaryAction}" />
+            <Button AutomationId="profile-reload" Command="{Binding ReloadCommand}" IsVisible="{Binding IsLoaded}"
+                    Text="{x:Static profiles:ProfileText.Reload}" MinimumHeightRequest="48"
+                    Style="{StaticResource CozyAuthSecondaryAction}" />
+            <Button AutomationId="profile-save" Command="{Binding SaveCommand}" IsVisible="{Binding IsLoaded}"
+                    Text="{x:Static profiles:ProfileText.Save}" Style="{StaticResource CozyAuthPrimaryAction}" />
+            <Button AutomationId="profile-cancel-work" Command="{Binding CancelWorkCommand}" IsVisible="{Binding IsBusy}"
+                    Text="{x:Static profiles:ProfileText.CancelWork}" MinimumHeightRequest="48"
+                    Style="{StaticResource CozyAuthSecondaryAction}" />
+            <Button x:Name="CancelButton" AutomationId="profile-cancel" Clicked="OnCancelClicked"
+                    Text="{x:Static profiles:ProfileText.Cancel}" MinimumHeightRequest="48"
+                    Style="{StaticResource CozyAuthSecondaryAction}" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

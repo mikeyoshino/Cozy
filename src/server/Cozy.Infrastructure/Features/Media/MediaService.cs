@@ -8,18 +8,22 @@ using Cozy.Application.Features.Feed;
 using Cozy.Application.Features.Media;
 using Cozy.Contracts.Features.Media;
 using Cozy.Domain.Features.Media;
+using Cozy.Domain.Features.Chat;
+using Cozy.Domain.Features.Identity;
 
 public sealed class MediaService(IUnitOfWork work, IFeedTransactionLocks locks, IFileStorage files, TimeProvider clock)
 {
-  public async Task<MediaUploadSession> CreateAsync(Guid owner, string key, CreateMediaUpload request, CancellationToken ct)
+  public async Task<MediaUploadSession> CreateAsync(Guid owner, string key, CreateMediaUpload request, CancellationToken ct,
+    MediaPurpose purpose = MediaPurpose.Feed, Guid? conversationId = null)
   {
     if (owner == Guid.Empty || string.IsNullOrWhiteSpace(key) || key.Length > 100 || request.FileName?.Length > 200 ||
-        request.Bytes <= 0 || request.Bytes > MediaAsset.MaximumBytes ||
+        request.Bytes <= 0 || request.Bytes > (purpose == MediaPurpose.PrivateChat ? MediaAsset.MaximumPrivateBytes : MediaAsset.MaximumBytes) ||
         request.ContentType is not ("image/jpeg" or "image/png" or "image/webp"))
     {
       throw new FeedException("Invalid upload request or idempotency key.", 400);
     }
-    var hash = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(JsonSerializer.Serialize(request))));
+    var hash = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(purpose == MediaPurpose.Feed
+      ? JsonSerializer.Serialize(request) : JsonSerializer.Serialize(new { request, purpose, conversationId }))));
     return await work.ExecuteInTransactionAsync(async () =>
     {
       await locks.LockAsync($"upload-owner:{owner}", ct);
@@ -32,7 +36,7 @@ public sealed class MediaService(IUnitOfWork work, IFeedTransactionLocks locks, 
         {
           throw new FeedException("Idempotency key has a different payload.", 409);
         }
-        asset = await OwnedAsync(previous.MediaId, owner, ct);
+        asset = await OwnedAsync(previous.MediaId, owner, ct, purpose);
       }
       else
       {
@@ -43,8 +47,10 @@ public sealed class MediaService(IUnitOfWork work, IFeedTransactionLocks locks, 
         {
           throw new FeedException("Upload quota exceeded. Try again later.", 429);
         }
-        asset = MediaAsset.Create(owner, request.ContentType, request.Bytes, now);
+        asset = MediaAsset.Create(owner, request.ContentType, request.Bytes, now, purpose, conversationId);
         work.Repository<MediaAsset>().Add(asset);
+        if (purpose == MediaPurpose.PrivateChat)
+          work.Repository<ChatAttachment>().Add(ChatAttachment.Create(conversationId!.Value, new UserId(owner), asset.Id));
         requests.Add(new() { OwnerId = owner, Key = key, RequestHash = hash, MediaId = asset.Id });
         await work.SaveChangesAsync(ct);
       }
@@ -53,9 +59,9 @@ public sealed class MediaService(IUnitOfWork work, IFeedTransactionLocks locks, 
     }, ct);
   }
 
-  public async Task UploadAsync(Guid id, Guid owner, Stream input, CancellationToken ct)
+  public async Task UploadAsync(Guid id, Guid owner, Stream input, CancellationToken ct, MediaPurpose purpose = MediaPurpose.Feed)
   {
-    var expected = (await OwnedAsync(id, owner, ct)).ExpectedBytes;
+    var expected = (await OwnedAsync(id, owner, ct, purpose)).ExpectedBytes;
     using var buffer = new MemoryStream();
     var chunk = new byte[81920];
     int count;
@@ -74,13 +80,19 @@ public sealed class MediaService(IUnitOfWork work, IFeedTransactionLocks locks, 
     await work.ExecuteInTransactionAsync(async () =>
     {
       await locks.LockAsync($"media:{id}", ct);
-      var asset = await OwnedAsync(id, owner, ct);
+      var asset = await OwnedAsync(id, owner, ct, purpose);
       if (asset.Status is MediaStatus.Uploaded or MediaStatus.Processing or MediaStatus.Ready)
       {
         buffer.Position = 0;
         var checksum = Convert.ToHexStringLower(await SHA256.HashDataAsync(buffer, ct));
         if (string.Equals(asset.Checksum, checksum, StringComparison.Ordinal))
         {
+          await using var staged = await files.OpenReadAsync(MediaStorageKeys.Staging(id), ct);
+          if (staged is null)
+          {
+            buffer.Position = 0;
+            await files.SaveAsync(MediaStorageKeys.Staging(id), buffer, asset.ExpectedBytes, ct);
+          }
           return true;
         }
         throw new FeedException("Completed upload content cannot be replaced.", 409);
@@ -96,12 +108,12 @@ public sealed class MediaService(IUnitOfWork work, IFeedTransactionLocks locks, 
     }, ct);
   }
 
-  public async Task<MediaStatusDetails> CompleteAsync(Guid id, Guid owner, CancellationToken ct)
+  public async Task<MediaStatusDetails> CompleteAsync(Guid id, Guid owner, CancellationToken ct, MediaPurpose purpose = MediaPurpose.Feed)
   {
     return await work.ExecuteInTransactionAsync(async () =>
     {
       await locks.LockAsync($"media:{id}", ct);
-      var asset = await OwnedAsync(id, owner, ct);
+      var asset = await OwnedAsync(id, owner, ct, purpose);
       await using var stream = await files.OpenReadAsync(MediaStorageKeys.Staging(id), ct)
         ?? throw new FeedException("Upload content is missing.", 409);
       var checksum = Convert.ToHexStringLower(await SHA256.HashDataAsync(stream, ct));
@@ -114,9 +126,9 @@ public sealed class MediaService(IUnitOfWork work, IFeedTransactionLocks locks, 
     }, ct);
   }
 
-  public async Task<MediaStatusDetails> StatusAsync(Guid id, Guid owner, CancellationToken ct)
+  public async Task<MediaStatusDetails> StatusAsync(Guid id, Guid owner, CancellationToken ct, MediaPurpose purpose = MediaPurpose.Feed)
   {
-    return Status(await OwnedAsync(id, owner, ct));
+    return Status(await OwnedAsync(id, owner, ct, purpose));
   }
 
   public async Task DeleteAsync(Guid id, Guid owner, CancellationToken ct)
@@ -129,15 +141,27 @@ public sealed class MediaService(IUnitOfWork work, IFeedTransactionLocks locks, 
       {
         throw new FeedException("Delete the owning post before removing attached media.", 409);
       }
+
       asset.Delete();
       await work.SaveChangesAsync(ct);
       return true;
     }, ct);
   }
 
-  private async Task<MediaAsset> OwnedAsync(Guid id, Guid owner, CancellationToken ct)
+  public Task<bool> RetryAsync(Guid id, Guid owner, long version, MediaPurpose purpose, CancellationToken ct) =>
+    work.ExecuteInTransactionAsync(async () =>
+    {
+      await locks.LockAsync($"media:{id}", ct);
+      var asset = await OwnedAsync(id, owner, ct, purpose);
+      asset.Retry(version);
+      work.Repository<MediaOutboxMessage>().Add(MediaTraceContext.CreateOutbox(id, "ImageProcessingRequested"));
+      await work.SaveChangesAsync(ct);
+      return true;
+    }, ct);
+
+  private async Task<MediaAsset> OwnedAsync(Guid id, Guid owner, CancellationToken ct, MediaPurpose purpose = MediaPurpose.Feed)
   {
-    return await work.Repository<MediaAsset>().FindAsync(x => x.Id == id && x.OwnerId == owner, ct)
+    return await work.Repository<MediaAsset>().FindAsync(x => x.Id == id && x.OwnerId == owner && x.Purpose == purpose, ct)
       ?? throw new FeedException("Media not found.", 404);
   }
 

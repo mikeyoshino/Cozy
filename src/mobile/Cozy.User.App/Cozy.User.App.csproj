@@ -42,7 +42,7 @@
 
 		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">15.0</SupportedOSPlatformVersion>
 		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'maccatalyst'">17.0</SupportedOSPlatformVersion>
-		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">21.0</SupportedOSPlatformVersion>
+		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">23.0</SupportedOSPlatformVersion>
 		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</SupportedOSPlatformVersion>
 		<TargetPlatformMinVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</TargetPlatformMinVersion>
 	</PropertyGroup>
@@ -53,6 +53,20 @@
 		<CozyAndroidMapsKey Condition="'$(CozyAndroidMapsKey)' == ''">REPLACE_WITH_GOOGLE_MAPS_API_KEY</CozyAndroidMapsKey>
 		<AndroidManifestPlaceholders>$(AndroidManifestPlaceholders);cozyAndroidMapsKey=$(CozyAndroidMapsKey)</AndroidManifestPlaceholders>
 	</PropertyGroup>
+
+	<PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">
+		<CodesignEntitlements>Platforms\iOS\Entitlements.plist</CodesignEntitlements>
+		<CozyApnsEnvironment Condition="'$(CozyApnsEnvironment)' == '' and '$(Configuration)' == 'Release'">production</CozyApnsEnvironment>
+		<CozyApnsEnvironment Condition="'$(CozyApnsEnvironment)' == ''">development</CozyApnsEnvironment>
+	</PropertyGroup>
+	<ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">
+		<CustomEntitlements Include="aps-environment" Type="String" Value="$(CozyApnsEnvironment)" />
+	</ItemGroup>
+	<Target Name="ValidateCozyApnsEnvironment" BeforeTargets="Build"
+	        Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">
+		<Error Condition="'$(CozyApnsEnvironment)' != 'development' and '$(CozyApnsEnvironment)' != 'production'"
+		       Text="CozyApnsEnvironment must be development or production and match the provisioning profile." />
+	</Target>
 
 	<ItemGroup>
 		<AssemblyMetadata Include="CozyIosMapsKey" Value="$(COZY_IOS_MAPS_API_KEY)" Condition="'$(COZY_IOS_MAPS_API_KEY)' != ''" />
@@ -76,6 +90,8 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<PackageReference Include="Xamarin.Firebase.Messaging" Version="125.0.0" Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'" />
+		<GoogleServicesJson Include="$(COZY_FIREBASE_CONFIG)" Condition="'$(COZY_FIREBASE_CONFIG)' != '' and Exists('$(COZY_FIREBASE_CONFIG)')" />
 		<PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
 		<PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="10.0.0" />
 		<PackageReference Include="QRCoder" Version="1.9.0" />

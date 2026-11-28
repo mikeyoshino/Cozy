@@ -24,6 +24,18 @@ public partial class CozyTabBar : ContentView
 {
   /// <summary>Bar routes, in visual order; they match the Shell tab routes.</summary>
   private static readonly string[] Routes = ["feed", "radar", "community", "marketplace", "profile"];
+  public static readonly BindableProperty BookingShortcutProperty = BindableProperty.Create(
+    nameof(BookingShortcut), typeof(bool), typeof(CozyTabBar), false,
+    propertyChanged: (view, _, value) =>
+    {
+      var bar = (CozyTabBar)view;
+      if ((bool)value)
+      {
+        bar.MarketplaceLabel.Text = "การจอง";
+        bar.MarketplaceIcon.Text = "\uE53F";
+      }
+    });
+  public bool BookingShortcut { get => (bool)GetValue(BookingShortcutProperty); set => SetValue(BookingShortcutProperty, value); }
 
   private const double PillHeight = 46;
 
@@ -463,7 +475,9 @@ public partial class CozyTabBar : ContentView
 
     try
     {
-      await shell.GoToAsync($"//{route}");
+      if (BookingShortcut && route == "marketplace")
+        await shell.Navigation.PushAsync(new Features.Bookings.BookingsPage());
+      else await shell.GoToAsync($"//{route}");
     }
     catch (Exception)
     {

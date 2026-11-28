@@ -8,6 +8,9 @@ using System.Reflection;
 /// </summary>
 public sealed record ApiError(int Code, string Message, int Status)
 {
+  [System.Text.Json.Serialization.JsonIgnore]
+  public long? RetryAfterSeconds { get; init; }
+
   public static ApiError From(Enum code)
   {
     var field = code.GetType().GetField(code.ToString());
